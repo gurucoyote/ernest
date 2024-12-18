@@ -66,8 +66,11 @@ func drawRandomCard() {
     card := cards[rand.Intn(len(cards))]
 
     fmt.Printf("Card Drawn: %s\n", card.CardName)
-    fmt.Printf("Description (Normal): %s\n", card.TextNormal)
-    fmt.Printf("Description (Reversed): %s\n", card.TextReversed)
+    if rand.Intn(2) == 0 {
+        fmt.Printf("Description (Normal): %s\n", card.TextNormal)
+    } else {
+        fmt.Printf("Description (Reversed): %s\n", card.TextReversed)
+    }
     fmt.Printf("Image URL: %s\n", card.ImageURL)
 }
 var exitCmd = &cobra.Command{
