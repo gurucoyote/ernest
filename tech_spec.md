@@ -49,6 +49,21 @@ This document outlines the technical specifications for a Go-based application d
 - **Nginx**
   - Acts as a reverse proxy to handle TLS and user authentication, as well as manage load balancing and static content delivery.
 
+## Data Structures
+
+### Deck
+- **Card ID**: Unique identifier for each card.
+- **Card Name**: The name of the card.
+- **Text-Normal**: Description of the card in its normal position.
+- **Text-Reversed**: Description of the card in its reversed position.
+- **Image URL**: URL to the card's image.
+
+### Spread
+- **Array of Cards**: A collection of cards from the deck.
+- **Drawn By**: The user who drew the cards.
+- **Question**: The question posed by the user drawing the cards.
+- **Sequence ID**: Identifier for the order of the spread.
+
 ## Architecture
 
 1. **Client-Server Model**: The application follows a client-server architecture where the server handles card drawing logic and broadcasts updates to clients.
