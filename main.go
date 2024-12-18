@@ -1,6 +1,6 @@
 package main
 
-import "yourapp/cmd"
+import "./cmd"
 
 func main() {
     cmd.Execute()
