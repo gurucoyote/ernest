@@ -1,0 +1,156 @@
+[
+    {
+        "card_id": 0,
+        "card_name": "The Fool",
+        "text_normal": "New beginnings, optimism, trust in life",
+        "text_reversed": "Recklessness, taken advantage of, inconsideration",
+        "image_url": "https://example.com/images/the_fool.jpg"
+    },
+    {
+        "card_id": 1,
+        "card_name": "The Magician",
+        "text_normal": "Action, the power to manifest",
+        "text_reversed": "Manipulation, poor planning, untapped talents",
+        "image_url": "https://example.com/images/the_magician.jpg"
+    },
+    {
+        "card_id": 2,
+        "card_name": "The High Priestess",
+        "text_normal": "Inaction, going within, the subconscious",
+        "text_reversed": "Lack of center, lost inner voice, repressed feelings",
+        "image_url": "https://example.com/images/the_high_priestess.jpg"
+    },
+    {
+        "card_id": 3,
+        "card_name": "The Empress",
+        "text_normal": "Abundance, nurturing, fertility, life in bloom!",
+        "text_reversed": "Smothering, excess, emptiness, nosiness",
+        "image_url": "https://example.com/images/the_empress.jpg"
+    },
+    {
+        "card_id": 4,
+        "card_name": "The Emperor",
+        "text_normal": "Structure, stability, rules and power",
+        "text_reversed": "Tyranny, rigidity, coldness",
+        "image_url": "https://example.com/images/the_emperor.jpg"
+    },
+    {
+        "card_id": 5,
+        "card_name": "The Hierophant",
+        "text_normal": "Institutions, tradition, society and its rules",
+        "text_reversed": "Rebellion, subversiveness, new approaches",
+        "image_url": "https://example.com/images/the_hierophant.jpg"
+    },
+    {
+        "card_id": 6,
+        "card_name": "The Lovers",
+        "text_normal": "Sexuality, passion, choice, uniting",
+        "text_reversed": "Loss of balance, one-sidedness, disharmony",
+        "image_url": "https://example.com/images/the_lovers.jpg"
+    },
+    {
+        "card_id": 7,
+        "card_name": "The Chariot",
+        "text_normal": "Movement, progress, integration",
+        "text_reversed": "Lack of control, lack of direction, aggression",
+        "image_url": "https://example.com/images/the_chariot.jpg"
+    },
+    {
+        "card_id": 8,
+        "card_name": "Strength",
+        "text_normal": "Courage, subtle power, integration of animal self",
+        "text_reversed": "Weakness, self-doubt, lack of self-discipline",
+        "image_url": "https://example.com/images/strength.jpg"
+    },
+    {
+        "card_id": 9,
+        "card_name": "The Hermit",
+        "text_normal": "Meditation, solitude, consciousness",
+        "text_reversed": "Isolation, loneliness, withdrawal",
+        "image_url": "https://example.com/images/the_hermit.jpg"
+    },
+    {
+        "card_id": 10,
+        "card_name": "Wheel of Fortune",
+        "text_normal": "Cycles, change, ups and downs",
+        "text_reversed": "No control, clinging to control, bad luck",
+        "image_url": "https://example.com/images/wheel_of_fortune.jpg"
+    },
+    {
+        "card_id": 11,
+        "card_name": "Justice",
+        "text_normal": "Fairness, equality, balance",
+        "text_reversed": "Dishonesty, unaccountability, unfairness",
+        "image_url": "https://example.com/images/justice.jpg"
+    },
+    {
+        "card_id": 12,
+        "card_name": "The Hanged Man",
+        "text_normal": "Surrender, new perspective, enlightenment",
+        "text_reversed": "Delays, resistance, stalling, indecision",
+        "image_url": "https://example.com/images/the_hanged_man.jpg"
+    },
+    {
+        "card_id": 13,
+        "card_name": "Death",
+        "text_normal": "The end of something, change, the impermeability of all things",
+        "text_reversed": "Fear of change, holding on, stagnation, decay",
+        "image_url": "https://example.com/images/death.jpg"
+    },
+    {
+        "card_id": 14,
+        "card_name": "Temperance",
+        "text_normal": "Balance, moderation, being sensible",
+        "text_reversed": "Extremes, excess, lack of balance",
+        "image_url": "https://example.com/images/temperance.jpg"
+    },
+    {
+        "card_id": 15,
+        "card_name": "The Devil",
+        "text_normal": "Destructive patterns, addiction, giving away your power",
+        "text_reversed": "Freedom, release, restoring control",
+        "image_url": "https://example.com/images/the_devil.jpg"
+    },
+    {
+        "card_id": 16,
+        "card_name": "The Tower",
+        "text_normal": "Collapse of stable structures, release, sudden insight",
+        "text_reversed": "Disaster avoided, delayed disaster, fear of suffering",
+        "image_url": "https://example.com/images/the_tower.jpg"
+    },
+    {
+        "card_id": 17,
+        "card_name": "The Star",
+        "text_normal": "Hope, calm, a good omen!",
+        "text_reversed": "Lack of faith, despair, discouragement",
+        "image_url": "https://example.com/images/the_star.jpg"
+    },
+    {
+        "card_id": 18,
+        "card_name": "The Moon",
+        "text_normal": "Mystery, the subconscious, dreams",
+        "text_reversed": "Confusion, fear, misinterpretation",
+        "image_url": "https://example.com/images/the_moon.jpg"
+    },
+    {
+        "card_id": 19,
+        "card_name": "The Sun",
+        "text_normal": "Success, happiness, all will be well",
+        "text_reversed": "Negativity, depression, sadness",
+        "image_url": "https://example.com/images/the_sun.jpg"
+    },
+    {
+        "card_id": 20,
+        "card_name": "Judgement",
+        "text_normal": "Reflection, reckoning, awakening",
+        "text_reversed": "Lack of self-awareness, doubt, self-loathing",
+        "image_url": "https://example.com/images/judgement.jpg"
+    },
+    {
+        "card_id": 21,
+        "card_name": "The World",
+        "text_normal": "Completion, wholeness, attainment, celebration of life",
+        "text_reversed": "Lack of closure, incomplete goals",
+        "image_url": "https://example.com/images/the_world.jpg"
+    }
+]
