@@ -40,8 +40,6 @@ func Execute() {
     if err := RootCmd.Execute(); err != nil {
         fmt.Println(err)
         os.Exit(1)
-        fmt.Printf("Shuffling the deck... %d cards added.\n", len(availableCards))
-        fmt.Printf("Shuffling the deck... %d cards added.\n", len(availableCards))
     }
 }
 
@@ -68,6 +66,7 @@ func drawRandomCard() {
         if err := json.NewDecoder(file).Decode(&availableCards); err != nil {
             log.Fatalf("Failed to decode JSON: %v", err)
         }
+        fmt.Printf("Shuffling the deck... %d cards added.\n", len(availableCards))
     }
 
     rand.Seed(time.Now().UnixNano())
