@@ -11,7 +11,7 @@ import (
     "github.com/spf13/cobra"
 )
 
-var rootCmd = &cobra.Command{
+var RootCmd = &cobra.Command{
     Use:   "tarotapp",
     Short: "TarotApp is a CLI for drawing tarot cards",
     Run: func(cmd *cobra.Command, args []string) {
@@ -19,8 +19,11 @@ var rootCmd = &cobra.Command{
     },
 }
 
+func init() {
+	RootCmd.AddCommand(exitCmd)
+}
 func Execute() {
-    if err := rootCmd.Execute(); err != nil {
+    if err := RootCmd.Execute(); err != nil {
         fmt.Println(err)
         os.Exit(1)
     }
@@ -52,4 +55,13 @@ func drawRandomCard() {
     fmt.Printf("Description (Normal): %s\n", card.TextNormal)
     fmt.Printf("Description (Reversed): %s\n", card.TextReversed)
     fmt.Printf("Image URL: %s\n", card.ImageURL)
+}
+var exitCmd = &cobra.Command{
+	Use:     "exit",
+	Aliases: []string{"q", "Q", "bye"},
+	Short:   "Exit the application",
+	Run: func(cmd *cobra.Command, args []string) {
+		fmt.Println("Goodbye!")
+		os.Exit(0)
+	},
 }
