@@ -91,7 +91,7 @@ func drawRandomCard() {
     } else {
         fmt.Printf("Description (Reversed): %s\n", card.TextReversed)
     }
-    fmt.Printf("Image URL: %s\n", card.ImageURL)
+    // fmt.Printf("Image URL: %s\n", card.ImageURL)
 }
 var exitCmd = &cobra.Command{
 	Use:     "exit",
