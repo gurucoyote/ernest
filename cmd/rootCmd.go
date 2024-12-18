@@ -20,6 +20,31 @@ var RootCmd = &cobra.Command{
     },
 }
 
+var listCmd = &cobra.Command{
+    Use:   "list",
+    Short: "List all drawn cards",
+    Run: func(cmd *cobra.Command, args []string) {
+        listDrawnCards()
+    },
+}
+
+func init() {
+    RootCmd.AddCommand(exitCmd)
+    RootCmd.AddCommand(drawCardCmd)
+    RootCmd.AddCommand(listCmd)
+}
+
+func listDrawnCards() {
+    if len(spread) == 0 {
+        fmt.Println("No cards have been drawn yet.")
+        return
+    }
+    fmt.Println("Drawn Cards:")
+    for i, card := range spread {
+        fmt.Printf("%d. %s (%s)\n", i+1, card.CardName, card.DrawnPosition)
+    }
+}
+
 var drawCardCmd = &cobra.Command{
     Use:   "draw-card",
     Short: "Draw a random tarot card",
