@@ -26,8 +26,11 @@ This document outlines the technical specifications for a Go-based application d
   - Employed to handle multiple client connections and operations concurrently.
 
 ### Data Storage
+- **SQLite**
+  - Used for persistent storage of sessions and spreads.
+  - Ensures data is retained across server restarts and provides a lightweight database solution.
 - **In-Memory Storage**
-  - Used to temporarily store the state of drawn cards and manage user sessions.
+  - Used to temporarily store the state of drawn cards for quick access.
 
 ### Frontend
 - **HTML/CSS/JavaScript**
