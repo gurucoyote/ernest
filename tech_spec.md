@@ -59,10 +59,15 @@ This document outlines the technical specifications for a Go-based application d
 - **Image URL**: URL to the card's image.
 
 ### Spread
-- **Array of Cards**: A collection of cards from the deck.
-- **Drawn By**: The user who drew the cards.
-- **Question**: The question posed by the user drawing the cards.
-- **Sequence ID**: Identifier for the order of the spread.
+- **Array of Drawn Cards**: Each drawn card includes:
+  - **Card ID**: Unique identifier for each card.
+  - **Card Name**: The name of the card.
+  - **Text-Normal**: Description of the card in its normal position.
+  - **Text-Reversed**: Description of the card in its reversed position.
+  - **Image URL**: URL to the card's image.
+  - **Drawn By**: The user who drew the card.
+  - **Question**: The question posed by the user drawing the card.
+  - **Sequence ID**: Identifier for the order of the card in the spread.
 
 ## Architecture
 
