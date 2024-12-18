@@ -25,7 +25,16 @@ func init() {
 
 func startServer() {
     http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-        fmt.Fprintln(w, "<html><body><h1>Welcome to the Tarot App!</h1></body></html>")
+        fmt.Fprintln(w, "<html><body><h1>Welcome to the Tarot App!</h1>")
+        fmt.Fprintln(w, "<h2>Drawn Cards:</h2><ul>")
+        if len(spread) == 0 {
+            fmt.Fprintln(w, "<li>No cards have been drawn yet.</li>")
+        } else {
+            for i, card := range spread {
+                fmt.Fprintf(w, "<li>%d. %s (%s)</li>", i+1, card.CardName, card.DrawnPosition)
+            }
+        }
+        fmt.Fprintln(w, "</ul></body></html>")
     })
 
     addr := fmt.Sprintf(":%d", port)
