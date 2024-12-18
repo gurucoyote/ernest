@@ -43,15 +43,7 @@ func Execute() {
     }
 }
 
-var availableCards []struct {
-    CardID      int    `json:"card_id"`
-    CardName    string `json:"card_name"`
-    TextNormal  string `json:"text_normal"`
-    TextReversed string `json:"text_reversed"`
-    ImageURL    string `json:"image_url"`
-}
-
-var spread []struct {
+type Card struct {
     CardID      int    `json:"card_id"`
     CardName    string `json:"card_name"`
     TextNormal  string `json:"text_normal"`
@@ -59,6 +51,9 @@ var spread []struct {
     ImageURL    string `json:"image_url"`
     DrawnPosition string
 }
+
+var availableCards []Card
+var spread []Card
 
 func drawRandomCard() {
     if len(availableCards) == 0 {
@@ -87,21 +82,8 @@ func drawRandomCard() {
     }
 
     // Add the card to the spread
-    spread = append(spread, struct {
-        CardID      int
-        CardName    string
-        TextNormal  string
-        TextReversed string
-        ImageURL    string
-        DrawnPosition string
-    }{
-        CardID: card.CardID,
-        CardName: card.CardName,
-        TextNormal: card.TextNormal,
-        TextReversed: card.TextReversed,
-        ImageURL: card.ImageURL,
-        DrawnPosition: drawnPosition,
-    })
+    card.DrawnPosition = drawnPosition
+    spread = append(spread, card)
 
     fmt.Printf("Card Drawn: %s\n", card.CardName)
     if drawnPosition == "Normal" {
