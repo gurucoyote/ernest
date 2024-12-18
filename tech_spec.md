@@ -35,6 +35,11 @@ This document outlines the technical specifications for a Go-based application d
 - **JavaScript EventSource API**
   - Facilitates receiving updates from the server via SSE.
 
+### Command-Line Interface (CLI)
+- **Cobra Library**
+  - Used to create a set of server UI commands for managing play events.
+  - Commands include `draw-card`, `shuffle-deck`, `switch-cards-deck`, etc.
+
 ### Deployment
 - **Docker**
   - Used to containerize the application for consistent deployment and scalability.
