@@ -40,6 +40,7 @@ func Execute() {
     if err := RootCmd.Execute(); err != nil {
         fmt.Println(err)
         os.Exit(1)
+        fmt.Printf("Shuffling the deck... %d cards added.\n", len(availableCards))
     }
 }
 
