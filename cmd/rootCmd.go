@@ -41,6 +41,7 @@ func Execute() {
         fmt.Println(err)
         os.Exit(1)
         fmt.Printf("Shuffling the deck... %d cards added.\n", len(availableCards))
+        fmt.Printf("Shuffling the deck... %d cards added.\n", len(availableCards))
     }
 }
 
