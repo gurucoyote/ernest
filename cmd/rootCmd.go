@@ -15,8 +15,22 @@ var RootCmd = &cobra.Command{
     Use:   "tarotapp",
     Short: "TarotApp is a CLI for drawing tarot cards",
     Run: func(cmd *cobra.Command, args []string) {
+        fmt.Println("Welcome to TarotApp!")
+        fmt.Println("Use 'draw-card' to draw a random tarot card.")
+    },
+}
+
+var drawCardCmd = &cobra.Command{
+    Use:   "draw-card",
+    Short: "Draw a random tarot card",
+    Run: func(cmd *cobra.Command, args []string) {
         drawRandomCard()
     },
+}
+
+func init() {
+    RootCmd.AddCommand(exitCmd)
+    RootCmd.AddCommand(drawCardCmd)
 }
 
 func init() {
