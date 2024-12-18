@@ -43,30 +43,68 @@ func Execute() {
     }
 }
 
+var availableCards []struct {
+    CardID      int    `json:"card_id"`
+    CardName    string `json:"card_name"`
+    TextNormal  string `json:"text_normal"`
+    TextReversed string `json:"text_reversed"`
+    ImageURL    string `json:"image_url"`
+}
+
+var spread []struct {
+    CardID      int    `json:"card_id"`
+    CardName    string `json:"card_name"`
+    TextNormal  string `json:"text_normal"`
+    TextReversed string `json:"text_reversed"`
+    ImageURL    string `json:"image_url"`
+    DrawnPosition string
+}
+
 func drawRandomCard() {
-    file, err := os.Open("tarot_major_arcana.json")
-    if err != nil {
-        log.Fatalf("Failed to open JSON file: %v", err)
-    }
-    defer file.Close()
+    if len(availableCards) == 0 {
+        file, err := os.Open("tarot_major_arcana.json")
+        if err != nil {
+            log.Fatalf("Failed to open JSON file: %v", err)
+        }
+        defer file.Close()
 
-    var cards []struct {
-        CardID      int    `json:"card_id"`
-        CardName    string `json:"card_name"`
-        TextNormal  string `json:"text_normal"`
-        TextReversed string `json:"text_reversed"`
-        ImageURL    string `json:"image_url"`
-    }
-
-    if err := json.NewDecoder(file).Decode(&cards); err != nil {
-        log.Fatalf("Failed to decode JSON: %v", err)
+        if err := json.NewDecoder(file).Decode(&availableCards); err != nil {
+            log.Fatalf("Failed to decode JSON: %v", err)
+        }
     }
 
     rand.Seed(time.Now().UnixNano())
-    card := cards[rand.Intn(len(cards))]
+    index := rand.Intn(len(availableCards))
+    card := availableCards[index]
+
+    // Remove the drawn card from available cards
+    availableCards = append(availableCards[:index], availableCards[index+1:]...)
+
+    // Determine the drawn position
+    drawnPosition := "Normal"
+    if rand.Intn(2) == 1 {
+        drawnPosition = "Reversed"
+    }
+
+    // Add the card to the spread
+    spread = append(spread, struct {
+        CardID      int
+        CardName    string
+        TextNormal  string
+        TextReversed string
+        ImageURL    string
+        DrawnPosition string
+    }{
+        CardID: card.CardID,
+        CardName: card.CardName,
+        TextNormal: card.TextNormal,
+        TextReversed: card.TextReversed,
+        ImageURL: card.ImageURL,
+        DrawnPosition: drawnPosition,
+    })
 
     fmt.Printf("Card Drawn: %s\n", card.CardName)
-    if rand.Intn(2) == 0 {
+    if drawnPosition == "Normal" {
         fmt.Printf("Description (Normal): %s\n", card.TextNormal)
     } else {
         fmt.Printf("Description (Reversed): %s\n", card.TextReversed)
