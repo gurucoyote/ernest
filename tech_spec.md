@@ -65,6 +65,7 @@ This document outlines the technical specifications for a Go-based application d
   - **Text-Normal**: Description of the card in its normal position.
   - **Text-Reversed**: Description of the card in its reversed position.
   - **Image URL**: URL to the card's image.
+  - **Drawn Position**: Indicates if the card was drawn in a normal or reversed position.
   - **Drawn By**: The user who drew the card.
   - **Question**: The question posed by the user drawing the card.
   - **Sequence ID**: Identifier for the order of the card in the spread.
