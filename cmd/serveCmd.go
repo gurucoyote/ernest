@@ -21,6 +21,8 @@ var serveCmd = &cobra.Command{
 }
 
 func sseHandler(w http.ResponseWriter, r *http.Request) {
+    log.Println("New client connected")
+
     // Set headers for SSE
     w.Header().Set("Content-Type", "text/event-stream")
     w.Header().Set("Cache-Control", "no-cache")
