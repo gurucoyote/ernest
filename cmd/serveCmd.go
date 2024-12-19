@@ -46,7 +46,7 @@ func sseHandler(w http.ResponseWriter, r *http.Request) {
     }()
 
     for card := range clientChan {
-        _, err := fmt.Fprintf(w, "data: {\"card_id\": %d, \"card_name\": \"%s\", \"text_normal\": \"%s\", \"text_reversed\": \"%s\", \"image_url\": \"%s\", \"user_name\": \"%s\", \"question\": \"%s\", \"drawn_position\": \"%s\", \"sequence_index\": %d}\n\n", card.CardID, card.CardName, card.TextNormal, card.TextReversed, card.ImageURL, card.UserName, card.Question, card.DrawnPosition, card.SequenceIndex)
+        _, err := fmt.Fprintf(w, "data: {\"card_id\": %d, \"card_name\": \"%s\", \"text_normal\": \"%s\", \"text_reversed\": \"%s\", \"image_url\": \"%s\", \"UserName\": \"%s\", \"Question\": \"%s\", \"drawn_position\": \"%s\", \"sequence_index\": %d}\n\n", card.CardID, card.CardName, card.TextNormal, card.TextReversed, card.ImageURL, card.UserName, card.Question, card.DrawnPosition, card.SequenceIndex)
         if err != nil {
             return
         }
@@ -71,8 +71,8 @@ func startServer() {
                 "text_normal":    card.TextNormal,
                 "text_reversed":  card.TextReversed,
                 "image_url":      card.ImageURL,
-                "user_name":      card.UserName,
-                "question":       card.Question,
+                "UserName":      card.UserName,
+                "Question":       card.Question,
                 "drawn_position": card.DrawnPosition,
                 "sequence_index": card.SequenceIndex,
             }
@@ -94,9 +94,9 @@ func startServer() {
         }
 
         userName := r.FormValue("username")
-        question := r.FormValue("question")
+        Question := r.FormValue("Question")
 
-        card := drawRandomCard(userName, question)
+        card := drawRandomCard(userName, Question)
 
         w.Header().Set("Content-Type", "application/json")
         json.NewEncoder(w).Encode(card)
@@ -154,18 +154,18 @@ func startServer() {
         <form id="drawCardForm">
             <label for="userName">User Name (required):</label>
             <input type="text" id="userName" name="userName" required>
-            <label for="question">Question (optional):</label>
-            <input type="text" id="question" name="question">
+            <label for="Question">Question (optional):</label>
+            <input type="text" id="Question" name="Question">
             <button type="submit">Draw</button>
         </form>
         <script>
             document.getElementById('drawCardForm').addEventListener('submit', function(event) {
                 event.preventDefault();
                 const userName = document.getElementById('userName').value;
-                const question = document.getElementById('question').value;
+                const Question = document.getElementById('Question').value;
                 const formData = new URLSearchParams();
                 formData.append('username', userName);
-                formData.append('question', question);
+                formData.append('Question', Question);
 
                 fetch('/draw-card', {
                     method: 'POST',
