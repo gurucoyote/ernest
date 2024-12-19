@@ -9,7 +9,7 @@ import (
     "github.com/spf13/cobra"
 )
 
-var cardDrawnChan = make(chan Card)
+var clients = make(map[chan Card]bool)
 
 var port int
 
@@ -45,12 +45,18 @@ func sseHandler(w http.ResponseWriter, r *http.Request) {
     }
     w.(http.Flusher).Flush()
 
-    select {
-    case <-clientGone:
+    // Create a channel for this client
+    clientChan := make(chan Card)
+    clients[clientChan] = true
+
+    go func() {
+        <-clientGone
         log.Println("Client disconnected")
-        return
-    case card := <-cardDrawnChan:
-        // Send the drawn card data
+        delete(clients, clientChan)
+        close(clientChan)
+    }()
+
+    for card := range clientChan {
         _, err := fmt.Fprintf(w, "data: {\"card_name\": \"%s\", \"drawn_position\": \"%s\", \"sequence_index\": %d, \"text_normal\": \"%s\", \"text_reversed\": \"%s\", \"image_url\": \"%s\"}\n\n", card.CardName, card.DrawnPosition, card.SequenceIndex, card.TextNormal, card.TextReversed, card.ImageURL)
         if err != nil {
             return

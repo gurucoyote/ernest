@@ -127,7 +127,9 @@ func drawRandomCard(userName string, question string) Card {
     spread = append(spread, card)
 
     // Signal that a card has been drawn with the card data
-    cardDrawnChan <- card
+    for clientChan := range clients {
+        clientChan <- card
+    }
 
     fmt.Printf("Card Drawn: %s\n", card.CardName)
     if drawnPosition == "Normal" {
