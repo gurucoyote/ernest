@@ -72,7 +72,16 @@ func startServer() {
             return
         }
 
-        card := drawRandomCard()
+        // Parse form data
+        if err := r.ParseForm(); err != nil {
+            http.Error(w, "Failed to parse form", http.StatusBadRequest)
+            return
+        }
+
+        userName := r.FormValue("username")
+        question := r.FormValue("question")
+
+        card := drawRandomCard(userName, question)
 
         w.Header().Set("Content-Type", "application/json")
         json.NewEncoder(w).Encode(card)
