@@ -7,8 +7,9 @@ import (
     "net/http"
 
     "github.com/spf13/cobra"
-var cardDrawnChan = make(chan Card)
 )
+
+var cardDrawnChan = make(chan Card)
 
 var port int
 
