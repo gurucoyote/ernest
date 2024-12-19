@@ -63,7 +63,19 @@ func startServer() {
     http.HandleFunc("/events", sseHandler)
     http.HandleFunc("/drawncards", func(w http.ResponseWriter, r *http.Request) {
         w.Header().Set("Content-Type", "application/json")
-        json.NewEncoder(w).Encode(spread)
+        var cards []map[string]interface{}
+        for _, card := range spread {
+            cardMap := map[string]interface{}{
+                "card_name":      card.CardName,
+                "drawn_position": card.DrawnPosition,
+                "sequence_index": card.SequenceIndex,
+                "text_normal":    card.TextNormal,
+                "text_reversed":  card.TextReversed,
+                "image_url":      card.ImageURL,
+            }
+            cards = append(cards, cardMap)
+        }
+        json.NewEncoder(w).Encode(cards)
     })
 
     http.HandleFunc("/draw-card", func(w http.ResponseWriter, r *http.Request) {
