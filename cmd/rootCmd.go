@@ -81,7 +81,7 @@ type Card struct {
 var availableCards []Card
 var spread []Card
 
-func drawRandomCard() Card {
+func drawRandomCard(userName string, question string) Card {
     if len(availableCards) == 0 {
         file, err := os.Open("tarot_major_arcana.json")
         if err != nil {
@@ -106,6 +106,14 @@ func drawRandomCard() Card {
     drawnPosition := "Normal"
     if rand.Intn(2) == 1 {
         drawnPosition = "Reversed"
+    }
+
+    // Optionally log the user and question
+    if userName != "" {
+        fmt.Printf("User: %s\n", userName)
+    }
+    if question != "" {
+        fmt.Printf("Question: %s\n", question)
     }
 
     // Add the card to the spread
