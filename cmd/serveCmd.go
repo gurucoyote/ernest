@@ -118,7 +118,7 @@ func startServer() {
                                             if (line.startsWith('data: ')) {
                                                 const data = JSON.parse(line.slice(6));
                                                 const newElement = document.createElement('li');
-                                                newElement.textContent = data.sequence_index + " " + data.card_name + " (" + data.drawn_position + ") " + (data.drawn_position === "Normal" ? data.text_normal : data.text_reversed);
+                                                newElement.textContent = "x" + data.sequence_index + " " + data.card_name + " (" + data.drawn_position + ") " + (data.drawn_position === "Normal" ? data.text_normal : data.text_reversed);
                                                 document.querySelector('ul').appendChild(newElement);
                                             }
                                         });
