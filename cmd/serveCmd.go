@@ -135,11 +135,10 @@ func startServer() {
                 fetch('/draw-card', {
                     method: 'POST'
                 })
-                .then(response => response.json())
-                .then(data => {
-                    const newElement = document.createElement('li');
-                    newElement.textContent = data.sequence_index + " " + data.card_name + " (" + data.drawn_position + ") " + (data.drawn_position === "Normal" ? data.text_normal : data.text_reversed);
-                    document.querySelector('ul').appendChild(newElement);
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
                 })
                 .catch(error => console.error('Error drawing card:', error));
             });
