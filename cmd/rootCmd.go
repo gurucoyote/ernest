@@ -49,7 +49,12 @@ var drawCardCmd = &cobra.Command{
     Use:   "draw-card",
     Short: "Draw a random tarot card",
     Run: func(cmd *cobra.Command, args []string) {
-        drawRandomCard()
+        userName := "admin"
+        question := ""
+        if len(args) > 0 {
+            question = args[0]
+        }
+        drawRandomCard(userName, question)
     },
 }
 
