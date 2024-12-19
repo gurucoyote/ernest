@@ -17,8 +17,7 @@ var RootCmd = &cobra.Command{
     Run: func(cmd *cobra.Command, args []string) {
         fmt.Println("Welcome to TarotApp!")
         fmt.Println("Use 'draw-card' to draw a random tarot card.")
-    },
-    return card
+    }
 }
 
 var listCmd = &cobra.Command{
