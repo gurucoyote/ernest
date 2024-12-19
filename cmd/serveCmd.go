@@ -166,6 +166,9 @@ func startServer() {
                         throw new Error('Network response was not ok');
                     }
                 })
+                .then(() => {
+                    document.getElementById('Question').value = '';
+                })
                 .catch(error => console.error('Error drawing card:', error));
             });
         </script>
