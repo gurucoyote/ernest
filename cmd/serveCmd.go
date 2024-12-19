@@ -9,6 +9,9 @@ import (
     "github.com/spf13/cobra"
 )
 
+var cardDrawnChan = make(chan Card)
+)
+
 var port int
 
 var serveCmd = &cobra.Command{
@@ -33,15 +36,13 @@ func sseHandler(w http.ResponseWriter, r *http.Request) {
         case <-clientGone:
             log.Println("Client disconnected")
             return
-        default:
-            // Send the current number of drawn cards
-            _, err := fmt.Fprintf(w, "data: %d\n\n", len(spread))
+        case card := <-cardDrawnChan:
+            // Send the drawn card data
+            _, err := fmt.Fprintf(w, "data: {\"card_name\": \"%s\", \"drawn_position\": \"%s\"}\n\n", card.CardName, card.DrawnPosition)
             if err != nil {
                 return
             }
             w.(http.Flusher).Flush()
-            // Sleep for a while before sending the next update
-            time.Sleep(1 * time.Second)
         }
     }
 }
