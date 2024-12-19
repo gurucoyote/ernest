@@ -31,7 +31,14 @@ func sseHandler(w http.ResponseWriter, r *http.Request) {
     // Create a channel to detect client disconnection
     clientGone := w.(http.CloseNotifier).CloseNotify()
 
-    for {
+    // Send all previously drawn cards to the new client
+    for _, card := range spread {
+        _, err := fmt.Fprintf(w, "data: {\"card_name\": \"%s\", \"drawn_position\": \"%s\", \"sequence_index\": %d, \"text_normal\": \"%s\", \"text_reversed\": \"%s\", \"image_url\": \"%s\"}\n\n", card.CardName, card.DrawnPosition, card.SequenceIndex, card.TextNormal, card.TextReversed, card.ImageURL)
+        if err != nil {
+            return
+        }
+        w.(http.Flusher).Flush()
+    }
         select {
         case <-clientGone:
             log.Println("Client disconnected")
