@@ -98,8 +98,8 @@ func startServer() {
         fmt.Fprintln(w, "<h2>Drawn Cards:</h2><ul>")
         fmt.Fprintln(w, "</ul>")
         fmt.Fprintln(w, `<script>
-            // Fetch all previously drawn cards
             if (!window.eventSourceInitialized) {
+                // Fetch all previously drawn cards
                 fetch('/events?events=all')
                     .then(response => response.body)
                     .then(rb => {
