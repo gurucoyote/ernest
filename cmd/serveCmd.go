@@ -39,19 +39,19 @@ func sseHandler(w http.ResponseWriter, r *http.Request) {
         }
     }
         w.(http.Flusher).Flush()
-    }
-        select {
-        case <-clientGone:
-            log.Println("Client disconnected")
+    w.(http.Flusher).Flush()
+
+    select {
+    case <-clientGone:
+        log.Println("Client disconnected")
+        return
+    case card := <-cardDrawnChan:
+        // Send the drawn card data
+        _, err := fmt.Fprintf(w, "data: {\"card_name\": \"%s\", \"drawn_position\": \"%s\", \"sequence_index\": %d, \"text_normal\": \"%s\", \"text_reversed\": \"%s\", \"image_url\": \"%s\"}\n\n", card.CardName, card.DrawnPosition, card.SequenceIndex, card.TextNormal, card.TextReversed, card.ImageURL)
+        if err != nil {
             return
-        case card := <-cardDrawnChan:
-            // Send the drawn card data
-            _, err := fmt.Fprintf(w, "data: {\"card_name\": \"%s\", \"drawn_position\": \"%s\", \"sequence_index\": %d, \"text_normal\": \"%s\", \"text_reversed\": \"%s\", \"image_url\": \"%s\"}\n\n", card.CardName, card.DrawnPosition, card.SequenceIndex, card.TextNormal, card.TextReversed, card.ImageURL)
-            if err != nil {
-                return
-            }
-            w.(http.Flusher).Flush()
         }
+        w.(http.Flusher).Flush()
     }
 }
 
