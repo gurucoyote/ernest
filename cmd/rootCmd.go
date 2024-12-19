@@ -79,8 +79,8 @@ type Card struct {
     TextNormal  string `json:"text_normal"`
     TextReversed string `json:"text_reversed"`
     ImageURL    string `json:"image_url"`
-    UserName      string `json:"user_name"`
-    Question      string `json:"question"`
+    UserName      string `json:"UserName"`
+    Question      string `json:"Question"`
     DrawnPosition string `json:"drawn_position"`
     SequenceIndex int    `json:"sequence_index"`
 }
