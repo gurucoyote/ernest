@@ -111,6 +111,9 @@ func drawRandomCard() {
     card.DrawnPosition = drawnPosition
     spread = append(spread, card)
 
+    // Signal that a card has been drawn with the card data
+    cardDrawnChan <- card
+
     fmt.Printf("Card Drawn: %s\n", card.CardName)
     if drawnPosition == "Normal" {
         fmt.Printf("Description (Normal): %s\n", card.TextNormal)
