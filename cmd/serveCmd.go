@@ -65,6 +65,18 @@ func init() {
 
 func startServer() {
     http.HandleFunc("/events", sseHandler)
+    http.HandleFunc("/draw-card", func(w http.ResponseWriter, r *http.Request) {
+        if r.Method != http.MethodPost {
+            http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+            return
+        }
+
+        card := drawRandomCard()
+
+        w.Header().Set("Content-Type", "application/json")
+        json.NewEncoder(w).Encode(card)
+    })
+
     http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
         fmt.Fprintln(w, "<html><body><h1>Welcome to the Tarot App!</h1>")
         fmt.Fprintln(w, "<h2>Drawn Cards:</h2><ul>")

@@ -18,6 +18,7 @@ var RootCmd = &cobra.Command{
         fmt.Println("Welcome to TarotApp!")
         fmt.Println("Use 'draw-card' to draw a random tarot card.")
     },
+    return card
 }
 
 var listCmd = &cobra.Command{
@@ -81,7 +82,7 @@ type Card struct {
 var availableCards []Card
 var spread []Card
 
-func drawRandomCard() {
+func drawRandomCard() Card {
     if len(availableCards) == 0 {
         file, err := os.Open("tarot_major_arcana.json")
         if err != nil {
