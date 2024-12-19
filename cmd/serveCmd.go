@@ -46,7 +46,7 @@ func sseHandler(w http.ResponseWriter, r *http.Request) {
     }()
 
     for card := range clientChan {
-        _, err := fmt.Fprintf(w, "data: {\"card_name\": \"%s\", \"drawn_position\": \"%s\", \"sequence_index\": %d, \"text_normal\": \"%s\", \"text_reversed\": \"%s\", \"image_url\": \"%s\"}\n\n", card.CardName, card.DrawnPosition, card.SequenceIndex, card.TextNormal, card.TextReversed, card.ImageURL)
+        _, err := fmt.Fprintf(w, "data: {\"card_id\": %d, \"card_name\": \"%s\", \"text_normal\": \"%s\", \"text_reversed\": \"%s\", \"image_url\": \"%s\", \"user_name\": \"%s\", \"question\": \"%s\", \"drawn_position\": \"%s\", \"sequence_index\": %d}\n\n", card.CardID, card.CardName, card.TextNormal, card.TextReversed, card.ImageURL, card.UserName, card.Question, card.DrawnPosition, card.SequenceIndex)
         if err != nil {
             return
         }
@@ -66,12 +66,15 @@ func startServer() {
         var cards []map[string]interface{}
         for _, card := range spread {
             cardMap := map[string]interface{}{
+                "card_id":        card.CardID,
                 "card_name":      card.CardName,
-                "drawn_position": card.DrawnPosition,
-                "sequence_index": card.SequenceIndex,
                 "text_normal":    card.TextNormal,
                 "text_reversed":  card.TextReversed,
                 "image_url":      card.ImageURL,
+                "user_name":      card.UserName,
+                "question":       card.Question,
+                "drawn_position": card.DrawnPosition,
+                "sequence_index": card.SequenceIndex,
             }
             cards = append(cards, cardMap)
         }
