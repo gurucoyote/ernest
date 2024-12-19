@@ -18,12 +18,40 @@ var serveCmd = &cobra.Command{
     },
 }
 
+func sseHandler(w http.ResponseWriter, r *http.Request) {
+    // Set headers for SSE
+    w.Header().Set("Content-Type", "text/event-stream")
+    w.Header().Set("Cache-Control", "no-cache")
+    w.Header().Set("Connection", "keep-alive")
+
+    // Create a channel to detect client disconnection
+    clientGone := w.(http.CloseNotifier).CloseNotify()
+
+    for {
+        select {
+        case <-clientGone:
+            log.Println("Client disconnected")
+            return
+        default:
+            // Send the current number of drawn cards
+            _, err := fmt.Fprintf(w, "data: %d\n\n", len(spread))
+            if err != nil {
+                return
+            }
+            w.(http.Flusher).Flush()
+            // Sleep for a while before sending the next update
+            time.Sleep(1 * time.Second)
+        }
+    }
+}
+
 func init() {
     RootCmd.AddCommand(serveCmd)
     serveCmd.Flags().IntVarP(&port, "port", "p", 8080, "Port to run the HTTP server on")
 }
 
 func startServer() {
+    http.HandleFunc("/events", sseHandler)
     http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
         fmt.Fprintln(w, "<html><body><h1>Welcome to the Tarot App!</h1>")
         fmt.Fprintln(w, "<h2>Drawn Cards:</h2><ul>")
