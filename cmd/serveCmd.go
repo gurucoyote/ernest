@@ -70,7 +70,7 @@ func startServer() {
             eventSource.onmessage = function(event) {
                 const data = JSON.parse(event.data);
                 const newElement = document.createElement('li');
-                newElement.textContent = `Card Name: ${data.card_name}, Drawn Position: ${data.drawn_position}`;
+                newElement.textContent = "Card Name: " + data.card_name + ", Drawn Position: " + data.drawn_position;
                 document.querySelector('ul').appendChild(newElement);
             };
             eventSource.onerror = function(error) {
