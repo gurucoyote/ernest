@@ -94,7 +94,7 @@ func startServer() {
         fmt.Fprintln(w, `<script>
             if (!window.eventSourceInitialized) {
                 // Fetch all previously drawn cards
-                fetch('/events?events=all')
+                fetch('/drawncards')
                     .then(response => response.body)
                     .then(rb => {
                         const reader = rb.getReader();
@@ -107,14 +107,11 @@ func startServer() {
                                             return;
                                         }
                                         const text = new TextDecoder().decode(value);
-                                        const lines = text.trim().split('\n');
-                                        lines.forEach(line => {
-                                            if (line.startsWith('data: ')) {
-                                                const data = JSON.parse(line.slice(6));
-                                                const newElement = document.createElement('li');
-                                                newElement.textContent = "x" + data.sequence_index + " " + data.card_name + " (" + data.drawn_position + ") " + (data.drawn_position === "Normal" ? data.text_normal : data.text_reversed);
-                                                document.querySelector('ul').appendChild(newElement);
-                                            }
+                                        const data = JSON.parse(text);
+                                        data.forEach(card => {
+                                            const newElement = document.createElement('li');
+                                            newElement.textContent = "x" + card.sequence_index + " " + card.card_name + " (" + card.drawn_position + ") " + (card.drawn_position === "Normal" ? card.text_normal : card.text_reversed);
+                                            document.querySelector('ul').appendChild(newElement);
                                         });
                                         push();
                                     });
