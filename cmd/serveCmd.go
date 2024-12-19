@@ -77,7 +77,7 @@ func startServer() {
         }
         fmt.Fprintln(w, "</ul>")
         fmt.Fprintln(w, `<script>
-            const eventSource = new EventSource('/events');
+            const eventSource = new EventSource('/events?events=all');
             eventSource.onmessage = function(event) {
                 const data = JSON.parse(event.data);
                 const newElement = document.createElement('li');
