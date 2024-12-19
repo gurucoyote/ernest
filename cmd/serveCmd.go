@@ -37,6 +37,7 @@ func sseHandler(w http.ResponseWriter, r *http.Request) {
         if err != nil {
             return
         }
+    }
         w.(http.Flusher).Flush()
     }
         select {
