@@ -149,13 +149,24 @@ func startServer() {
             }
         </script>
         <form id="drawCardForm">
+            <label for="userName">User Name (required):</label>
+            <input type="text" id="userName" name="userName" required>
+            <label for="question">Question (optional):</label>
+            <input type="text" id="question" name="question">
             <button type="submit">Draw</button>
         </form>
         <script>
             document.getElementById('drawCardForm').addEventListener('submit', function(event) {
                 event.preventDefault();
+                const userName = document.getElementById('userName').value;
+                const question = document.getElementById('question').value;
+                const formData = new URLSearchParams();
+                formData.append('username', userName);
+                formData.append('question', question);
+
                 fetch('/draw-card', {
-                    method: 'POST'
+                    method: 'POST',
+                    body: formData
                 })
                 .then(response => {
                     if (!response.ok) {
