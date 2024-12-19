@@ -77,7 +77,39 @@ func startServer() {
         }
         fmt.Fprintln(w, "</ul>")
         fmt.Fprintln(w, `<script>
-            const eventSource = new EventSource('/events?events=all');
+            // Fetch all previously drawn cards
+            fetch('/events?events=all')
+                .then(response => response.body)
+                .then(rb => {
+                    const reader = rb.getReader();
+                    return new ReadableStream({
+                        start(controller) {
+                            function push() {
+                                reader.read().then(({ done, value }) => {
+                                    if (done) {
+                                        controller.close();
+                                        return;
+                                    }
+                                    const text = new TextDecoder().decode(value);
+                                    const lines = text.trim().split('\n');
+                                    lines.forEach(line => {
+                                        if (line.startsWith('data: ')) {
+                                            const data = JSON.parse(line.slice(6));
+                                            const newElement = document.createElement('li');
+                                            newElement.textContent = data.sequence_index + " " + data.card_name + " (" + data.drawn_position + ") " + (data.drawn_position === "Normal" ? data.text_normal : data.text_reversed);
+                                            document.querySelector('ul').appendChild(newElement);
+                                        }
+                                    });
+                                    push();
+                                });
+                            }
+                            push();
+                        }
+                    })
+                });
+
+            // Set up a persistent connection for new card events
+            const eventSource = new EventSource('/events');
             eventSource.onmessage = function(event) {
                 const data = JSON.parse(event.data);
                 const newElement = document.createElement('li');
