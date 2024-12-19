@@ -69,8 +69,6 @@ func startServer() {
     http.HandleFunc("/drawncards", func(w http.ResponseWriter, r *http.Request) {
         w.Header().Set("Content-Type", "application/json")
         json.NewEncoder(w).Encode(spread)
-        }
-        json.NewEncoder(w).Encode(cards)
     })
 
     http.HandleFunc("/draw-card", func(w http.ResponseWriter, r *http.Request) {
