@@ -75,6 +75,7 @@ type Card struct {
     TextReversed string `json:"text_reversed"`
     ImageURL    string `json:"image_url"`
     DrawnPosition string
+    SequenceIndex int
 }
 
 var availableCards []Card
@@ -109,6 +110,7 @@ func drawRandomCard() {
 
     // Add the card to the spread
     card.DrawnPosition = drawnPosition
+    card.SequenceIndex = len(spread) + 1
     spread = append(spread, card)
 
     // Signal that a card has been drawn with the card data
