@@ -46,8 +46,12 @@ func sseHandler(w http.ResponseWriter, r *http.Request) {
     }()
 
     for card := range clientChan {
-	    // TODO: use generic json marshalling instead of  this  Prinf statement
-        _, err := fmt.Fprintf(w, "data: {\"card_id\": %d, \"card_name\": \"%s\", \"text_normal\": \"%s\", \"text_reversed\": \"%s\", \"image_url\": \"%s\", \"UserName\": \"%s\", \"Question\": \"%s\", \"drawn_position\": \"%s\", \"sequence_index\": %d}\n\n", card.CardID, card.CardName, card.TextNormal, card.TextReversed, card.ImageURL, card.UserName, card.Question, card.DrawnPosition, card.SequenceIndex)
+        cardJSON, err := json.Marshal(card)
+        if err != nil {
+            log.Printf("Error marshalling card to JSON: %v", err)
+            return
+        }
+        _, err = fmt.Fprintf(w, "data: %s\n\n", cardJSON)
         if err != nil {
             return
         }
@@ -64,21 +68,7 @@ func startServer() {
     http.HandleFunc("/events", sseHandler)
     http.HandleFunc("/drawncards", func(w http.ResponseWriter, r *http.Request) {
         w.Header().Set("Content-Type", "application/json")
-	// TODO: why are we using a Map here, instead of a proper go struct?
-        var cards []map[string]interface{}
-        for _, card := range spread {
-            cardMap := map[string]interface{}{
-                "card_id":        card.CardID,
-                "card_name":      card.CardName,
-                "text_normal":    card.TextNormal,
-                "text_reversed":  card.TextReversed,
-                "image_url":      card.ImageURL,
-                "UserName":      card.UserName,
-                "Question":       card.Question,
-                "drawn_position": card.DrawnPosition,
-                "sequence_index": card.SequenceIndex,
-            }
-            cards = append(cards, cardMap)
+        json.NewEncoder(w).Encode(spread)
         }
         json.NewEncoder(w).Encode(cards)
     })
