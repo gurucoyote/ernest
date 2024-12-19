@@ -2,7 +2,6 @@ package cmd
 
 import (
     "fmt"
-    "time"
     "log"
     "net/http"
 
