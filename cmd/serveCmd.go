@@ -71,7 +71,7 @@ func startServer() {
                 const data = JSON.parse(event.data);
                 const newElement = document.createElement('li');
                 const preElement = document.createElement('pre');
-                preElement.textContent = JSON.stringify(data, null, 2);
+                preElement.textContent = `${data.sequence_index} ${data.card_name} (${data.drawn_position}) ${data.drawn_position === "Normal" ? data.text_normal : data.text_reversed}`;
                 newElement.appendChild(preElement);
                 document.querySelector('ul').appendChild(newElement);
             };
