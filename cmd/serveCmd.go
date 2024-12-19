@@ -125,7 +125,26 @@ func startServer() {
             eventSource.onerror = function(error) {
                 console.error('EventSource failed:', error);
             };
-        </script></body></html>`)
+        </script>
+        <form id="drawCardForm">
+            <button type="submit">Draw</button>
+        </form>
+        <script>
+            document.getElementById('drawCardForm').addEventListener('submit', function(event) {
+                event.preventDefault();
+                fetch('/draw-card', {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    const newElement = document.createElement('li');
+                    newElement.textContent = data.sequence_index + " " + data.card_name + " (" + data.drawn_position + ") " + (data.drawn_position === "Normal" ? data.text_normal : data.text_reversed);
+                    document.querySelector('ul').appendChild(newElement);
+                })
+                .catch(error => console.error('Error drawing card:', error));
+            });
+        </script>
+        </body></html>`)
     })
 
     addr := fmt.Sprintf(":%d", port)
