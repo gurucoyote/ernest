@@ -32,17 +32,6 @@ func sseHandler(w http.ResponseWriter, r *http.Request) {
     // Create a channel to detect client disconnection
     clientGone := w.(http.CloseNotifier).CloseNotify()
 
-    // Check if the client requested all events
-    if r.URL.Query().Get("events") == "all" {
-        // Send all previously drawn cards to the new client
-        for _, card := range spread {
-            _, err := fmt.Fprintf(w, "data: {\"card_name\": \"%s\", \"drawn_position\": \"%s\", \"sequence_index\": %d, \"text_normal\": \"%s\", \"text_reversed\": \"%s\", \"image_url\": \"%s\"}\n\n", card.CardName, card.DrawnPosition, card.SequenceIndex, card.TextNormal, card.TextReversed, card.ImageURL)
-            if err != nil {
-                return
-            }
-        }
-        w.(http.Flusher).Flush()
-    }
     w.(http.Flusher).Flush()
 
     // Create a channel for this client
@@ -72,6 +61,11 @@ func init() {
 
 func startServer() {
     http.HandleFunc("/events", sseHandler)
+    http.HandleFunc("/drawncards", func(w http.ResponseWriter, r *http.Request) {
+        w.Header().Set("Content-Type", "application/json")
+        json.NewEncoder(w).Encode(spread)
+    })
+
     http.HandleFunc("/draw-card", func(w http.ResponseWriter, r *http.Request) {
         if r.Method != http.MethodPost {
             http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
