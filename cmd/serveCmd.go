@@ -64,7 +64,19 @@ func startServer() {
                 fmt.Fprintf(w, "<li>%d. %s (%s)</li>", i+1, card.CardName, card.DrawnPosition)
             }
         }
-        fmt.Fprintln(w, "</ul></body></html>")
+        fmt.Fprintln(w, "</ul>")
+        fmt.Fprintln(w, `<script>
+            const eventSource = new EventSource('/events');
+            eventSource.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                const newElement = document.createElement('div');
+                newElement.textContent = JSON.stringify(data);
+                document.body.appendChild(newElement);
+            };
+            eventSource.onerror = function(error) {
+                console.error('EventSource failed:', error);
+            };
+        </script></body></html>`)
     })
 
     addr := fmt.Sprintf(":%d", port)
