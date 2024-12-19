@@ -115,7 +115,7 @@ func startServer() {
                                         const data = JSON.parse(text);
                                         data.forEach(card => {
                                             const newElement = document.createElement('li');
-                                            newElement.innerHTML = card.UserName + ": " + card.Question + "<br />" + card.sequence_index + " " + card.card_name + " (" + card.drawn_position + ") " + (card.drawn_position === "Normal" ? card.text_normal : card.text_reversed);
+                                            newElement.innerHTML = card.sequence_index + ". " + card.UserName + ": " + card.Question + "<br />" + card.card_name + " (" + card.drawn_position + ") " + (card.drawn_position === "Normal" ? card.text_normal : card.text_reversed);
                                             document.querySelector('ul').appendChild(newElement);
                                         });
                                         push();
@@ -131,7 +131,7 @@ func startServer() {
                 eventSource.onmessage = function(event) {
                     const data = JSON.parse(event.data);
                     const newElement = document.createElement('li');
-                    newElement.innerHTML = data.UserName + ": " + data.Question + "<br />" + data.sequence_index + " " + data.card_name + " (" + data.drawn_position + ") " + (data.drawn_position === "Normal" ? data.text_normal : data.text_reversed);
+                    newElement.innerHTML = data.sequence_index + ". " + data.UserName + ": " + data.Question + "<br />" + data.card_name + " (" + data.drawn_position + ") " + (data.drawn_position === "Normal" ? data.text_normal : data.text_reversed);
                     document.querySelector('ul').appendChild(newElement);
                 };
                 eventSource.onerror = function(error) {
