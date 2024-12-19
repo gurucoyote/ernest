@@ -122,7 +122,7 @@ func startServer() {
                                         const data = JSON.parse(text);
                                         data.forEach(card => {
                                             const newElement = document.createElement('li');
-                                            newElement.textContent = "x" + card.sequence_index + " " + card.card_name + " (" + card.drawn_position + ") " + (card.drawn_position === "Normal" ? card.text_normal : card.text_reversed);
+                                            newElement.textContent = card.sequence_index + " " + card.card_name + " (" + card.drawn_position + ") " + (card.drawn_position === "Normal" ? card.text_normal : card.text_reversed);
                                             document.querySelector('ul').appendChild(newElement);
                                         });
                                         push();
