@@ -20,12 +20,32 @@ h1 {
   font-size: 1.5rem;
   color: #e94560;
 }
+/* Screenreader-only: visible to AT, hidden visually */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Sticky bottom controls */
 .controls {
   display: flex;
   gap: 0.5rem;
-  margin: 0.5rem 0;
+  padding: 0.5rem 1rem;
   flex-wrap: wrap;
   justify-content: center;
+  background: #1a1a2e;
+  border-top: 1px solid #333;
+  position: sticky;
+  bottom: 0;
+  width: 100%;
+  z-index: 10;
 }
 .controls input {
   padding: 0.5rem;
@@ -56,8 +76,15 @@ h1 {
   flex-wrap: wrap;
   gap: 1rem;
   justify-content: center;
-  padding: 1rem;
+  padding: 1rem 1rem 5rem;
   max-width: 1200px;
+}
+.counter {
+  padding: 0.3rem 0;
+  font-size: 0.85rem;
+  color: #888;
+  text-align: center;
+  width: 100%;
 }
 .card-wrapper {
   cursor: pointer;
@@ -124,11 +151,6 @@ h1 {
 .seite-badge.hell { background: #e94560; color: #fff; }
 .seite-badge.dunkel-badge { background: #9b59b6; color: #fff; }
 
-.counter {
-  margin: 0.3rem 0;
-  font-size: 0.85rem;
-  color: #888;
-}
 </style>
 </head>
 <body>
@@ -209,6 +231,12 @@ function addCardToHand(card) {
   wrapper.onclick = function() {
     wrapper.classList.toggle('show-text');
   };
+
+  // Screenreader heading for card navigation
+  const heading = document.createElement('h4');
+  heading.className = 'sr-only';
+  heading.textContent = card.tier + ' (' + card.nr + ')';
+  wrapper.appendChild(heading);
 
   // Card image
   const img = document.createElement('img');
