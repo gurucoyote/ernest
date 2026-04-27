@@ -246,11 +246,12 @@ function addCardToHand(card) {
   img.loading = 'eager';
   wrapper.appendChild(img);
 
-  // Hell/Dunkel badge
+  // Hell/Dunkel badge (visuell only, nicht fuer Screenreader)
   if (!card.is_dragon) {
     const badge = document.createElement('div');
     badge.className = 'seite-badge ' + (card.aufrecht ? 'hell' : 'dunkel-badge');
     badge.textContent = card.aufrecht ? 'Hell' : 'Dunkel';
+    badge.setAttribute('aria-hidden', 'true');
     wrapper.appendChild(badge);
   }
 
@@ -278,18 +279,15 @@ function escapeHtml(text) {
 }
 
 function buildAltText(card) {
-  let alt = card.nr + ' ' + card.tier;
   if (card.hell.verb || card.hell.spruch) {
-    alt += ' (' + card.ohtek + ') - ';
     if (card.aufrecht) {
-      alt += 'Hell: ' + card.hell.verb + '. ' + card.hell.spruch;
+      return 'Hell: ' + card.hell.verb + '. ' + card.hell.spruch;
     } else {
-      alt += 'Dunkel: ' + (card.dunkel ? card.dunkel.verb + '. ' + card.dunkel.spruch : '');
+      return 'Dunkel: ' + (card.dunkel ? card.dunkel.verb + '. ' + card.dunkel.spruch : '');
     }
   } else {
-    alt += ' - ' + card.ohtek;
+    return card.ohtek;
   }
-  return alt;
 }
 
 function buildTextSide(card) {
