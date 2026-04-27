@@ -232,17 +232,22 @@ function addCardToHand(card) {
     wrapper.classList.toggle('show-text');
   };
 
-  // Screenreader heading for card navigation
+  // Screenreader heading: h4 with sr-only img for single-line card text
   const heading = document.createElement('h4');
   heading.className = 'sr-only';
-  heading.textContent = card.tier + ' (' + card.nr + ')';
+  const srImg = document.createElement('img');
+  srImg.alt = buildCardLine(card);
+  srImg.src = '';
+  srImg.setAttribute('aria-hidden', 'false');
+  heading.appendChild(srImg);
   wrapper.appendChild(heading);
 
-  // Card image
+  // Visible card image (no alt, text is in h4 img)
   const img = document.createElement('img');
   img.className = 'card-img';
   img.src = BASE_PATH + card.image;
-  img.alt = buildAltText(card);
+  img.alt = '';
+  img.setAttribute('aria-hidden', 'true');
   img.loading = 'eager';
   wrapper.appendChild(img);
 
@@ -276,6 +281,17 @@ function escapeHtml(text) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function buildCardLine(card) {
+  if (card.hell.verb || card.hell.spruch) {
+    const side = card.aufrecht ? 'Hell' : 'Dunkel';
+    const verb = card.aufrecht ? card.hell.verb : (card.dunkel ? card.dunkel.verb : '');
+    const spruch = card.aufrecht ? card.hell.spruch : (card.dunkel ? card.dunkel.spruch : '');
+    return card.tier + ' (' + card.nr + '): ' + side + ' - ' + verb + '. ' + spruch;
+  } else {
+    return card.tier + ' (' + card.nr + '): ' + card.ohtek;
+  }
 }
 
 function buildAltText(card) {
