@@ -145,20 +145,27 @@ h1 {
 <div class="hand" id="hand"></div>
 
 <script>
+const BASE_PATH = "";
 let drawnCards = [];
+let lastDrawnSequence = 0; // track last card we added ourselves (from fetch)
 
-// SSE for live updates
-const evtSource = new EventSource('/events');
+// SSE for live updates from other sessions
+const evtSource = new EventSource(BASE_PATH + '/events');
 evtSource.onmessage = function(e) {
   const card = JSON.parse(e.data);
+  // Skip if we already added this card from our own fetch response
+  if (card.sequence_index <= lastDrawnSequence) return;
   addCardToHand(card);
 };
 
 // Fetch previously drawn cards on load
-fetch('/api/drawn')
+fetch(BASE_PATH + '/api/drawn')
   .then(r => r.json())
   .then(cards => {
-    cards.forEach(c => addCardToHand(c));
+    cards.forEach(c => {
+      addCardToHand(c);
+      if (c.sequence_index > lastDrawnSequence) lastDrawnSequence = c.sequence_index;
+    });
   })
   .catch(() => {});
 
@@ -168,19 +175,21 @@ function drawCard() {
   formData.append('username', 'spieler');
   formData.append('question', question);
 
-  fetch('/api/draw', {
+  fetch(BASE_PATH + '/api/draw', {
     method: 'POST',
     body: formData
   })
   .then(r => r.json())
   .then(card => {
     document.getElementById('question').value = '';
+    lastDrawnSequence = card.sequence_index;
+    addCardToHand(card);
   })
   .catch(err => console.error('Fehler beim Ziehen:', err));
 }
 
 function shuffleDeck() {
-  fetch('/api/shuffle', { method: 'POST' })
+  fetch(BASE_PATH + '/api/shuffle', { method: 'POST' })
   .then(() => {
     drawnCards = [];
     document.getElementById('hand').innerHTML = '';
@@ -204,9 +213,9 @@ function addCardToHand(card) {
   // Card image
   const img = document.createElement('img');
   img.className = 'card-img';
-  img.src = card.image;
+  img.src = BASE_PATH + card.image;
   img.alt = buildAltText(card);
-  img.loading = 'lazy';
+  img.loading = 'eager';
   wrapper.appendChild(img);
 
   // Hell/Dunkel badge

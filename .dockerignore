@@ -1,0 +1,19 @@
+# Git
+.git
+.gitignore
+
+# Compiled binary (built in container)
+ernest
+
+# Aider cache
+.aider*
+
+# Source images (already extracted to static/cards/)
+card_image_mapping.json
+card_images_source/
+
+# Obsolete JSON
+static/bazaarat_cards.json
+
+# Tests (not needed in production image)
+*_test.go

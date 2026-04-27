@@ -6,11 +6,14 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 )
 
 var port int
+var basePath string
 
 var serveCmd = &cobra.Command{
 	Use:   "serve",
@@ -26,31 +29,70 @@ var serveCmd = &cobra.Command{
 func init() {
 	RootCmd.AddCommand(serveCmd)
 	serveCmd.Flags().IntVarP(&port, "port", "p", 8080, "Port fuer den HTTP Server")
+	serveCmd.Flags().StringVar(&basePath, "base-path", "", "URL-Prefix (z.B. /ernest) fuer Reverse-Proxy-Betrieb")
 }
 
 func startServer() {
+	// Normalize basePath: must start with /, must not end with /
+	if basePath != "" {
+		if !strings.HasPrefix(basePath, "/") {
+			basePath = "/" + basePath
+		}
+		basePath = strings.TrimRight(basePath, "/")
+	}
+
 	mux := http.NewServeMux()
 
+	// Helper to register route with optional basePath prefix
+	prefix := basePath
+	register := func(pattern string, handler http.HandlerFunc) {
+		mux.HandleFunc(prefix+pattern, handler)
+	}
+
+	// Health check (always at root, AND under basePath for external monitoring)
+	mux.HandleFunc("/healthz", handleHealthz)
+	register("/healthz", handleHealthz)
+
 	// API endpoints
-	mux.HandleFunc("/api/cards", handleAllCards)
-	mux.HandleFunc("/api/draw", handleDrawCard)
-	mux.HandleFunc("/api/drawn", handleDrawnCards)
-	mux.HandleFunc("/api/shuffle", handleShuffle)
-	mux.HandleFunc("/events", handleSSE)
+	register("/api/cards", handleAllCards)
+	register("/api/draw", handleDrawCard)
+	register("/api/drawn", handleDrawnCards)
+	register("/api/shuffle", handleShuffle)
+	register("/events", handleSSE)
 
 	// Static files
 	fs := http.FileServer(http.Dir("static"))
-	mux.Handle("/cards/", fs)
-	mux.Handle("/bazaarat_cards.json", fs)
+	registerFS := func(pattern string) {
+		mux.Handle(prefix+pattern, http.StripPrefix(prefix, fs))
+	}
+	registerFS("/cards/")
+	registerFS("/bazaarat_cards.json")
 
 	// Main page
-	mux.HandleFunc("/", handleIndex)
+	register("/", handleIndex)
+
+	// If basePath is set, redirect bare basePath to basePath/
+	if prefix != "" {
+		mux.HandleFunc(prefix, func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == prefix {
+				http.Redirect(w, r, prefix+"/", http.StatusMovedPermanently)
+				return
+			}
+			mux.ServeHTTP(w, r)
+		})
+	}
 
 	addr := fmt.Sprintf(":%d", port)
-	fmt.Printf("Ernest startet auf http://localhost%s\n", addr)
+	fmt.Printf("Ernest startet auf http://localhost%s (basePath=%q)\n", addr, basePath)
 	if err := http.ListenAndServe(addr, mux); err != nil {
 		log.Fatalf("Server-Fehler: %v", err)
 	}
+}
+
+func handleHealthz(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/plain")
+	w.WriteHeader(http.StatusOK)
+	fmt.Fprint(w, "ok")
 }
 
 func handleAllCards(w http.ResponseWriter, r *http.Request) {
@@ -170,6 +212,9 @@ func handleSSE(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintf(w, ": connected\n\n")
 	flusher.Flush()
 
+	ticker := time.NewTicker(30 * time.Second)
+	defer ticker.Stop()
+
 	for {
 		select {
 		case card, ok := <-clientChan:
@@ -183,6 +228,10 @@ func handleSSE(w http.ResponseWriter, r *http.Request) {
 			}
 			fmt.Fprintf(w, "data: %s\n\n", cardJSON)
 			flusher.Flush()
+		case <-ticker.C:
+			// Heartbeat to keep connection alive through proxies/browsers
+			fmt.Fprintf(w, ": heartbeat\n\n")
+			flusher.Flush()
 		case <-r.Context().Done():
 			return
 		}
@@ -190,13 +239,15 @@ func handleSSE(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleIndex(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/" {
+	if r.URL.Path != basePath+"/" && r.URL.Path != "/" {
 		http.NotFound(w, r)
 		return
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	fmt.Fprint(w, indexHTML)
+	// Inject basePath into HTML so JS can use it for API calls
+	html := strings.Replace(indexHTML, "const BASE_PATH = \"\";", "const BASE_PATH = \""+basePath+"\";", 1)
+	fmt.Fprint(w, html)
 }
 
 var (
