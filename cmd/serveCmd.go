@@ -49,9 +49,11 @@ func startServer() {
 		mux.HandleFunc(prefix+pattern, handler)
 	}
 
-	// Health check (always at root, AND under basePath for external monitoring)
+	// Health check (root always; under basePath only when prefix is set)
 	mux.HandleFunc("/healthz", handleHealthz)
-	register("/healthz", handleHealthz)
+	if prefix != "" {
+		register("/healthz", handleHealthz)
+	}
 
 	// API endpoints
 	register("/api/cards", handleAllCards)

@@ -137,6 +137,20 @@ h1 {
 .text-side .card-verb { color: #aaa; }
 .text-side .card-question { margin-top: 0.4rem; color: #f39c12; font-style: italic; border-top: 1px solid #333; padding-top: 0.3rem; }
 
+/* Visible question below card image */
+.card-question-visible {
+  margin-top: 0.3rem;
+  padding: 0.3rem 0.5rem;
+  background: #16213e;
+  border: 1px solid #333;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  color: #f39c12;
+  font-style: italic;
+  text-align: center;
+  word-break: break-word;
+}
+
 /* Seite indicator badge */
 .seite-badge {
   position: absolute;
@@ -266,6 +280,14 @@ function addCardToHand(card) {
   overlay.className = 'card-text-overlay text-side';
   overlay.innerHTML = buildTextSide(card);
   wrapper.appendChild(overlay);
+
+  // Question display (always visible below card)
+  if (card.question) {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'card-question-visible';
+    qDiv.textContent = card.question;
+    wrapper.appendChild(qDiv);
+  }
 
   hand.appendChild(wrapper);
   updateCounter();
