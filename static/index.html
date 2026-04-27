@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cardier - Bazaarat Karten</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #1a1a2e;
+  color: #e0e0e0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+h1 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.5rem;
+  color: #e94560;
+}
+.controls {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.controls input {
+  padding: 0.5rem;
+  border: 1px solid #333;
+  border-radius: 6px;
+  background: #16213e;
+  color: #e0e0e0;
+  font-size: 1rem;
+  width: 200px;
+}
+.controls button {
+  padding: 0.5rem 1.2rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  font-weight: bold;
+  transition: transform 0.1s, box-shadow 0.2s;
+}
+.controls button:active { transform: scale(0.95); }
+#drawBtn { background: #e94560; color: #fff; }
+#drawBtn:hover { box-shadow: 0 0 12px #e9456088; }
+#shuffleBtn { background: #0f3460; color: #e0e0e0; }
+#shuffleBtn:hover { box-shadow: 0 0 12px #0f346088; }
+
+.hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  padding: 1rem;
+  max-width: 1200px;
+}
+.card-wrapper {
+  cursor: pointer;
+  position: relative;
+  width: 160px;
+}
+.card-img {
+  width: 100%;
+  display: block;
+  border-radius: 8px;
+  transition: transform 0.4s;
+}
+.card-wrapper.dunkel .card-img {
+  transform: rotate(180deg);
+}
+.card-wrapper.dragon {
+  box-shadow: 0 0 15px #e9456044;
+  border-radius: 8px;
+}
+
+/* Text overlay - hidden by default */
+.card-text-overlay {
+  display: none;
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(22, 33, 62, 0.95);
+  border: 2px solid #e94560;
+  border-radius: 8px;
+  padding: 0.6rem;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  overflow-y: auto;
+}
+.card-wrapper.show-text .card-text-overlay {
+  display: block;
+}
+/* Dunkel overlay text stays right-side-up even though image is rotated */
+.card-wrapper.dunkel .card-text-overlay {
+  transform: rotate(180deg);
+}
+
+.text-side .card-nr { color: #e94560; font-weight: bold; }
+.text-side .card-tier { font-size: 0.9rem; font-weight: bold; margin: 0.2rem 0; }
+.text-side .card-ohtek { color: #888; font-size: 0.75rem; }
+.text-side .card-section { margin-top: 0.4rem; }
+.text-side .card-section h4 { color: #e94560; font-size: 0.75rem; margin-bottom: 0.1rem; }
+.text-side .card-section.dunkel-section h4 { color: #9b59b6; }
+.text-side .card-spruch { font-style: italic; }
+.text-side .card-verb { color: #aaa; }
+.text-side .card-question { margin-top: 0.4rem; color: #f39c12; font-style: italic; border-top: 1px solid #333; padding-top: 0.3rem; }
+
+/* Seite indicator badge */
+.seite-badge {
+  position: absolute;
+  top: 4px; right: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.6rem;
+  font-weight: bold;
+  z-index: 2;
+  pointer-events: none;
+}
+.seite-badge.hell { background: #e94560; color: #fff; }
+.seite-badge.dunkel-badge { background: #9b59b6; color: #fff; }
+
+.counter {
+  margin: 0.3rem 0;
+  font-size: 0.85rem;
+  color: #888;
+}
+</style>
+</head>
+<body>
+
+<h1>Bazaarat Karten</h1>
+
+<div class="controls">
+  <input type="text" id="question" placeholder="Deine Frage (optional)" />
+  <button id="drawBtn" onclick="drawCard()">Ziehen</button>
+  <button id="shuffleBtn" onclick="shuffleDeck()">Neu mischen</button>
+</div>
+<div class="counter" id="counter"></div>
+
+<div class="hand" id="hand"></div>
+
+<script>
+let drawnCards = [];
+
+// SSE for live updates
+const evtSource = new EventSource('/events');
+evtSource.onmessage = function(e) {
+  const card = JSON.parse(e.data);
+  addCardToHand(card);
+};
+
+// Fetch previously drawn cards on load
+fetch('/api/drawn')
+  .then(r => r.json())
+  .then(cards => {
+    cards.forEach(c => addCardToHand(c));
+  })
+  .catch(() => {});
+
+function drawCard() {
+  const question = document.getElementById('question').value;
+  const formData = new URLSearchParams();
+  formData.append('username', 'spieler');
+  formData.append('question', question);
+
+  fetch('/api/draw', {
+    method: 'POST',
+    body: formData
+  })
+  .then(r => r.json())
+  .then(card => {
+    document.getElementById('question').value = '';
+  })
+  .catch(err => console.error('Fehler beim Ziehen:', err));
+}
+
+function shuffleDeck() {
+  fetch('/api/shuffle', { method: 'POST' })
+  .then(() => {
+    drawnCards = [];
+    document.getElementById('hand').innerHTML = '';
+    updateCounter();
+  })
+  .catch(err => console.error('Fehler beim Mischen:', err));
+}
+
+function addCardToHand(card) {
+  drawnCards.push(card);
+  const hand = document.getElementById('hand');
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'card-wrapper';
+  if (!card.aufrecht) wrapper.classList.add('dunkel');
+  if (card.is_dragon) wrapper.classList.add('dragon');
+  wrapper.onclick = function() {
+    wrapper.classList.toggle('show-text');
+  };
+
+  // Card image
+  const img = document.createElement('img');
+  img.className = 'card-img';
+  img.src = card.image;
+  img.alt = buildAltText(card);
+  img.loading = 'lazy';
+  wrapper.appendChild(img);
+
+  // Hell/Dunkel badge
+  if (!card.is_dragon) {
+    const badge = document.createElement('div');
+    badge.className = 'seite-badge ' + (card.aufrecht ? 'hell' : 'dunkel-badge');
+    badge.textContent = card.aufrecht ? 'Hell' : 'Dunkel';
+    wrapper.appendChild(badge);
+  }
+
+  // Text overlay (hidden until click)
+  const overlay = document.createElement('div');
+  overlay.className = 'card-text-overlay text-side';
+  overlay.innerHTML = buildTextSide(card);
+  wrapper.appendChild(overlay);
+
+  hand.appendChild(wrapper);
+  updateCounter();
+
+  // Scroll to new card
+  wrapper.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function escapeHtml(text) {
+  if (text == null) return '';
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function buildAltText(card) {
+  let alt = card.nr + ' ' + card.tier;
+  if (card.hell.verb || card.hell.spruch) {
+    alt += ' (' + card.ohtek + ') - ';
+    if (card.aufrecht) {
+      alt += 'Hell: ' + card.hell.verb + '. ' + card.hell.spruch;
+    } else {
+      alt += 'Dunkel: ' + (card.dunkel ? card.dunkel.verb + '. ' + card.dunkel.spruch : '');
+    }
+  } else {
+    alt += ' - ' + card.ohtek;
+  }
+  return alt;
+}
+
+function buildTextSide(card) {
+  let html = '<div class="card-nr">' + escapeHtml(card.nr) + '</div>';
+  html += '<div class="card-tier">' + escapeHtml(card.tier) + '</div>';
+  if (card.hell.verb || card.hell.spruch) {
+    html += '<div class="card-ohtek">' + escapeHtml(card.ohtek) + '</div>';
+    html += '<div class="card-section"><h4>Hell</h4>';
+    html += '<div class="card-spruch">' + escapeHtml(card.hell.spruch) + '</div>';
+    html += '<div class="card-verb">' + escapeHtml(card.hell.verb) + '</div>';
+    html += '</div>';
+    if (card.dunkel) {
+      html += '<div class="card-section dunkel-section"><h4>Dunkel</h4>';
+      html += '<div class="card-spruch">' + escapeHtml(card.dunkel.spruch) + '</div>';
+      html += '<div class="card-verb">' + escapeHtml(card.dunkel.verb) + '</div>';
+      html += '</div>';
+    } else {
+      html += '<div class="card-section"><h4>Drache</h4><div>Nur eine Seite</div></div>';
+    }
+  } else {
+    // Sonderdrache: Beschreibung statt Sprueche
+    html += '<div class="card-ohtek">' + escapeHtml(card.ohtek) + '</div>';
+    html += '<div class="card-section"><h4>Sonderdrache</h4>';
+    html += '<div>Verstaerkt die naechste gezogene Karte</div>';
+    html += '</div>';
+  }
+  if (card.question) {
+    html += '<div class="card-question">' + escapeHtml(card.question) + '</div>';
+  }
+  return html;
+}
+
+function updateCounter() {
+  const el = document.getElementById('counter');
+  el.textContent = drawnCards.length + ' Karte(n) gezogen';
+}
+
+// Keyboard: Enter to draw
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && document.activeElement !== document.getElementById('question')) {
+    drawCard();
+  }
+});
+</script>
+</body>
+</html>

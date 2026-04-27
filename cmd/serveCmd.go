@@ -1,183 +1,197 @@
 package cmd
 
 import (
-    "fmt"
-    "encoding/json"
-    "log"
-    "net/http"
+	_ "embed"
+	"encoding/json"
+	"fmt"
+	"log"
+	"net/http"
 
-    "github.com/spf13/cobra"
+	"github.com/spf13/cobra"
 )
-
-var clients = make(map[chan Card]bool)
 
 var port int
 
 var serveCmd = &cobra.Command{
-    Use:   "serve",
-    Short: "Start an HTTP server",
-    Run: func(cmd *cobra.Command, args []string) {
-        go startServer()
-    },
-}
-
-func sseHandler(w http.ResponseWriter, r *http.Request) {
-    log.Println("New client connected")
-
-    // Set headers for SSE
-    w.Header().Set("Content-Type", "text/event-stream")
-    w.Header().Set("Cache-Control", "no-cache")
-    w.Header().Set("Connection", "keep-alive")
-
-    // Create a channel to detect client disconnection
-    clientGone := w.(http.CloseNotifier).CloseNotify()
-
-    w.(http.Flusher).Flush()
-
-    // Create a channel for this client
-    clientChan := make(chan Card)
-    clients[clientChan] = true
-
-    go func() {
-        <-clientGone
-        log.Println("Client disconnected")
-        delete(clients, clientChan)
-        close(clientChan)
-    }()
-
-    for card := range clientChan {
-        cardJSON, err := json.Marshal(card)
-        if err != nil {
-            log.Printf("Error marshalling card to JSON: %v", err)
-            return
-        }
-        _, err = fmt.Fprintf(w, "data: %s\n\n", cardJSON)
-        if err != nil {
-            return
-        }
-        w.(http.Flusher).Flush()
-    }
+	Use:   "serve",
+	Short: "HTTP Server starten",
+	Run: func(cmd *cobra.Command, args []string) {
+		if err := loadDeck(); err != nil {
+			log.Fatal(err)
+		}
+		startServer()
+	},
 }
 
 func init() {
-    RootCmd.AddCommand(serveCmd)
-    serveCmd.Flags().IntVarP(&port, "port", "p", 8080, "Port to run the HTTP server on")
+	RootCmd.AddCommand(serveCmd)
+	serveCmd.Flags().IntVarP(&port, "port", "p", 8080, "Port fuer den HTTP Server")
 }
 
 func startServer() {
-    http.HandleFunc("/events", sseHandler)
-    http.HandleFunc("/drawncards", func(w http.ResponseWriter, r *http.Request) {
-        w.Header().Set("Content-Type", "application/json")
-        json.NewEncoder(w).Encode(spread)
-    })
+	mux := http.NewServeMux()
 
-    http.HandleFunc("/draw-card", func(w http.ResponseWriter, r *http.Request) {
-        if r.Method != http.MethodPost {
-            http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-            return
-        }
+	// API endpoints
+	mux.HandleFunc("/api/cards", handleAllCards)
+	mux.HandleFunc("/api/draw", handleDrawCard)
+	mux.HandleFunc("/api/drawn", handleDrawnCards)
+	mux.HandleFunc("/api/shuffle", handleShuffle)
+	mux.HandleFunc("/events", handleSSE)
 
-        // Parse form data
-        if err := r.ParseForm(); err != nil {
-            http.Error(w, "Failed to parse form", http.StatusBadRequest)
-            return
-        }
+	// Static files
+	fs := http.FileServer(http.Dir("static"))
+	mux.Handle("/cards/", fs)
+	mux.Handle("/bazaarat_cards.json", fs)
 
-        userName := r.FormValue("username")
-        Question := r.FormValue("Question")
+	// Main page
+	mux.HandleFunc("/", handleIndex)
 
-        card := drawRandomCard(userName, Question)
-
-        w.Header().Set("Content-Type", "application/json")
-        json.NewEncoder(w).Encode(card)
-    })
-
-    http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-        fmt.Fprintln(w, "<html><body><h1>Welcome to the Tarot App!</h1>")
-        fmt.Fprintln(w, "<h2>Drawn Cards:</h2><ul>")
-        fmt.Fprintln(w, "</ul>")
-        fmt.Fprintln(w, `<script>
-            if (!window.eventSourceInitialized) {
-                // Fetch all previously drawn cards
-                fetch('/drawncards')
-                    .then(response => response.body)
-                    .then(rb => {
-                        const reader = rb.getReader();
-                        return new ReadableStream({
-                            start(controller) {
-                                function push() {
-                                    reader.read().then(({ done, value }) => {
-                                        if (done) {
-                                            controller.close();
-                                            return;
-                                        }
-                                        const text = new TextDecoder().decode(value);
-                                        const data = JSON.parse(text);
-                                        data.forEach(card => {
-                                            const newElement = document.createElement('li');
-                                            newElement.innerHTML = card.sequence_index + ". " + card.UserName + ": " + card.Question + "<br />" + card.card_name + " (" + card.drawn_position + ") " + (card.drawn_position === "Normal" ? card.text_normal : card.text_reversed);
-                                            document.querySelector('ul').appendChild(newElement);
-                                        });
-                                        push();
-                                    });
-                                }
-                                push();
-                            }
-                        })
-                    });
-
-                // Set up a persistent connection for new card events
-                const eventSource = new EventSource('/events');
-                eventSource.onmessage = function(event) {
-                    const data = JSON.parse(event.data);
-                    const newElement = document.createElement('li');
-                    newElement.innerHTML = data.sequence_index + ". " + data.UserName + ": " + data.Question + "<br />" + data.card_name + " (" + data.drawn_position + ") " + (data.drawn_position === "Normal" ? data.text_normal : data.text_reversed);
-                    document.querySelector('ul').appendChild(newElement);
-                };
-                eventSource.onerror = function(error) {
-                    console.error('EventSource failed:', error);
-                };
-
-                window.eventSourceInitialized = true;
-            }
-        </script>
-        <form id="drawCardForm">
-            <label for="userName">User Name (required):</label>
-            <input type="text" id="userName" name="userName" required>
-            <label for="Question">Question (optional):</label>
-            <input type="text" id="Question" name="Question">
-            <button type="submit">Draw</button>
-        </form>
-        <script>
-            document.getElementById('drawCardForm').addEventListener('submit', function(event) {
-                event.preventDefault();
-                const userName = document.getElementById('userName').value;
-                const Question = document.getElementById('Question').value;
-                const formData = new URLSearchParams();
-                formData.append('username', userName);
-                formData.append('Question', Question);
-
-                fetch('/draw-card', {
-                    method: 'POST',
-                    body: formData
-                })
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Network response was not ok');
-                    }
-                })
-                .then(() => {
-                    document.getElementById('Question').value = '';
-                })
-                .catch(error => console.error('Error drawing card:', error));
-            });
-        </script>
-        </body></html>`)
-    })
-
-    addr := fmt.Sprintf(":%d", port)
-    fmt.Printf("Starting server on port %d...\n", port)
-    if err := http.ListenAndServe(addr, nil); err != nil {
-        log.Fatalf("Failed to start server: %v", err)
-    }
+	addr := fmt.Sprintf(":%d", port)
+	fmt.Printf("Cardier startet auf http://localhost%s\n", addr)
+	if err := http.ListenAndServe(addr, mux); err != nil {
+		log.Fatalf("Server-Fehler: %v", err)
+	}
 }
+
+func handleAllCards(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	mu.Lock()
+	defer mu.Unlock()
+	json.NewEncoder(w).Encode(deck)
+}
+
+func handleDrawnCards(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	mu.Lock()
+	defer mu.Unlock()
+	json.NewEncoder(w).Encode(spread)
+}
+
+func handleDrawCard(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	if r.Method == http.MethodOptions {
+		w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	if r.Method != http.MethodPost {
+		http.Error(w, "Nur POST erlaubt", http.StatusMethodNotAllowed)
+		return
+	}
+
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "Formular-Fehler", http.StatusBadRequest)
+		return
+	}
+
+	userName := r.FormValue("username")
+	question := r.FormValue("question")
+
+	const maxUserLen = 100
+	const maxQuestionLen = 500
+	if len(userName) > maxUserLen {
+		userName = userName[:maxUserLen]
+	}
+	if len(question) > maxQuestionLen {
+		question = question[:maxQuestionLen]
+	}
+
+	drawn, err := drawRandomCard(userName, question)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(drawn)
+}
+
+func handleShuffle(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	if r.Method == http.MethodOptions {
+		w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	if r.Method != http.MethodPost {
+		http.Error(w, "Nur POST erlaubt", http.StatusMethodNotAllowed)
+		return
+	}
+
+	mu.Lock()
+	available = shuffleDeck()
+	spread = nil
+	mu.Unlock()
+
+	w.Header().Set("Content-Type", "application/json")
+	fmt.Fprintf(w, `{"status":"ok","message":"Stapel neu gemischt"}`)
+}
+
+func handleSSE(w http.ResponseWriter, r *http.Request) {
+	log.Println("SSE: Neuer Client verbunden")
+
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.Header().Set("Connection", "keep-alive")
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+
+	flusher, ok := w.(http.Flusher)
+	if !ok {
+		http.Error(w, "SSE nicht unterstuetzt", http.StatusInternalServerError)
+		return
+	}
+
+	clientChan := make(chan DrawnCard, 10)
+	clientsMu.Lock()
+	clients[clientChan] = true
+	clientsMu.Unlock()
+
+	defer func() {
+		clientsMu.Lock()
+		delete(clients, clientChan)
+		clientsMu.Unlock()
+		close(clientChan)
+		log.Println("SSE: Client getrennt")
+	}()
+
+	// Send initial comment to establish connection
+	fmt.Fprintf(w, ": connected\n\n")
+	flusher.Flush()
+
+	for {
+		select {
+		case card, ok := <-clientChan:
+			if !ok {
+				return
+			}
+			cardJSON, err := json.Marshal(card)
+			if err != nil {
+				log.Printf("SSE: JSON-Fehler: %v", err)
+				return
+			}
+			fmt.Fprintf(w, "data: %s\n\n", cardJSON)
+			flusher.Flush()
+		case <-r.Context().Done():
+			return
+		}
+	}
+}
+
+func handleIndex(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Path != "/" {
+		http.NotFound(w, r)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	fmt.Fprint(w, indexHTML)
+}
+
+var (
+	//go:embed index.html
+	indexHTML string
+)

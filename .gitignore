@@ -1,0 +1,11 @@
+# Compiled binary
+cardier
+
+# Temporary image sources
+card_images_source/
+
+# Old tarot data (superseded by Bazaarat cards)
+tarot.json
+
+# Card images (large binary assets)
+static/cards/
