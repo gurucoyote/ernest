@@ -119,6 +119,10 @@ var (
 	xlsxFile  = "cards.xlsx" // same convention as bzcsimple
 )
 
+func init() {
+	RootCmd.PersistentFlags().StringVar(&xlsxFile, "deck", "cards.xlsx", "Pfad zur Excel-Datei mit den Karten")
+}
+
 func loadDeck() error {
 	mu.Lock()
 	defer mu.Unlock()
@@ -204,6 +208,3 @@ func drawRandomCard(userName string, question string) (DrawnCard, error) {
 }
 
 var available []BazaaratCard
-
-func init() {
-}
