@@ -1,5 +1,5 @@
 # Compiled binary
-cardier
+ernest
 
 # Temporary image sources
 card_images_source/
@@ -9,3 +9,9 @@ tarot.json
 
 # Card images (large binary assets)
 static/cards/
+
+# Generated JSON export (not actively used)
+static/bazaarat_cards.json
+
+# Aider cache
+.aider*

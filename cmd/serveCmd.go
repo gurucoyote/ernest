@@ -47,7 +47,7 @@ func startServer() {
 	mux.HandleFunc("/", handleIndex)
 
 	addr := fmt.Sprintf(":%d", port)
-	fmt.Printf("Cardier startet auf http://localhost%s\n", addr)
+	fmt.Printf("Ernest startet auf http://localhost%s\n", addr)
 	if err := http.ListenAndServe(addr, mux); err != nil {
 		log.Fatalf("Server-Fehler: %v", err)
 	}

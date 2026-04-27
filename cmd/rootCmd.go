@@ -11,10 +11,10 @@ import (
 )
 
 var RootCmd = &cobra.Command{
-	Use:   "cardier",
-	Short: "Cardier - Bazaarat Karten ziehen",
+	Use:   "ernest",
+	Short: "Ernest - Bazaarat Karten ziehen",
 	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println("Willkommen bei Cardier! Bazaarat Karten ziehen.")
+		fmt.Println("Willkommen bei Ernest! Bazaarat Karten ziehen.")
 		fmt.Println("'draw-card' zum Ziehen, 'list' fuer gezogene Karten, 'serve' fuer den Server.")
 	},
 }
@@ -69,7 +69,7 @@ var drawCardCmd = &cobra.Command{
 var exitCmd = &cobra.Command{
 	Use:     "exit",
 	Aliases: []string{"q", "Q", "bye"},
-	Short:   "Cardier beenden",
+	Short:   "Ernest beenden",
 	Run: func(cmd *cobra.Command, args []string) {
 		fmt.Println("Tschuess!")
 		os.Exit(0)

@@ -1,7 +1,7 @@
 package main
 
 import (
-"cardier/cmd"
+"ernest/cmd"
 "strings"
 	"github.com/chzyer/readline"
 )

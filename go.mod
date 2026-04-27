@@ -1,4 +1,4 @@
-module cardier
+module ernest
 
 go 1.23.2
 
