@@ -12,16 +12,16 @@ import (
 
 var RootCmd = &cobra.Command{
 	Use:   "ernest",
-	Short: "Ernest - Bazaarat Karten ziehen",
+	Short: "Ernest - Draw Bazaarat cards",
 	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println("Willkommen bei Ernest! Bazaarat Karten ziehen.")
-		fmt.Println("'draw-card' zum Ziehen, 'list' fuer gezogene Karten, 'serve' fuer den Server.")
+		fmt.Println("Welcome to Ernest! Draw Bazaarat cards.")
+		fmt.Println("Use 'draw-card' to draw, 'list' for drawn cards, 'serve' for the web server.")
 	},
 }
 
 var listCmd = &cobra.Command{
 	Use:   "list",
-	Short: "Alle gezogenen Karten anzeigen",
+	Short: "Show all drawn cards",
 	Run: func(cmd *cobra.Command, args []string) {
 		listDrawnCards()
 	},
@@ -37,22 +37,22 @@ func listDrawnCards() {
 	mu.Lock()
 	defer mu.Unlock()
 	if len(spread) == 0 {
-		fmt.Println("Noch keine Karten gezogen.")
+		fmt.Println("No cards drawn yet.")
 		return
 	}
-	fmt.Println("Gezogene Karten:")
+	fmt.Println("Drawn cards:")
 	for i, card := range spread {
-		seite := "Hell"
+		side := "Bright"
 		if !card.Aufrecht {
-			seite = "Dunkel"
+			side = "Dark"
 		}
-		fmt.Printf("%d. %s (%s) - %s\n", i+1, card.Tier, card.Ohtek, seite)
+		fmt.Printf("%d. %s (%s) - %s\n", i+1, card.Tier, card.Ohtek, side)
 	}
 }
 
 var drawCardCmd = &cobra.Command{
 	Use:   "draw-card",
-	Short: "Eine Bazaarat-Karte ziehen",
+	Short: "Draw a Bazaarat card",
 	Run: func(cmd *cobra.Command, args []string) {
 		userName := "admin"
 		question := ""
@@ -61,7 +61,7 @@ var drawCardCmd = &cobra.Command{
 		}
 		_, err := drawRandomCard(userName, question)
 		if err != nil {
-			log.Printf("Fehler beim Ziehen: %v", err)
+			log.Printf("Error drawing: %v", err)
 		}
 	},
 }
@@ -69,9 +69,9 @@ var drawCardCmd = &cobra.Command{
 var exitCmd = &cobra.Command{
 	Use:     "exit",
 	Aliases: []string{"q", "Q", "bye"},
-	Short:   "Ernest beenden",
+	Short:   "Exit Ernest",
 	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println("Tschuess!")
+		fmt.Println("Goodbye!")
 		os.Exit(0)
 	},
 }
@@ -120,7 +120,7 @@ var (
 )
 
 func init() {
-	RootCmd.PersistentFlags().StringVar(&xlsxFile, "deck", "cards.xlsx", "Pfad zur Excel-Datei mit den Karten")
+	RootCmd.PersistentFlags().StringVar(&xlsxFile, "deck", "cards.xlsx", "Path to the Excel file containing the cards")
 }
 
 func loadDeck() error {
@@ -132,10 +132,10 @@ func loadDeck() error {
 	}
 
 	if err := loadDeckFromXLSX(xlsxFile); err != nil {
-		return fmt.Errorf("Excel-Laden fehlgeschlagen: %v", err)
+		return fmt.Errorf("failed to load Excel: %v", err)
 	}
 
-	fmt.Printf("Stapel geladen: %d Karten\n", len(deck))
+	fmt.Printf("Deck loaded: %d cards\n", len(deck))
 	return nil
 }
 
@@ -159,13 +159,13 @@ func drawRandomCard(userName string, question string) (DrawnCard, error) {
 	// Reshuffle if deck is empty
 	if len(available) == 0 {
 		available = shuffleDeck()
-		fmt.Printf("Stapel neu gemischt: %d Karten\n", len(available))
+		fmt.Printf("Deck reshuffled: %d cards\n", len(available))
 	}
 
 	card := available[0]
 	available = available[1:]
 
-	// Determine hell/dunkel - dragons are always hell
+	// Determine bright/dark - dragons are always bright
 	aufrecht := true
 	if !card.IsDragon {
 		aufrecht = rand.Intn(2) == 1
@@ -192,16 +192,16 @@ func drawRandomCard(userName string, question string) (DrawnCard, error) {
 	}
 	clientsMu.Unlock()
 
-	seite := "Hell"
+	side := "Bright"
 	if !aufrecht {
-		seite = "Dunkel"
+		side = "Dark"
 	}
-	fmt.Printf("Gezogen: %s (%s) - %s\n", card.Tier, card.Ohtek, seite)
+	fmt.Printf("Drawn: %s (%s) - %s\n", card.Tier, card.Ohtek, side)
 	if userName != "" {
-		fmt.Printf("  Spieler: %s\n", userName)
+		fmt.Printf("  Player: %s\n", userName)
 	}
 	if question != "" {
-		fmt.Printf("  Frage: %s\n", question)
+		fmt.Printf("  Question: %s\n", question)
 	}
 
 	return drawn, nil

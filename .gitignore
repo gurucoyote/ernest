@@ -13,5 +13,8 @@ static/cards/
 # Generated JSON export (not actively used)
 static/bazaarat_cards.json
 
+# Proprietary card data source (Bazaarat IP - do NOT publish)
+cards.xlsx
+
 # Aider cache
 .aider*

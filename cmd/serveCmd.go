@@ -17,7 +17,7 @@ var basePath string
 
 var serveCmd = &cobra.Command{
 	Use:   "serve",
-	Short: "HTTP Server starten",
+	Short: "Start HTTP server",
 	Run: func(cmd *cobra.Command, args []string) {
 		if err := loadDeck(); err != nil {
 			log.Fatal(err)
@@ -28,8 +28,8 @@ var serveCmd = &cobra.Command{
 
 func init() {
 	RootCmd.AddCommand(serveCmd)
-	serveCmd.Flags().IntVarP(&port, "port", "p", 8080, "Port fuer den HTTP Server")
-	serveCmd.Flags().StringVar(&basePath, "base-path", "", "URL-Prefix (z.B. /ernest) fuer Reverse-Proxy-Betrieb")
+	serveCmd.Flags().IntVarP(&port, "port", "p", 8080, "Port for the HTTP server")
+	serveCmd.Flags().StringVar(&basePath, "base-path", "", "URL prefix (e.g. /ernest) for reverse-proxy operation")
 }
 
 func startServer() {
@@ -85,9 +85,9 @@ func startServer() {
 	}
 
 	addr := fmt.Sprintf(":%d", port)
-	fmt.Printf("Ernest startet auf http://localhost%s (basePath=%q)\n", addr, basePath)
+	fmt.Printf("Ernest starting on http://localhost%s (basePath=%q)\n", addr, basePath)
 	if err := http.ListenAndServe(addr, mux); err != nil {
-		log.Fatalf("Server-Fehler: %v", err)
+		log.Fatalf("Server error: %v", err)
 	}
 }
 
@@ -99,7 +99,7 @@ func handleHealthz(w http.ResponseWriter, r *http.Request) {
 
 func handleAllCards(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		http.Error(w, "Nur GET erlaubt", http.StatusMethodNotAllowed)
+		http.Error(w, "Only GET allowed", http.StatusMethodNotAllowed)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -111,7 +111,7 @@ func handleAllCards(w http.ResponseWriter, r *http.Request) {
 
 func handleDrawnCards(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		http.Error(w, "Nur GET erlaubt", http.StatusMethodNotAllowed)
+		http.Error(w, "Only GET allowed", http.StatusMethodNotAllowed)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -130,12 +130,12 @@ func handleDrawCard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.Method != http.MethodPost {
-		http.Error(w, "Nur POST erlaubt", http.StatusMethodNotAllowed)
+		http.Error(w, "Only POST allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
 	if err := r.ParseForm(); err != nil {
-		http.Error(w, "Formular-Fehler", http.StatusBadRequest)
+		http.Error(w, "Form error", http.StatusBadRequest)
 		return
 	}
 
@@ -170,7 +170,7 @@ func handleShuffle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.Method != http.MethodPost {
-		http.Error(w, "Nur POST erlaubt", http.StatusMethodNotAllowed)
+		http.Error(w, "Only POST allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
@@ -180,11 +180,11 @@ func handleShuffle(w http.ResponseWriter, r *http.Request) {
 	mu.Unlock()
 
 	w.Header().Set("Content-Type", "application/json")
-	fmt.Fprintf(w, `{"status":"ok","message":"Stapel neu gemischt"}`)
+	fmt.Fprintf(w, `{"status":"ok","message":"Deck reshuffled"}`)
 }
 
 func handleSSE(w http.ResponseWriter, r *http.Request) {
-	log.Println("SSE: Neuer Client verbunden")
+	log.Println("SSE: new client connected")
 
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
@@ -193,7 +193,7 @@ func handleSSE(w http.ResponseWriter, r *http.Request) {
 
 	flusher, ok := w.(http.Flusher)
 	if !ok {
-		http.Error(w, "SSE nicht unterstuetzt", http.StatusInternalServerError)
+		http.Error(w, "SSE not supported", http.StatusInternalServerError)
 		return
 	}
 
@@ -207,7 +207,7 @@ func handleSSE(w http.ResponseWriter, r *http.Request) {
 		delete(clients, clientChan)
 		clientsMu.Unlock()
 		close(clientChan)
-		log.Println("SSE: Client getrennt")
+		log.Println("SSE: client disconnected")
 	}()
 
 	// Send initial comment to establish connection
@@ -225,7 +225,7 @@ func handleSSE(w http.ResponseWriter, r *http.Request) {
 			}
 			cardJSON, err := json.Marshal(card)
 			if err != nil {
-				log.Printf("SSE: JSON-Fehler: %v", err)
+				log.Printf("SSE: JSON error: %v", err)
 				return
 			}
 			fmt.Fprintf(w, "data: %s\n\n", cardJSON)

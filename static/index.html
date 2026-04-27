@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ernest - Bazaarat Karten</title>
+<title>Ernest - Bazaarat Cards</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
@@ -169,16 +169,16 @@ h1 {
 </head>
 <body>
 
-<h1>Bazaarat Karten</h1>
+<h1>Bazaarat Cards</h1>
 
 <div class="counter" id="counter"></div>
 
 <div class="hand" id="hand"></div>
 
 <div class="controls">
-  <input type="text" id="question" placeholder="Deine Frage (optional)" />
-  <button id="drawBtn" onclick="drawCard()">Ziehen</button>
-  <button id="shuffleBtn" onclick="shuffleDeck()">Neu mischen</button>
+  <input type="text" id="question" placeholder="Your question (optional)" />
+  <button id="drawBtn" onclick="drawCard()">Draw</button>
+  <button id="shuffleBtn" onclick="shuffleDeck()">Shuffle</button>
 </div>
 
 <script>
@@ -222,7 +222,7 @@ function drawCard() {
     lastDrawnSequence = card.sequence_index;
     addCardToHand(card);
   })
-  .catch(err => console.error('Fehler beim Ziehen:', err));
+  .catch(err => console.error('Error drawing:', err));
 }
 
 function shuffleDeck() {
@@ -232,7 +232,7 @@ function shuffleDeck() {
     document.getElementById('hand').innerHTML = '';
     updateCounter();
   })
-  .catch(err => console.error('Fehler beim Mischen:', err));
+  .catch(err => console.error('Error shuffling:', err));
 }
 
 function addCardToHand(card) {
@@ -266,11 +266,11 @@ function addCardToHand(card) {
   img.loading = 'eager';
   wrapper.appendChild(img);
 
-  // Hell/Dunkel badge (visuell only, nicht fuer Screenreader)
+  // Bright/Dark badge (visual only, not for screen readers)
   if (!card.is_dragon) {
     const badge = document.createElement('div');
     badge.className = 'seite-badge ' + (card.aufrecht ? 'hell' : 'dunkel-badge');
-    badge.textContent = card.aufrecht ? 'Hell' : 'Dunkel';
+    badge.textContent = card.aufrecht ? 'Bright' : 'Dark';
     badge.setAttribute('aria-hidden', 'true');
     wrapper.appendChild(badge);
   }
@@ -308,7 +308,7 @@ function escapeHtml(text) {
 
 function buildCardLine(card) {
   if (card.hell.verb || card.hell.spruch) {
-    const side = card.aufrecht ? 'Hell' : 'Dunkel';
+    const side = card.aufrecht ? 'Bright' : 'Dark';
     const verb = card.aufrecht ? card.hell.verb : (card.dunkel ? card.dunkel.verb : '');
     const spruch = card.aufrecht ? card.hell.spruch : (card.dunkel ? card.dunkel.spruch : '');
     return card.tier + ' (' + card.nr + '): ' + side + ' - ' + verb + '. ' + spruch;
@@ -320,9 +320,9 @@ function buildCardLine(card) {
 function buildAltText(card) {
   if (card.hell.verb || card.hell.spruch) {
     if (card.aufrecht) {
-      return 'Hell: ' + card.hell.verb + '. ' + card.hell.spruch;
+      return 'Bright: ' + card.hell.verb + '. ' + card.hell.spruch;
     } else {
-      return 'Dunkel: ' + (card.dunkel ? card.dunkel.verb + '. ' + card.dunkel.spruch : '');
+      return 'Dark: ' + (card.dunkel ? card.dunkel.verb + '. ' + card.dunkel.spruch : '');
     }
   } else {
     return card.ohtek;
@@ -334,23 +334,23 @@ function buildTextSide(card) {
   html += '<div class="card-tier">' + escapeHtml(card.tier) + '</div>';
   if (card.hell.verb || card.hell.spruch) {
     html += '<div class="card-ohtek">' + escapeHtml(card.ohtek) + '</div>';
-    html += '<div class="card-section"><h4>Hell</h4>';
+    html += '<div class="card-section"><h4>Bright</h4>';
     html += '<div class="card-spruch">' + escapeHtml(card.hell.spruch) + '</div>';
     html += '<div class="card-verb">' + escapeHtml(card.hell.verb) + '</div>';
     html += '</div>';
     if (card.dunkel) {
-      html += '<div class="card-section dunkel-section"><h4>Dunkel</h4>';
+      html += '<div class="card-section dunkel-section"><h4>Dark</h4>';
       html += '<div class="card-spruch">' + escapeHtml(card.dunkel.spruch) + '</div>';
       html += '<div class="card-verb">' + escapeHtml(card.dunkel.verb) + '</div>';
       html += '</div>';
     } else {
-      html += '<div class="card-section"><h4>Drache</h4><div>Nur eine Seite</div></div>';
+      html += '<div class="card-section"><h4>Dragon</h4><div>One side only</div></div>';
     }
   } else {
-    // Sonderdrache: Beschreibung statt Sprueche
+    // Special dragon: description instead of verses
     html += '<div class="card-ohtek">' + escapeHtml(card.ohtek) + '</div>';
-    html += '<div class="card-section"><h4>Sonderdrache</h4>';
-    html += '<div>Verstaerkt die naechste gezogene Karte</div>';
+    html += '<div class="card-section"><h4>Special Dragon</h4>';
+    html += '<div>Amplifies the next drawn card</div>';
     html += '</div>';
   }
   if (card.question) {
@@ -361,7 +361,7 @@ function buildTextSide(card) {
 
 function updateCounter() {
   const el = document.getElementById('counter');
-  el.textContent = drawnCards.length + ' Karte(n) gezogen';
+  el.textContent = drawnCards.length + ' card(s) drawn';
 }
 
 // Keyboard: Enter to draw
