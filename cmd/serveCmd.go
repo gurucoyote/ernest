@@ -267,6 +267,16 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	// Inject basePath into HTML so JS can use it for API calls
 	html := strings.Replace(indexHTML, "const BASE_PATH = \"\";", "const BASE_PATH = \""+basePath+"\";", 1)
+
+	// Inject DECK_CONFIG into HTML so frontend can render generically
+	deckConfigJSON := "{}"
+	if config, ok := s.manager.GetDeckConfig("bazaarat"); ok {
+		if b, err := json.Marshal(config); err == nil {
+			deckConfigJSON = string(b)
+		}
+	}
+	html = strings.Replace(html, "const DECK_CONFIG = {};", "const DECK_CONFIG = "+deckConfigJSON+";", 1)
+
 	fmt.Fprint(w, html)
 }
 

@@ -34,11 +34,13 @@ type SSEEvent struct {
 
 // DeckConfig holds deck metadata returned by a loader
 type DeckConfig struct {
-	Name             string
-	Description      string
-	Labels           map[string]string
-	Fields           []string
-	OrientationRules string
+	ID               string            `json:"id"`
+	Name             string            `json:"name"`
+	Description      string            `json:"description"`
+	Labels           map[string]string `json:"labels"`
+	Fields           []string          `json:"fields"`
+	OrientationRules string            `json:"orientation_rules"`
+	HasOrientations  bool              `json:"has_orientations"`
 }
 
 // Deck holds read-only cards and their configuration
@@ -240,6 +242,16 @@ func (m *RoomManager) AllCards(roomName string) []Card {
 		return result
 	}
 	return nil
+}
+
+// GetDeckConfig returns the config for a deck by name
+func (m *RoomManager) GetDeckConfig(deckName string) (DeckConfig, bool) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	if deck, ok := m.decks[deckName]; ok {
+		return deck.Config, true
+	}
+	return DeckConfig{}, false
 }
 
 // shuffleCards returns a shuffled copy of the given cards

@@ -15,6 +15,7 @@ type BazaaratXLSXLoader struct{}
 func (l BazaaratXLSXLoader) Load(source string) ([]Card, DeckConfig, error) {
 	var cards []Card
 	config := DeckConfig{
+		ID:          "bazaarat",
 		Name:        "Bazaarat",
 		Description: "Bazaarat card deck",
 		Labels: map[string]string{
@@ -23,6 +24,7 @@ func (l BazaaratXLSXLoader) Load(source string) ([]Card, DeckConfig, error) {
 		},
 		Fields:           []string{"tier", "ohtek", "hell", "dunkel", "is_dragon"},
 		OrientationRules: "dragon_always_upright",
+		HasOrientations:  true,
 	}
 
 	f, err := excelize.OpenFile(source)

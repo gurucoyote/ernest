@@ -183,6 +183,7 @@ h1 {
 
 <script>
 const BASE_PATH = "";
+const DECK_CONFIG = {};
 let drawnCards = [];
 let lastDrawnSequence = 0; // track last card we added ourselves (from fetch)
 
@@ -241,11 +242,16 @@ function shuffleDeck() {
 function addCardToHand(card) {
   drawnCards.push(card);
   const hand = document.getElementById('hand');
+  const meta = card.meta || {};
+  const isDragon = meta.is_dragon || false;
+  const hasOrientations = DECK_CONFIG.has_orientations;
+  const orientation = card.orientation || 'upright';
+  const isReversed = orientation === 'reversed';
 
   const wrapper = document.createElement('div');
   wrapper.className = 'card-wrapper';
-  if (!card.aufrecht) wrapper.classList.add('dunkel');
-  if (card.is_dragon) wrapper.classList.add('dragon');
+  if (hasOrientations && !isDragon && isReversed) wrapper.classList.add('dunkel');
+  if (isDragon) wrapper.classList.add('dragon');
   wrapper.onclick = function() {
     wrapper.classList.toggle('show-text');
   };
@@ -269,11 +275,11 @@ function addCardToHand(card) {
   img.loading = 'eager';
   wrapper.appendChild(img);
 
-  // Bright/Dark badge (visual only, not for screen readers)
-  if (!card.is_dragon) {
+  // Orientation badge (visual only, not for screen readers)
+  if (hasOrientations && !isDragon) {
     const badge = document.createElement('div');
-    badge.className = 'seite-badge ' + (card.aufrecht ? 'hell' : 'dunkel-badge');
-    badge.textContent = card.aufrecht ? 'Bright' : 'Dark';
+    badge.className = 'seite-badge ' + (isReversed ? 'dunkel-badge' : 'hell');
+    badge.textContent = isReversed ? (DECK_CONFIG.labels.reversed || 'Dark') : (DECK_CONFIG.labels.upright || 'Bright');
     badge.setAttribute('aria-hidden', 'true');
     wrapper.appendChild(badge);
   }
@@ -310,51 +316,63 @@ function escapeHtml(text) {
 }
 
 function buildCardLine(card) {
-  if (card.hell.verb || card.hell.spruch) {
-    const side = card.aufrecht ? 'Bright' : 'Dark';
-    const verb = card.aufrecht ? card.hell.verb : (card.dunkel ? card.dunkel.verb : '');
-    const spruch = card.aufrecht ? card.hell.spruch : (card.dunkel ? card.dunkel.spruch : '');
-    return card.tier + ' (' + card.nr + '): ' + side + ' - ' + verb + '. ' + spruch;
-  } else {
-    return card.tier + ' (' + card.nr + '): ' + card.ohtek;
+  const meta = card.meta || {};
+  const name = card.name || '';
+  const number = card.number || '';
+  if (DECK_CONFIG.has_orientations && meta.hell) {
+    const orientation = card.orientation || 'upright';
+    const isUpright = orientation === 'upright';
+    const sideLabel = isUpright ? (DECK_CONFIG.labels.upright || 'Bright') : (DECK_CONFIG.labels.reversed || 'Dark');
+    const hell = meta.hell || {};
+    const dunkel = meta.dunkel || {};
+    const verb = isUpright ? hell.verb : (dunkel ? dunkel.verb : '');
+    const spruch = isUpright ? hell.spruch : (dunkel ? dunkel.spruch : '');
+    return name + ' (' + number + '): ' + sideLabel + ' - ' + verb + '. ' + spruch;
   }
+  return name + ' (' + number + ')';
 }
 
 function buildAltText(card) {
-  if (card.hell.verb || card.hell.spruch) {
-    if (card.aufrecht) {
-      return 'Bright: ' + card.hell.verb + '. ' + card.hell.spruch;
+  const meta = card.meta || {};
+  if (DECK_CONFIG.has_orientations && meta.hell) {
+    const orientation = card.orientation || 'upright';
+    const isUpright = orientation === 'upright';
+    const sideLabel = isUpright ? (DECK_CONFIG.labels.upright || 'Bright') : (DECK_CONFIG.labels.reversed || 'Dark');
+    const hell = meta.hell || {};
+    const dunkel = meta.dunkel || {};
+    if (isUpright) {
+      return sideLabel + ': ' + hell.verb + '. ' + hell.spruch;
     } else {
-      return 'Dark: ' + (card.dunkel ? card.dunkel.verb + '. ' + card.dunkel.spruch : '');
+      return sideLabel + ': ' + (dunkel ? dunkel.verb + '. ' + dunkel.spruch : '');
     }
-  } else {
-    return card.ohtek;
   }
+  return meta.ohtek || card.name || '';
 }
 
 function buildTextSide(card) {
-  let html = '<div class="card-nr">' + escapeHtml(card.nr) + '</div>';
-  html += '<div class="card-tier">' + escapeHtml(card.tier) + '</div>';
-  if (card.hell.verb || card.hell.spruch) {
-    html += '<div class="card-ohtek">' + escapeHtml(card.ohtek) + '</div>';
-    html += '<div class="card-section"><h4>Bright</h4>';
-    html += '<div class="card-spruch">' + escapeHtml(card.hell.spruch) + '</div>';
-    html += '<div class="card-verb">' + escapeHtml(card.hell.verb) + '</div>';
-    html += '</div>';
-    if (card.dunkel) {
-      html += '<div class="card-section dunkel-section"><h4>Dark</h4>';
-      html += '<div class="card-spruch">' + escapeHtml(card.dunkel.spruch) + '</div>';
-      html += '<div class="card-verb">' + escapeHtml(card.dunkel.verb) + '</div>';
-      html += '</div>';
-    } else {
-      html += '<div class="card-section"><h4>Dragon</h4><div>One side only</div></div>';
-    }
-  } else {
-    // Special dragon: description instead of verses
-    html += '<div class="card-ohtek">' + escapeHtml(card.ohtek) + '</div>';
-    html += '<div class="card-section"><h4>Special Dragon</h4>';
-    html += '<div>Amplifies the next drawn card</div>';
-    html += '</div>';
+  const meta = card.meta || {};
+  let html = '<div class="card-nr">' + escapeHtml(card.number) + '</div>';
+  html += '<div class="card-name">' + escapeHtml(card.name) + '</div>';
+  if (DECK_CONFIG.fields) {
+    DECK_CONFIG.fields.forEach(function(field) {
+      if (field === 'tier' && meta.tier) {
+        html += '<div class="card-tier">' + escapeHtml(meta.tier) + '</div>';
+      } else if (field === 'ohtek' && meta.ohtek) {
+        html += '<div class="card-ohtek">' + escapeHtml(meta.ohtek) + '</div>';
+      } else if (field === 'hell' && meta.hell) {
+        html += '<div class="card-section"><h4>' + escapeHtml(DECK_CONFIG.labels.upright || 'Bright') + '</h4>';
+        html += '<div class="card-spruch">' + escapeHtml(meta.hell.spruch || '') + '</div>';
+        html += '<div class="card-verb">' + escapeHtml(meta.hell.verb || '') + '</div>';
+        html += '</div>';
+      } else if (field === 'dunkel' && meta.dunkel) {
+        html += '<div class="card-section dunkel-section"><h4>' + escapeHtml(DECK_CONFIG.labels.reversed || 'Dark') + '</h4>';
+        html += '<div class="card-spruch">' + escapeHtml(meta.dunkel.spruch || '') + '</div>';
+        html += '<div class="card-verb">' + escapeHtml(meta.dunkel.verb || '') + '</div>';
+        html += '</div>';
+      } else if (field === 'is_dragon') {
+        // boolean flag, no rendering needed
+      }
+    });
   }
   if (card.question) {
     html += '<div class="card-question">' + escapeHtml(card.question) + '</div>';
