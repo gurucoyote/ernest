@@ -189,10 +189,13 @@ let lastDrawnSequence = 0; // track last card we added ourselves (from fetch)
 // SSE for live updates from other sessions
 const evtSource = new EventSource(BASE_PATH + '/events');
 evtSource.onmessage = function(e) {
-  const card = JSON.parse(e.data);
-  // Skip if we already added this card from our own fetch response
-  if (card.sequence_index <= lastDrawnSequence) return;
-  addCardToHand(card);
+  const envelope = JSON.parse(e.data);
+  if (envelope.type === 'draw') {
+    const card = envelope.payload;
+    // Skip if we already added this card from our own fetch response
+    if (card.sequence_index <= lastDrawnSequence) return;
+    addCardToHand(card);
+  }
 };
 
 // Fetch previously drawn cards on load

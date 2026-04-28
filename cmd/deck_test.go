@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"encoding/json"
 	"testing"
 )
 
@@ -208,5 +209,34 @@ func TestRoomManagerAllCards(t *testing.T) {
 	all := rm.AllCards("r")
 	if len(all) != 2 {
 		t.Errorf("AllCards returned %d cards, want 2", len(all))
+	}
+}
+
+func TestSSEEventMarshal(t *testing.T) {
+	card := DrawnCard{
+		Card:          Card{ID: "1", Name: "Test", Number: "01"},
+		Orientation:   "upright",
+		UserName:      "user",
+		Question:      "q",
+		SequenceIndex: 1,
+	}
+	event := SSEEvent{Type: "draw", Payload: card}
+	data, err := json.Marshal(event)
+	if err != nil {
+		t.Fatalf("marshal failed: %v", err)
+	}
+	var decoded map[string]interface{}
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		t.Fatalf("unmarshal failed: %v", err)
+	}
+	if decoded["type"] != "draw" {
+		t.Errorf("type = %v, want draw", decoded["type"])
+	}
+	payload, ok := decoded["payload"].(map[string]interface{})
+	if !ok {
+		t.Fatal("payload not an object")
+	}
+	if payload["name"] != "Test" {
+		t.Errorf("payload.name = %v, want Test", payload["name"])
 	}
 }

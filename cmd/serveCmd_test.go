@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 )
 
 func setupTestManager() {
@@ -18,12 +19,13 @@ func setupTestManager() {
 	manager.CreateRoom("default", "bazaarat")
 }
 
-func TestHandleAllCards(t *testing.T) {
+func TestServerHandleAllCards(t *testing.T) {
 	setupTestManager()
+	srv := &Server{manager: manager}
 
 	req := httptest.NewRequest(http.MethodGet, "/api/cards", nil)
 	w := httptest.NewRecorder()
-	handleAllCards(w, req)
+	srv.handleAllCards(w, req)
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d", w.Code, http.StatusOK)
@@ -35,9 +37,10 @@ func TestHandleAllCards(t *testing.T) {
 }
 
 func TestHandleAllCardsMethodNotAllowed(t *testing.T) {
+	srv := &Server{manager: manager}
 	req := httptest.NewRequest(http.MethodPost, "/api/cards", nil)
 	w := httptest.NewRecorder()
-	handleAllCards(w, req)
+	srv.handleAllCards(w, req)
 
 	if w.Code != http.StatusMethodNotAllowed {
 		t.Fatalf("status = %d, want %d", w.Code, http.StatusMethodNotAllowed)
@@ -46,6 +49,7 @@ func TestHandleAllCardsMethodNotAllowed(t *testing.T) {
 
 func TestHandleDrawCard(t *testing.T) {
 	setupTestManager()
+	srv := &Server{manager: manager}
 
 	form := url.Values{}
 	form.Set("username", "testuser")
@@ -54,7 +58,7 @@ func TestHandleDrawCard(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/api/draw", strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w := httptest.NewRecorder()
-	handleDrawCard(w, req)
+	srv.handleDrawCard(w, req)
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d", w.Code, http.StatusOK)
@@ -66,9 +70,10 @@ func TestHandleDrawCard(t *testing.T) {
 }
 
 func TestHandleDrawCardOptions(t *testing.T) {
+	srv := &Server{manager: manager}
 	req := httptest.NewRequest(http.MethodOptions, "/api/draw", nil)
 	w := httptest.NewRecorder()
-	handleDrawCard(w, req)
+	srv.handleDrawCard(w, req)
 
 	if w.Code != http.StatusNoContent {
 		t.Fatalf("status = %d, want %d", w.Code, http.StatusNoContent)
@@ -90,9 +95,10 @@ func TestHandleShuffle(t *testing.T) {
 		t.Fatalf("expected 1 drawn card before shuffle")
 	}
 
+	srv := &Server{manager: manager}
 	req := httptest.NewRequest(http.MethodPost, "/api/shuffle", nil)
 	w := httptest.NewRecorder()
-	handleShuffle(w, req)
+	srv.handleShuffle(w, req)
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d", w.Code, http.StatusOK)
@@ -105,6 +111,7 @@ func TestHandleShuffle(t *testing.T) {
 
 func TestHandleSSEClientDisconnect(t *testing.T) {
 	setupTestManager()
+	srv := &Server{manager: manager}
 
 	ctx, cancel := context.WithCancel(context.Background())
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
@@ -112,7 +119,7 @@ func TestHandleSSEClientDisconnect(t *testing.T) {
 
 	done := make(chan struct{})
 	go func() {
-		handleSSE(w, req)
+		srv.handleSSE(w, req)
 		close(done)
 	}()
 
@@ -122,5 +129,51 @@ func TestHandleSSEClientDisconnect(t *testing.T) {
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d", w.Code, http.StatusOK)
+	}
+}
+
+func TestHandleSSEEnvelope(t *testing.T) {
+	setupTestManager()
+	manager.RegisterDeck("bazaarat", []Card{
+		{Number: "01", Name: "Eins", Image: "img.png"},
+	}, DeckConfig{})
+	manager.CreateRoom("default", "bazaarat")
+	srv := &Server{manager: manager}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
+	w := httptest.NewRecorder()
+
+	done := make(chan struct{})
+	go func() {
+		srv.handleSSE(w, req)
+		close(done)
+	}()
+
+	// Give the handler a moment to register the client
+	// then draw a card to trigger an SSE event
+	time.Sleep(50 * time.Millisecond)
+	_, err := manager.DrawCard("default", "tester", "testq")
+	if err != nil {
+		t.Fatalf("draw failed: %v", err)
+	}
+
+	// Allow event to be written
+	// Then cancel to end the handler
+	cancel()
+	<-done
+
+	body := w.Body.String()
+	if !strings.Contains(body, "data: {") {
+		t.Fatalf("SSE body missing data line: %s", body)
+	}
+	if !strings.Contains(body, `"type":"draw"`) {
+		t.Errorf("SSE body missing envelope type: %s", body)
+	}
+	if !strings.Contains(body, `"payload"`) {
+		t.Errorf("SSE body missing envelope payload: %s", body)
+	}
+	if !strings.Contains(body, "tester") {
+		t.Errorf("SSE body missing card user_name: %s", body)
 	}
 }

@@ -43,6 +43,8 @@ func startServer() {
 
 	mux := http.NewServeMux()
 
+	srv := &Server{manager: manager}
+
 	// Helper to register route with optional basePath prefix
 	prefix := basePath
 	register := func(pattern string, handler http.HandlerFunc) {
@@ -56,11 +58,11 @@ func startServer() {
 	}
 
 	// API endpoints
-	register("/api/cards", handleAllCards)
-	register("/api/draw", handleDrawCard)
-	register("/api/drawn", handleDrawnCards)
-	register("/api/shuffle", handleShuffle)
-	register("/events", handleSSE)
+	register("/api/cards", srv.handleAllCards)
+	register("/api/draw", srv.handleDrawCard)
+	register("/api/drawn", srv.handleDrawnCards)
+	register("/api/shuffle", srv.handleShuffle)
+	register("/events", srv.handleSSE)
 
 	// Static files
 	fs := http.FileServer(http.Dir("static"))
@@ -71,7 +73,7 @@ func startServer() {
 	registerFS("/bazaarat_cards.json")
 
 	// Main page
-	register("/", handleIndex)
+	register("/", srv.handleIndex)
 
 	// If basePath is set, redirect bare basePath to basePath/
 	if prefix != "" {
@@ -97,27 +99,43 @@ func handleHealthz(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprint(w, "ok")
 }
 
-func handleAllCards(w http.ResponseWriter, r *http.Request) {
+// Server holds HTTP handlers and their dependencies
+type Server struct {
+	manager *RoomManager
+}
+
+func (s *Server) roomFromPath(r *http.Request) string {
+	// Stub for per-room routing. Current URLs have no room segment,
+	// so we always fall back to "default".
+	// Future format: /room/{id}/api/...
+	// parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	// if len(parts) >= 2 && parts[0] == "room" {
+	// 	return parts[1]
+	// }
+	return "default"
+}
+
+func (s *Server) handleAllCards(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "Only GET allowed", http.StatusMethodNotAllowed)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Access-Control-Allow-Origin", "*")
-	json.NewEncoder(w).Encode(manager.AllCards("default"))
+	json.NewEncoder(w).Encode(s.manager.AllCards("default"))
 }
 
-func handleDrawnCards(w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleDrawnCards(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "Only GET allowed", http.StatusMethodNotAllowed)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Access-Control-Allow-Origin", "*")
-	json.NewEncoder(w).Encode(manager.ListDrawnCards("default"))
+	json.NewEncoder(w).Encode(s.manager.ListDrawnCards("default"))
 }
 
-func handleDrawCard(w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleDrawCard(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	if r.Method == http.MethodOptions {
 		w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
@@ -147,7 +165,7 @@ func handleDrawCard(w http.ResponseWriter, r *http.Request) {
 		question = question[:maxQuestionLen]
 	}
 
-	drawn, err := manager.DrawCard("default", userName, question)
+	drawn, err := s.manager.DrawCard("default", userName, question)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -157,7 +175,7 @@ func handleDrawCard(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(drawn)
 }
 
-func handleShuffle(w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleShuffle(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	if r.Method == http.MethodOptions {
 		w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
@@ -170,13 +188,13 @@ func handleShuffle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	manager.ShuffleRoom("default")
+	s.manager.ShuffleRoom("default")
 
 	w.Header().Set("Content-Type", "application/json")
 	fmt.Fprintf(w, `{"status":"ok","message":"Deck reshuffled"}`)
 }
 
-func handleSSE(w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleSSE(w http.ResponseWriter, r *http.Request) {
 	log.Println("SSE: new client connected")
 
 	w.Header().Set("Content-Type", "text/event-stream")
@@ -190,7 +208,7 @@ func handleSSE(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	room := manager.GetRoom("default")
+	room := s.manager.GetRoom("default")
 	if room == nil {
 		http.Error(w, "Room not found", http.StatusInternalServerError)
 		return
@@ -222,7 +240,8 @@ func handleSSE(w http.ResponseWriter, r *http.Request) {
 			if !ok {
 				return
 			}
-			cardJSON, err := json.Marshal(card)
+			event := SSEEvent{Type: "draw", Payload: card}
+			cardJSON, err := json.Marshal(event)
 			if err != nil {
 				log.Printf("SSE: JSON error: %v", err)
 				return
@@ -239,7 +258,7 @@ func handleSSE(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func handleIndex(w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != basePath+"/" && r.URL.Path != "/" {
 		http.NotFound(w, r)
 		return

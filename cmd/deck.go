@@ -26,6 +26,12 @@ type DrawnCard struct {
 	SequenceIndex int    `json:"sequence_index"`
 }
 
+// SSEEvent is the envelope sent over SSE
+type SSEEvent struct {
+	Type    string      `json:"type"`
+	Payload interface{} `json:"payload"`
+}
+
 // DeckConfig holds deck metadata returned by a loader
 type DeckConfig struct {
 	Name             string
