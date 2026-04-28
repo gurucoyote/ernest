@@ -64,6 +64,11 @@ func startServer() {
 	register("/api/shuffle", srv.handleShuffle)
 	register("/events", srv.handleSSE)
 
+	// Admin endpoints
+	register("/api/admin/room/create", adminMiddleware(srv.handleCreateRoom))
+	register("/api/admin/room/delete", adminMiddleware(srv.handleDeleteRoom))
+	register("/api/admin/rooms", adminMiddleware(srv.handleListRooms))
+
 	// Static files
 	fs := http.FileServer(http.Dir("static"))
 	registerFS := func(pattern string) {

@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"math/rand"
+	"sort"
 	"sync"
 )
 
@@ -111,6 +112,29 @@ func (m *RoomManager) GetRoom(name string) *Room {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 	return m.rooms[name]
+}
+
+// DeleteRoom removes a room by name
+func (m *RoomManager) DeleteRoom(name string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if _, ok := m.rooms[name]; !ok {
+		return fmt.Errorf("room %q not found", name)
+	}
+	delete(m.rooms, name)
+	return nil
+}
+
+// ListRooms returns a sorted list of room names
+func (m *RoomManager) ListRooms() []string {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	names := make([]string, 0, len(m.rooms))
+	for name := range m.rooms {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return names
 }
 
 // DrawCard draws a random card from the room's available pile
