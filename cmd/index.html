@@ -183,12 +183,13 @@ h1 {
 
 <script>
 const BASE_PATH = "";
+const ROOM_PATH = "";
 const DECK_CONFIG = {};
 let drawnCards = [];
 let lastDrawnSequence = 0; // track last card we added ourselves (from fetch)
 
 // SSE for live updates from other sessions
-const evtSource = new EventSource(BASE_PATH + '/events');
+const evtSource = new EventSource(BASE_PATH + ROOM_PATH + '/events');
 evtSource.onmessage = function(e) {
   const envelope = JSON.parse(e.data);
   if (envelope.type === 'draw') {
@@ -200,7 +201,7 @@ evtSource.onmessage = function(e) {
 };
 
 // Fetch previously drawn cards on load
-fetch(BASE_PATH + '/api/drawn')
+fetch(BASE_PATH + ROOM_PATH + '/api/drawn')
   .then(r => r.json())
   .then(cards => {
     cards.forEach(c => {
@@ -216,7 +217,7 @@ function drawCard() {
   formData.append('username', 'spieler');
   formData.append('question', question);
 
-  fetch(BASE_PATH + '/api/draw', {
+  fetch(BASE_PATH + ROOM_PATH + '/api/draw', {
     method: 'POST',
     body: formData
   })
@@ -230,7 +231,7 @@ function drawCard() {
 }
 
 function shuffleDeck() {
-  fetch(BASE_PATH + '/api/shuffle', { method: 'POST' })
+  fetch(BASE_PATH + ROOM_PATH + '/api/shuffle', { method: 'POST' })
   .then(() => {
     drawnCards = [];
     document.getElementById('hand').innerHTML = '';

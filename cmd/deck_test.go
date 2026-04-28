@@ -43,7 +43,7 @@ func TestCreateRoom(t *testing.T) {
 		t.Fatalf("CreateRoom failed: %v", err)
 	}
 
-	room := rm.GetRoom("myroom")
+	room := rm.GetRoom("test/myroom")
 	if room == nil {
 		t.Fatal("room not found after creation")
 	}
@@ -75,16 +75,16 @@ func TestRoomManagerIsolation(t *testing.T) {
 	rm1.CreateRoom("r", "d")
 	rm2.CreateRoom("r", "d")
 
-	_, err := rm1.DrawCard("r", "user1", "q1")
+	_, err := rm1.DrawCard("d/r", "user1", "q1")
 	if err != nil {
 		t.Fatalf("DrawCard in manager A failed: %v", err)
 	}
 
-	if len(rm1.ListDrawnCards("r")) != 1 {
-		t.Errorf("manager A spread = %d, want 1", len(rm1.ListDrawnCards("r")))
+	if len(rm1.ListDrawnCards("d/r")) != 1 {
+		t.Errorf("manager A spread = %d, want 1", len(rm1.ListDrawnCards("d/r")))
 	}
-	if len(rm2.ListDrawnCards("r")) != 0 {
-		t.Errorf("manager B spread = %d, want 0", len(rm2.ListDrawnCards("r")))
+	if len(rm2.ListDrawnCards("d/r")) != 0 {
+		t.Errorf("manager B spread = %d, want 0", len(rm2.ListDrawnCards("d/r")))
 	}
 }
 
@@ -97,7 +97,7 @@ func TestRoomManagerDrawSequence(t *testing.T) {
 	rm.RegisterDeck("d", cards, DeckConfig{})
 	rm.CreateRoom("r", "d")
 
-	card1, err := rm.DrawCard("r", "u", "")
+	card1, err := rm.DrawCard("d/r", "u", "")
 	if err != nil {
 		t.Fatalf("first draw failed: %v", err)
 	}
@@ -105,7 +105,7 @@ func TestRoomManagerDrawSequence(t *testing.T) {
 		t.Errorf("sequence1 = %d, want 1", card1.SequenceIndex)
 	}
 
-	card2, err := rm.DrawCard("r", "u", "")
+	card2, err := rm.DrawCard("d/r", "u", "")
 	if err != nil {
 		t.Fatalf("second draw failed: %v", err)
 	}
@@ -123,19 +123,19 @@ func TestRoomManagerReshuffle(t *testing.T) {
 	rm.CreateRoom("r", "d")
 
 	// Draw the only card
-	_, err := rm.DrawCard("r", "u", "")
+	_, err := rm.DrawCard("d/r", "u", "")
 	if err != nil {
 		t.Fatalf("first draw failed: %v", err)
 	}
 
 	// Draw again should reshuffle
-	_, err = rm.DrawCard("r", "u", "")
+	_, err = rm.DrawCard("d/r", "u", "")
 	if err != nil {
 		t.Fatalf("second draw (reshuffle) failed: %v", err)
 	}
 
-	if len(rm.ListDrawnCards("r")) != 2 {
-		t.Errorf("drawn count = %d, want 2", len(rm.ListDrawnCards("r")))
+	if len(rm.ListDrawnCards("d/r")) != 2 {
+		t.Errorf("drawn count = %d, want 2", len(rm.ListDrawnCards("d/r")))
 	}
 }
 
@@ -148,15 +148,15 @@ func TestRoomManagerShuffleRoom(t *testing.T) {
 	rm.RegisterDeck("d", cards, DeckConfig{})
 	rm.CreateRoom("r", "d")
 
-	_, _ = rm.DrawCard("r", "u", "")
-	if len(rm.ListDrawnCards("r")) != 1 {
+	_, _ = rm.DrawCard("d/r", "u", "")
+	if len(rm.ListDrawnCards("d/r")) != 1 {
 		t.Fatalf("expected 1 drawn card")
 	}
 
-	rm.ShuffleRoom("r")
+	rm.ShuffleRoom("d/r")
 
-	if len(rm.ListDrawnCards("r")) != 0 {
-		t.Errorf("spread not cleared, len=%d", len(rm.ListDrawnCards("r")))
+	if len(rm.ListDrawnCards("d/r")) != 0 {
+		t.Errorf("spread not cleared, len=%d", len(rm.ListDrawnCards("d/r")))
 	}
 }
 
@@ -169,7 +169,7 @@ func TestRoomManagerOrientation(t *testing.T) {
 	rm.CreateRoom("r", "d")
 
 	// Just verify orientation field is set
-	card, err := rm.DrawCard("r", "u", "")
+	card, err := rm.DrawCard("d/r", "u", "")
 	if err != nil {
 		t.Fatalf("draw failed: %v", err)
 	}
@@ -188,7 +188,7 @@ func TestRoomManagerDragonAlwaysUpright(t *testing.T) {
 
 	// Draw many times, dragon should always be upright
 	for i := 0; i < 20; i++ {
-		card, err := rm.DrawCard("r", "u", "")
+		card, err := rm.DrawCard("d/r", "u", "")
 		if err != nil {
 			t.Fatalf("draw failed: %v", err)
 		}
@@ -205,8 +205,9 @@ func TestRoomManagerAllCards(t *testing.T) {
 		{ID: "2", Name: "Card 2", Number: "02"},
 	}
 	rm.RegisterDeck("bazaarat", cards, DeckConfig{})
+	rm.CreateRoom("r", "bazaarat")
 
-	all := rm.AllCards("r")
+	all := rm.AllCards("bazaarat/r")
 	if len(all) != 2 {
 		t.Errorf("AllCards returned %d cards, want 2", len(all))
 	}

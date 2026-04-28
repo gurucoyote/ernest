@@ -49,7 +49,12 @@ func (s *Server) handleCreateRoom(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if s.manager.GetRoom(req.RoomID) != nil {
+	if s.manager.GetRoomByDeck(req.DeckID, req.RoomID) != nil {
+		writeJSONError(w, http.StatusConflict, "Room already exists")
+		return
+	}
+	// Backward-compat: the legacy default room lives under key "default"
+	if req.RoomID == "default" && s.manager.GetRoom("default") != nil {
 		writeJSONError(w, http.StatusConflict, "Room already exists")
 		return
 	}

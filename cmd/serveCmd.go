@@ -69,6 +69,14 @@ func startServer() {
 	register("/api/admin/room/delete", adminMiddleware(srv.handleDeleteRoom))
 	register("/api/admin/rooms", adminMiddleware(srv.handleListRooms))
 
+	// New explicit routes for default room under per-room URL structure
+	register("/bazaarat/default/", srv.handleIndex)
+	register("/bazaarat/default/api/cards", srv.handleAllCards)
+	register("/bazaarat/default/api/draw", srv.handleDrawCard)
+	register("/bazaarat/default/api/drawn", srv.handleDrawnCards)
+	register("/bazaarat/default/api/shuffle", srv.handleShuffle)
+	register("/bazaarat/default/events", srv.handleSSE)
+
 	// Static files
 	fs := http.FileServer(http.Dir("static"))
 	registerFS := func(pattern string) {
@@ -118,15 +126,29 @@ type Server struct {
 	manager *RoomManager
 }
 
-func (s *Server) roomFromPath(r *http.Request) string {
-	// Stub for per-room routing. Current URLs have no room segment,
-	// so we always fall back to "default".
-	// Future format: /room/{id}/api/...
-	// parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
-	// if len(parts) >= 2 && parts[0] == "room" {
-	// 	return parts[1]
-	// }
-	return "default"
+func (s *Server) roomKeyFromRequest(r *http.Request) string {
+	localPath := r.URL.Path
+	if basePath != "" {
+		if !strings.HasPrefix(localPath, basePath) {
+			return "default"
+		}
+		localPath = strings.TrimPrefix(localPath, basePath)
+	}
+	// Old-style paths without deck/room segment (backward compat)
+	if localPath == "/" || strings.HasPrefix(localPath, "/api/") || localPath == "/events" {
+		return "default"
+	}
+	deck, room, _, err := parseRoomPath(r.URL.Path, basePath)
+	if err != nil || deck == "" || room == "" {
+		return "default"
+	}
+	key := deck + "/" + room
+	// Backward compat: if the composite room does not exist but a legacy "default" room does,
+	// fall back to the legacy key for default rooms.
+	if room == "default" && s.manager.GetRoom(key) == nil && s.manager.GetRoom("default") != nil {
+		return "default"
+	}
+	return key
 }
 
 func (s *Server) handleAllCards(w http.ResponseWriter, r *http.Request) {
@@ -136,7 +158,8 @@ func (s *Server) handleAllCards(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Access-Control-Allow-Origin", "*")
-	json.NewEncoder(w).Encode(s.manager.AllCards("default"))
+	roomKey := s.roomKeyFromRequest(r)
+	json.NewEncoder(w).Encode(s.manager.AllCards(roomKey))
 }
 
 func (s *Server) handleDrawnCards(w http.ResponseWriter, r *http.Request) {
@@ -146,7 +169,8 @@ func (s *Server) handleDrawnCards(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Access-Control-Allow-Origin", "*")
-	json.NewEncoder(w).Encode(s.manager.ListDrawnCards("default"))
+	roomKey := s.roomKeyFromRequest(r)
+	json.NewEncoder(w).Encode(s.manager.ListDrawnCards(roomKey))
 }
 
 func (s *Server) handleDrawCard(w http.ResponseWriter, r *http.Request) {
@@ -179,7 +203,7 @@ func (s *Server) handleDrawCard(w http.ResponseWriter, r *http.Request) {
 		question = question[:maxQuestionLen]
 	}
 
-	drawn, err := s.manager.DrawCard("default", userName, question)
+	drawn, err := s.manager.DrawCard(s.roomKeyFromRequest(r), userName, question)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -202,7 +226,7 @@ func (s *Server) handleShuffle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	s.manager.ShuffleRoom("default")
+	s.manager.ShuffleRoom(s.roomKeyFromRequest(r))
 
 	w.Header().Set("Content-Type", "application/json")
 	fmt.Fprintf(w, `{"status":"ok","message":"Deck reshuffled"}`)
@@ -222,7 +246,7 @@ func (s *Server) handleSSE(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	room := s.manager.GetRoom("default")
+	room := s.manager.GetRoom(s.roomKeyFromRequest(r))
 	if room == nil {
 		http.Error(w, "Room not found", http.StatusInternalServerError)
 		return
@@ -273,7 +297,22 @@ func (s *Server) handleSSE(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != basePath+"/" && r.URL.Path != "/" {
+	validIndex := false
+	roomPath := ""
+
+	path := r.URL.Path
+	if path == basePath+"/" || path == "/" {
+		validIndex = true
+		roomPath = ""
+	} else {
+		deck, room, remaining, err := parseRoomPath(path, basePath)
+		if err == nil && deck != "" && room != "" && remaining == "/" {
+			validIndex = true
+			roomPath = "/" + deck + "/" + room
+		}
+	}
+
+	if !validIndex {
 		http.NotFound(w, r)
 		return
 	}
@@ -281,6 +320,9 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	// Inject basePath into HTML so JS can use it for API calls
 	html := strings.Replace(indexHTML, "const BASE_PATH = \"\";", "const BASE_PATH = \""+basePath+"\";", 1)
+
+	// Inject ROOM_PATH into HTML so JS can use it for per-room API calls
+	html = strings.Replace(html, "const ROOM_PATH = \"\";", "const ROOM_PATH = \""+roomPath+"\";", 1)
 
 	// Inject DECK_CONFIG into HTML so frontend can render generically
 	deckConfigJSON := "{}"

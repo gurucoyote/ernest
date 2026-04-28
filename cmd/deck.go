@@ -103,7 +103,11 @@ func (m *RoomManager) CreateRoom(name string, deckName string) error {
 		clients:   make(map[chan DrawnCard]bool),
 		deckName:  deckName,
 	}
-	m.rooms[name] = room
+	key := deckName + "/" + name
+	if name == "default" {
+		key = "default"
+	}
+	m.rooms[key] = room
 	return nil
 }
 
@@ -112,6 +116,11 @@ func (m *RoomManager) GetRoom(name string) *Room {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 	return m.rooms[name]
+}
+
+// GetRoomByDeck returns a room by deck and room IDs
+func (m *RoomManager) GetRoomByDeck(deckID, roomID string) *Room {
+	return m.GetRoom(deckID + "/" + roomID)
 }
 
 // DeleteRoom removes a room by name
@@ -259,8 +268,11 @@ func (m *RoomManager) ListDrawnCards(roomName string) []DrawnCard {
 func (m *RoomManager) AllCards(roomName string) []Card {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
-	// For v1, return the bazaarat deck cards
-	if deck, ok := m.decks["bazaarat"]; ok {
+	room := m.rooms[roomName]
+	if room == nil {
+		return nil
+	}
+	if deck, ok := m.decks[room.deckName]; ok {
 		result := make([]Card, len(deck.Cards))
 		copy(result, deck.Cards)
 		return result

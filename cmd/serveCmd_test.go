@@ -177,3 +177,56 @@ func TestHandleSSEEnvelope(t *testing.T) {
 		t.Errorf("SSE body missing card user_name: %s", body)
 	}
 }
+
+func TestPerRoomPathCards(t *testing.T) {
+	setupTestManager()
+	srv := &Server{manager: manager}
+
+	req := httptest.NewRequest(http.MethodGet, "/bazaarat/default/api/cards", nil)
+	w := httptest.NewRecorder()
+	srv.handleAllCards(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d", w.Code, http.StatusOK)
+	}
+	body := w.Body.String()
+	if !strings.Contains(body, "Eins") {
+		t.Errorf("response does not contain expected card name: %s", body)
+	}
+}
+
+func TestRoomIsolation(t *testing.T) {
+	manager = NewRoomManager()
+	cards := []Card{
+		{Number: "01", Name: "Eins"},
+		{Number: "02", Name: "Zwei"},
+	}
+	manager.RegisterDeck("bazaarat", cards, DeckConfig{})
+	manager.CreateRoom("room1", "bazaarat")
+	manager.CreateRoom("room2", "bazaarat")
+
+	// Draw in room1
+	d1, err := manager.DrawCard("bazaarat/room1", "u1", "")
+	if err != nil {
+		t.Fatalf("draw room1 failed: %v", err)
+	}
+
+	// Draw in room2
+	d2, err := manager.DrawCard("bazaarat/room2", "u2", "")
+	if err != nil {
+		t.Fatalf("draw room2 failed: %v", err)
+	}
+
+	// Spreads should be independent
+	if len(manager.ListDrawnCards("bazaarat/room1")) != 1 {
+		t.Errorf("room1 spread len = %d, want 1", len(manager.ListDrawnCards("bazaarat/room1")))
+	}
+	if len(manager.ListDrawnCards("bazaarat/room2")) != 1 {
+		t.Errorf("room2 spread len = %d, want 1", len(manager.ListDrawnCards("bazaarat/room2")))
+	}
+
+	// Cards should be from the same deck but possibly different cards
+	if d1.Name == "" || d2.Name == "" {
+		t.Errorf("drawn cards should have names")
+	}
+}
