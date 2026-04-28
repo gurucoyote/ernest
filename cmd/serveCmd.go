@@ -86,9 +86,18 @@ func startServer() {
 		})
 	}
 
+	// Backward-compat redirect: root -> default room
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == prefix+"/" {
+			http.Redirect(w, r, prefix+"/bazaarat/default/", http.StatusMovedPermanently)
+			return
+		}
+		mux.ServeHTTP(w, r)
+	})
+
 	addr := fmt.Sprintf(":%d", port)
 	fmt.Printf("Ernest starting on http://localhost%s (basePath=%q)\n", addr, basePath)
-	if err := http.ListenAndServe(addr, mux); err != nil {
+	if err := http.ListenAndServe(addr, handler); err != nil {
 		log.Fatalf("Server error: %v", err)
 	}
 }
