@@ -43,7 +43,7 @@ func startServer() {
 
 	mux := http.NewServeMux()
 
-	srv := &Server{manager: manager}
+	srv := &Server{manager: manager, auth: authFromEnv()}
 
 	// Helper to register route with optional basePath prefix
 	prefix := basePath
@@ -65,9 +65,14 @@ func startServer() {
 	register("/events", srv.handleSSE)
 
 	// Admin endpoints
-	register("/api/admin/room/create", adminMiddleware(srv.handleCreateRoom))
-	register("/api/admin/room/delete", adminMiddleware(srv.handleDeleteRoom))
-	register("/api/admin/rooms", adminMiddleware(srv.handleListRooms))
+	register("/api/admin/room/create", srv.adminMW(srv.handleCreateRoom))
+	register("/api/admin/room/delete", srv.adminMW(srv.handleDeleteRoom))
+	register("/api/admin/rooms", srv.adminMW(srv.handleListRooms))
+
+	// Auth endpoints
+	register("/auth/login", srv.handleAdminLogin)
+	register("/auth/logout", srv.handleAdminLogout)
+	register("/auth/status", srv.handleAdminStatus)
 
 	// New explicit routes for default room under per-room URL structure
 	register("/bazaarat/default/", srv.handleIndex)
@@ -76,6 +81,7 @@ func startServer() {
 	register("/bazaarat/default/api/drawn", srv.handleDrawnCards)
 	register("/bazaarat/default/api/shuffle", srv.handleShuffle)
 	register("/bazaarat/default/events", srv.handleSSE)
+	register("/bazaarat/default/auth/enter", srv.handleRoomAuthEnter)
 
 	// Static files
 	fs := http.FileServer(http.Dir("static"))
@@ -124,6 +130,7 @@ func handleHealthz(w http.ResponseWriter, r *http.Request) {
 // Server holds HTTP handlers and their dependencies
 type Server struct {
 	manager *RoomManager
+	auth    *AuthManager
 }
 
 func (s *Server) roomKeyFromRequest(r *http.Request) string {
@@ -299,6 +306,8 @@ func (s *Server) handleSSE(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	validIndex := false
 	roomPath := ""
+	deckID := ""
+	roomID := ""
 
 	path := r.URL.Path
 	if path == basePath+"/" || path == "/" {
@@ -309,6 +318,8 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 		if err == nil && deck != "" && room != "" && remaining == "/" {
 			validIndex = true
 			roomPath = "/" + deck + "/" + room
+			deckID = deck
+			roomID = room
 		}
 	}
 
@@ -323,6 +334,27 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 
 	// Inject ROOM_PATH into HTML so JS can use it for per-room API calls
 	html = strings.Replace(html, "const ROOM_PATH = \"\";", "const ROOM_PATH = \""+roomPath+"\";", 1)
+
+	// Determine if room auth is required
+	roomAuthRequired := "false"
+	if deckID != "" && roomID != "" {
+		roomKey := deckID + "/" + roomID
+		room := s.manager.GetRoom(roomKey)
+		if room == nil {
+			// Fallback: check composite room or legacy default
+			room = s.manager.GetRoom(roomKey)
+		}
+		if room == nil {
+			room = s.manager.GetRoom("default")
+		}
+		if room != nil && room.Secret != "" {
+			// Check if user already has a valid room cookie
+			if !verifyRoomCookie(r, roomKey, room.Secret) {
+				roomAuthRequired = "true"
+			}
+		}
+	}
+	html = strings.Replace(html, "const ROOM_AUTH_REQUIRED = false;", "const ROOM_AUTH_REQUIRED = "+roomAuthRequired+";", 1)
 
 	// Inject DECK_CONFIG into HTML so frontend can render generically
 	deckConfigJSON := "{}"

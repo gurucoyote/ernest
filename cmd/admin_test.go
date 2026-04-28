@@ -8,23 +8,23 @@ import (
 	"testing"
 )
 
-func setupAdminTestManager() {
+func setupAdminTestManager() *Server {
 	manager = NewRoomManager()
 	cards := []Card{
 		{Number: "01", Name: "Eins"},
 	}
 	manager.RegisterDeck("bazaarat", cards, DeckConfig{})
 	manager.CreateRoom("default", "bazaarat")
+	return &Server{manager: manager}
 }
 
 func TestAdminCreateRoom(t *testing.T) {
-	setupAdminTestManager()
-	srv := &Server{manager: manager}
+	srv := setupAdminTestManager()
 
 	body, _ := json.Marshal(map[string]string{"deck_id": "bazaarat", "room_id": "newroom"})
 	req := httptest.NewRequest(http.MethodPost, "/api/admin/room/create", bytes.NewReader(body))
 	w := httptest.NewRecorder()
-	adminMiddleware(srv.handleCreateRoom)(w, req)
+	srv.adminMW(srv.handleCreateRoom)(w, req)
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d", w.Code, http.StatusOK)
@@ -42,13 +42,12 @@ func TestAdminCreateRoom(t *testing.T) {
 }
 
 func TestAdminCreateRoomUnknownDeck(t *testing.T) {
-	setupAdminTestManager()
-	srv := &Server{manager: manager}
+	srv := setupAdminTestManager()
 
 	body, _ := json.Marshal(map[string]string{"deck_id": "unknown", "room_id": "room2"})
 	req := httptest.NewRequest(http.MethodPost, "/api/admin/room/create", bytes.NewReader(body))
 	w := httptest.NewRecorder()
-	adminMiddleware(srv.handleCreateRoom)(w, req)
+	srv.adminMW(srv.handleCreateRoom)(w, req)
 
 	if w.Code != http.StatusBadRequest {
 		t.Fatalf("status = %d, want %d", w.Code, http.StatusBadRequest)
@@ -56,13 +55,12 @@ func TestAdminCreateRoomUnknownDeck(t *testing.T) {
 }
 
 func TestAdminCreateRoomDuplicate(t *testing.T) {
-	setupAdminTestManager()
-	srv := &Server{manager: manager}
+	srv := setupAdminTestManager()
 
 	body, _ := json.Marshal(map[string]string{"deck_id": "bazaarat", "room_id": "default"})
 	req := httptest.NewRequest(http.MethodPost, "/api/admin/room/create", bytes.NewReader(body))
 	w := httptest.NewRecorder()
-	adminMiddleware(srv.handleCreateRoom)(w, req)
+	srv.adminMW(srv.handleCreateRoom)(w, req)
 
 	if w.Code != http.StatusConflict {
 		t.Fatalf("status = %d, want %d", w.Code, http.StatusConflict)
@@ -70,13 +68,12 @@ func TestAdminCreateRoomDuplicate(t *testing.T) {
 }
 
 func TestAdminDeleteRoom(t *testing.T) {
-	setupAdminTestManager()
-	srv := &Server{manager: manager}
+	srv := setupAdminTestManager()
 
 	body, _ := json.Marshal(map[string]string{"room_id": "default"})
 	req := httptest.NewRequest(http.MethodPost, "/api/admin/room/delete", bytes.NewReader(body))
 	w := httptest.NewRecorder()
-	adminMiddleware(srv.handleDeleteRoom)(w, req)
+	srv.adminMW(srv.handleDeleteRoom)(w, req)
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d", w.Code, http.StatusOK)
@@ -87,13 +84,12 @@ func TestAdminDeleteRoom(t *testing.T) {
 }
 
 func TestAdminDeleteRoomNotFound(t *testing.T) {
-	setupAdminTestManager()
-	srv := &Server{manager: manager}
+	srv := setupAdminTestManager()
 
 	body, _ := json.Marshal(map[string]string{"room_id": "missing"})
 	req := httptest.NewRequest(http.MethodPost, "/api/admin/room/delete", bytes.NewReader(body))
 	w := httptest.NewRecorder()
-	adminMiddleware(srv.handleDeleteRoom)(w, req)
+	srv.adminMW(srv.handleDeleteRoom)(w, req)
 
 	if w.Code != http.StatusNotFound {
 		t.Fatalf("status = %d, want %d", w.Code, http.StatusNotFound)
@@ -101,12 +97,11 @@ func TestAdminDeleteRoomNotFound(t *testing.T) {
 }
 
 func TestAdminListRooms(t *testing.T) {
-	setupAdminTestManager()
-	srv := &Server{manager: manager}
+	srv := setupAdminTestManager()
 
 	req := httptest.NewRequest(http.MethodGet, "/api/admin/rooms", nil)
 	w := httptest.NewRecorder()
-	adminMiddleware(srv.handleListRooms)(w, req)
+	srv.adminMW(srv.handleListRooms)(w, req)
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d", w.Code, http.StatusOK)

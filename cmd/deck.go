@@ -56,6 +56,7 @@ type Room struct {
 	available []Card
 	clients   map[chan DrawnCard]bool
 	deckName  string
+	Secret    string // empty = open room, non-empty = requires secret to enter
 	mu        sync.Mutex
 	clientsMu sync.Mutex
 }
@@ -288,6 +289,36 @@ func (m *RoomManager) GetDeckConfig(deckName string) (DeckConfig, bool) {
 		return deck.Config, true
 	}
 	return DeckConfig{}, false
+}
+
+// SetRoomSecret sets or clears a secret for a room
+func (m *RoomManager) SetRoomSecret(roomKey, secret string) error {
+	m.mu.RLock()
+	room := m.rooms[roomKey]
+	m.mu.RUnlock()
+	if room == nil {
+		return fmt.Errorf("room %q not found", roomKey)
+	}
+	room.mu.Lock()
+	room.Secret = secret
+	room.mu.Unlock()
+	return nil
+}
+
+// VerifyRoomSecret checks if a secret matches the room's secret
+func (m *RoomManager) VerifyRoomSecret(roomKey, secret string) bool {
+	m.mu.RLock()
+	room := m.rooms[roomKey]
+	m.mu.RUnlock()
+	if room == nil {
+		return false
+	}
+	room.mu.Lock()
+	defer room.mu.Unlock()
+	if room.Secret == "" {
+		return true // open room
+	}
+	return room.Secret == secret
 }
 
 // shuffleCards returns a shuffled copy of the given cards

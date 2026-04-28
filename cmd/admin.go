@@ -6,12 +6,18 @@ import (
 	"net/http"
 )
 
-// adminMiddleware logs admin requests and allows all traffic.
+// adminMW logs admin requests and checks authentication.
+// If auth is not enabled, all traffic is allowed (backward compatible).
 // Phase C will add real authentication here.
-func adminMiddleware(next http.HandlerFunc) http.HandlerFunc {
+func (s *Server) adminMW(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		fmt.Printf("Admin request: %s %s\n", r.Method, r.URL.Path)
-		// Future auth check will go here and can return 403
+		if s.auth != nil && s.auth.Enabled() {
+			if !s.auth.Authenticated(r) {
+				writeJSONError(w, http.StatusForbidden, "authentication required")
+				return
+			}
+		}
 		next(w, r)
 	}
 }
@@ -20,6 +26,106 @@ func writeJSONError(w http.ResponseWriter, status int, message string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(map[string]string{"error": message})
+}
+
+// Auth handlers
+
+type loginRequest struct {
+	Password string `json:"password"`
+}
+
+func (s *Server) handleAdminLogin(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSONError(w, http.StatusMethodNotAllowed, "Only POST allowed")
+		return
+	}
+	if !s.auth.Enabled() {
+		writeJSONError(w, http.StatusNotFound, "auth not configured")
+		return
+	}
+	var req loginRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSONError(w, http.StatusBadRequest, "Invalid JSON")
+		return
+	}
+	if err := s.auth.VerifyPassword(s.auth.User, req.Password); err != nil {
+		writeJSONError(w, http.StatusUnauthorized, "invalid password")
+		return
+	}
+	if err := s.auth.SetLoginCookie(w, r, true); err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "cookie error")
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"authenticated": true,
+		"user":          s.auth.User,
+	})
+}
+
+func (s *Server) handleAdminLogout(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSONError(w, http.StatusMethodNotAllowed, "Only POST allowed")
+		return
+	}
+	if s.auth != nil && s.auth.Enabled() {
+		s.auth.ClearCookie(w, r)
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+}
+
+func (s *Server) handleAdminStatus(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeJSONError(w, http.StatusMethodNotAllowed, "Only GET allowed")
+		return
+	}
+	if s.auth != nil && s.auth.Enabled() {
+		user := s.auth.AuthUser(r)
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"authenticated": user != "",
+			"user":          user,
+		})
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"authenticated": false,
+		"enabled":       false,
+	})
+}
+
+// Room auth handler: POST /{basePath}/{deck}/{room}/auth/enter
+func (s *Server) handleRoomAuthEnter(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSONError(w, http.StatusMethodNotAllowed, "Only POST allowed")
+		return
+	}
+
+	deck, room, _, err := parseRoomPath(r.URL.Path, basePath)
+	if err != nil || deck == "" || room == "" {
+		writeJSONError(w, http.StatusBadRequest, "invalid room path")
+		return
+	}
+	roomKey := deck + "/" + room
+
+	var req struct {
+		Secret string `json:"secret"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSONError(w, http.StatusBadRequest, "Invalid JSON")
+		return
+	}
+
+	if !s.manager.VerifyRoomSecret(roomKey, req.Secret) {
+		writeJSONError(w, http.StatusForbidden, "invalid secret")
+		return
+	}
+
+	setRoomCookie(w, r, roomKey, req.Secret)
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 }
 
 type createRoomRequest struct {

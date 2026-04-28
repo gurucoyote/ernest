@@ -109,6 +109,83 @@ h1 {
 .card-text-overlay {
   display: none;
   position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Room auth overlay */
+#roomAuthOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+
+.auth-box {
+  background: #1a1a2e;
+  border: 2px solid #e94560;
+  border-radius: 12px;
+  padding: 2rem 3rem;
+  text-align: center;
+  max-width: 400px;
+}
+
+.auth-box h2 {
+  color: #e94560;
+  margin: 0 0 0.5rem 0;
+}
+
+.auth-box p {
+  color: #e0e0e0;
+  margin: 0 0 1rem 0;
+}
+
+.auth-box input {
+  width: 100%;
+  padding: 0.5rem;
+  background: #16213e;
+  border: 1px solid #333;
+  border-radius: 6px;
+  color: #e0e0e0;
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+.auth-box button {
+  margin-top: 0.5rem;
+  padding: 0.6rem 2rem;
+  background: #e94560;
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.2s;
+}
+
+.auth-box button:hover {
+  box-shadow: 0 0 12px #e9456088;
+}
+
+.auth-box button:active {
+  transform: scale(0.95);
+}
+
+.auth-error {
+  color: #e94560;
+  font-size: 0.85rem;
+  margin-top: 0.75rem;
+  min-height: 1.2em;
+}
+  position: absolute;
   top: 0; left: 0;
   width: 100%; height: 100%;
   background: rgba(22, 33, 62, 0.95);
@@ -184,6 +261,7 @@ h1 {
 <script>
 const BASE_PATH = "";
 const ROOM_PATH = "";
+const ROOM_AUTH_REQUIRED = false;
 const DECK_CONFIG = {};
 let drawnCards = [];
 let lastDrawnSequence = 0; // track last card we added ourselves (from fetch)
@@ -392,6 +470,57 @@ document.addEventListener('keydown', function(e) {
     drawCard();
   }
 });
+</script>
+
+<!-- Room Authentication Overlay -->
+<script>
+if (ROOM_AUTH_REQUIRED) {
+  // Create overlay
+  var overlay = document.createElement('div');
+  overlay.id = 'roomAuthOverlay';
+  overlay.innerHTML = '<div class="auth-box">' +
+    '<h2>Room Access</h2>' +
+    '<p>This room requires a secret.</p>' +
+    '<input type="password" id="roomSecret" placeholder="Enter secret" />' +
+    '<button id="authEnterBtn">Enter</button>' +
+    '<div id="authError" class="auth-error"></div>' +
+  '</div>';
+  document.body.appendChild(overlay);
+
+  // Disable controls until authenticated
+  document.getElementById('drawBtn').disabled = true;
+  document.getElementById('shuffleBtn').disabled = true;
+  document.getElementById('question').disabled = true;
+
+  document.getElementById('authEnterBtn').addEventListener('click', function() {
+    var secret = document.getElementById('roomSecret').value;
+    var errEl = document.getElementById('authError');
+    errEl.textContent = '';
+
+    fetch(BASE_PATH + ROOM_PATH + '/auth/enter', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ secret: secret })
+    })
+    .then(function(r) {
+      if (r.ok) return r.json();
+      throw new Error('invalid secret');
+    })
+    .then(function() {
+      // Reload to apply auth cookie
+      window.location.reload();
+    })
+    .catch(function(e) {
+      errEl.textContent = e.message;
+    });
+  });
+
+  document.getElementById('roomSecret').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      document.getElementById('authEnterBtn').click();
+    }
+  });
+}
 </script>
 </body>
 </html>
