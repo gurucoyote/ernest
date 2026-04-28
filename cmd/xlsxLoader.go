@@ -8,24 +8,33 @@ import (
 	"github.com/xuri/excelize/v2"
 )
 
-// loadDeckFromXLSX reads the card data directly from the Excel file
-// using excelize (same library as Ebenezer)
-// Caller must hold mu.Lock
-func loadDeckFromXLSX(path string) error {
-	if len(deck) > 0 {
-		return nil
+// BazaaratXLSXLoader loads Bazaarat card decks from Excel files
+type BazaaratXLSXLoader struct{}
+
+// Load implements the DeckLoader interface
+func (l BazaaratXLSXLoader) Load(source string) ([]Card, DeckConfig, error) {
+	var cards []Card
+	config := DeckConfig{
+		Name:        "Bazaarat",
+		Description: "Bazaarat card deck",
+		Labels: map[string]string{
+			"upright":  "Bright",
+			"reversed": "Dark",
+		},
+		Fields:           []string{"tier", "ohtek", "hell", "dunkel", "is_dragon"},
+		OrientationRules: "dragon_always_upright",
 	}
 
-	f, err := excelize.OpenFile(path)
+	f, err := excelize.OpenFile(source)
 	if err != nil {
-		return fmt.Errorf("Excel-Datei nicht gefunden: %v", err)
+		return nil, config, fmt.Errorf("Excel-Datei nicht gefunden: %v", err)
 	}
 	defer f.Close()
 
 	sheet := f.GetSheetName(0)
 	rows, err := f.GetRows(sheet)
 	if err != nil {
-		return fmt.Errorf("Fehler beim Lesen der Excel-Tabelle: %v", err)
+		return nil, config, fmt.Errorf("Fehler beim Lesen der Excel-Tabelle: %v", err)
 	}
 
 	// Column layout from the Excel:
@@ -99,14 +108,10 @@ func loadDeckFromXLSX(path string) error {
 			continue
 		}
 
-		card := BazaaratCard{
-			Nr:       nr,
-			Tier:     tierName,
-			Ohtek:    ohtekOrDesc,
-			Group:    currentGroup,
-			IsDragon: isDragon,
-			Image:    fmt.Sprintf("/cards/%s.jpg", nr),
-		}
+		meta := make(map[string]interface{})
+		meta["tier"] = tierName
+		meta["ohtek"] = ohtekOrDesc
+		meta["is_dragon"] = isDragon
 
 		// Read verb/spruch columns dynamically by header name
 		negVerb := getCol(row, "neg Verb")
@@ -114,27 +119,35 @@ func loadDeckFromXLSX(path string) error {
 		posVerb := getCol(row, "pos Verb")
 		posSpruch := getCol(row, "positive Redewendung")
 
-		card.Hell.Verb = posVerb
-		card.Hell.Spruch = posSpruch
+		meta["hell"] = map[string]string{
+			"verb":   posVerb,
+			"spruch": posSpruch,
+		}
 
 		if !isDragon && negVerb != "" {
-			card.Dunkel = &struct {
-				Verb   string `json:"verb"`
-				Spruch string `json:"spruch"`
-			}{
-				Verb:   negVerb,
-				Spruch: negSpruch,
+			meta["dunkel"] = map[string]string{
+				"verb":   negVerb,
+				"spruch": negSpruch,
 			}
 		}
 
-		deck = append(deck, card)
+		card := Card{
+			ID:     nr,
+			Name:   tierName,
+			Number: nr,
+			Image:  fmt.Sprintf("/cards/%s.jpg", nr),
+			Group:  currentGroup,
+			Meta:   meta,
+		}
+
+		cards = append(cards, card)
 	}
 
-	log.Printf("Stapel geladen: %d Karten aus %s", len(deck), path)
-	if len(deck) == 0 {
-		return fmt.Errorf("keine Karten aus %s geladen", path)
+	log.Printf("Stapel geladen: %d Karten aus %s", len(cards), source)
+	if len(cards) == 0 {
+		return nil, config, fmt.Errorf("keine Karten aus %s geladen", source)
 	}
-	return nil
+	return cards, config, nil
 }
 
 func isNumeric(s string) bool {

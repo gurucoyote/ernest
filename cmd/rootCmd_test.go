@@ -1,7 +1,10 @@
 package cmd
 
 import (
+	"os"
 	"testing"
+
+	"github.com/xuri/excelize/v2"
 )
 
 func TestIsNumeric(t *testing.T) {
@@ -27,47 +30,44 @@ func TestIsNumeric(t *testing.T) {
 	}
 }
 
-func TestShuffleDeck(t *testing.T) {
-	// Setup a mock deck
-	original := []BazaaratCard{
-		{Nr: "01", Tier: "Eins"},
-		{Nr: "02", Tier: "Zwei"},
-		{Nr: "03", Tier: "Drei"},
-		{Nr: "04", Tier: "Vier"},
-		{Nr: "05", Tier: "Fuenf"},
+func TestShuffleCards(t *testing.T) {
+	original := []Card{
+		{Number: "01", Name: "Eins"},
+		{Number: "02", Name: "Zwei"},
+		{Number: "03", Name: "Drei"},
+		{Number: "04", Name: "Vier"},
+		{Number: "05", Name: "Fuenf"},
 	}
-	deck = original
 
-	shuffled := shuffleDeck()
+	shuffled := shuffleCards(original)
 
 	if len(shuffled) != len(original) {
-		t.Fatalf("shuffleDeck returned %d cards, want %d", len(shuffled), len(original))
+		t.Fatalf("shuffleCards returned %d cards, want %d", len(shuffled), len(original))
 	}
 
-	// Verify all original cards are present
 	seen := make(map[string]bool)
 	for _, c := range shuffled {
-		seen[c.Nr] = true
+		seen[c.Number] = true
 	}
 	for _, c := range original {
-		if !seen[c.Nr] {
-			t.Errorf("shuffleDeck missing card %s", c.Nr)
+		if !seen[c.Number] {
+			t.Errorf("shuffleCards missing card %s", c.Number)
 		}
 	}
 }
 
-func TestDrawRandomCard(t *testing.T) {
-	// Setup
-	deck = []BazaaratCard{
-		{Nr: "01", Tier: "Eins", IsDragon: false},
-		{Nr: "02", Tier: "Zwei", IsDragon: false},
+func TestRoomManagerDrawCard(t *testing.T) {
+	rm := NewRoomManager()
+	cards := []Card{
+		{Number: "01", Name: "Eins"},
+		{Number: "02", Name: "Zwei"},
 	}
-	available = shuffleDeck()
-	spread = nil
+	rm.RegisterDeck("bazaarat", cards, DeckConfig{})
+	rm.CreateRoom("default", "bazaarat")
 
-	card, err := drawRandomCard("testuser", "testquestion")
+	card, err := rm.DrawCard("default", "testuser", "testquestion")
 	if err != nil {
-		t.Fatalf("drawRandomCard failed: %v", err)
+		t.Fatalf("DrawCard failed: %v", err)
 	}
 
 	if card.UserName != "testuser" {
@@ -81,20 +81,70 @@ func TestDrawRandomCard(t *testing.T) {
 	}
 
 	// Draw another card
-	card2, err := drawRandomCard("", "")
+	card2, err := rm.DrawCard("default", "", "")
 	if err != nil {
-		t.Fatalf("drawRandomCard second draw failed: %v", err)
+		t.Fatalf("DrawCard second draw failed: %v", err)
 	}
 	if card2.SequenceIndex != 2 {
 		t.Errorf("SequenceIndex = %d, want 2", card2.SequenceIndex)
 	}
 
 	// Third draw should reshuffle
-	card3, err := drawRandomCard("", "")
+	card3, err := rm.DrawCard("default", "", "")
 	if err != nil {
-		t.Fatalf("drawRandomCard third draw failed: %v", err)
+		t.Fatalf("DrawCard third draw failed: %v", err)
 	}
 	if card3.SequenceIndex != 3 {
 		t.Errorf("SequenceIndex = %d, want 3", card3.SequenceIndex)
 	}
+}
+
+func TestCLIInitManager(t *testing.T) {
+	// Create a temporary xlsx file with one card
+	f := excelize.NewFile()
+	_ = f.SetCellValue("Sheet1", "A1", "Nummer")
+	_ = f.SetCellValue("Sheet1", "B1", "Tier")
+	_ = f.SetCellValue("Sheet1", "C1", "Ohtek-Name")
+	_ = f.SetCellValue("Sheet1", "A2", "01")
+	_ = f.SetCellValue("Sheet1", "B2", "TestCard")
+	_ = f.SetCellValue("Sheet1", "C2", "TestDesc")
+
+	tmpFile, err := os.CreateTemp("", "test-*.xlsx")
+	if err != nil {
+		t.Fatalf("failed to create temp file: %v", err)
+	}
+	tmpPath := tmpFile.Name()
+	tmpFile.Close()
+
+	if err := f.SaveAs(tmpPath); err != nil {
+		os.Remove(tmpPath)
+		t.Fatalf("failed to save xlsx: %v", err)
+	}
+	defer os.Remove(tmpPath)
+
+	// Save original globals and restore after test
+	origManager := manager
+	origXlsxFile := xlsxFile
+	defer func() {
+		manager = origManager
+		xlsxFile = origXlsxFile
+	}()
+
+	xlsxFile = tmpPath
+
+	t.Run("drawCardCmd initializes manager", func(t *testing.T) {
+		manager = nil
+		drawCardCmd.Run(drawCardCmd, []string{"test question"})
+		if manager == nil {
+			t.Fatal("drawCardCmd.Run did not initialize manager")
+		}
+	})
+
+	t.Run("listDrawnCards initializes manager", func(t *testing.T) {
+		manager = nil
+		listDrawnCards()
+		if manager == nil {
+			t.Fatal("listDrawnCards did not initialize manager")
+		}
+	})
 }

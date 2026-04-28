@@ -9,8 +9,17 @@ import (
 	"testing"
 )
 
+func setupTestManager() {
+	manager = NewRoomManager()
+	cards := []Card{
+		{Number: "01", Name: "Eins"},
+	}
+	manager.RegisterDeck("bazaarat", cards, DeckConfig{})
+	manager.CreateRoom("default", "bazaarat")
+}
+
 func TestHandleAllCards(t *testing.T) {
-	deck = []BazaaratCard{{Nr: "01", Tier: "Eins"}}
+	setupTestManager()
 
 	req := httptest.NewRequest(http.MethodGet, "/api/cards", nil)
 	w := httptest.NewRecorder()
@@ -36,9 +45,7 @@ func TestHandleAllCardsMethodNotAllowed(t *testing.T) {
 }
 
 func TestHandleDrawCard(t *testing.T) {
-	deck = []BazaaratCard{{Nr: "01", Tier: "Eins", IsDragon: false}}
-	available = shuffleDeck()
-	spread = nil
+	setupTestManager()
 
 	form := url.Values{}
 	form.Set("username", "testuser")
@@ -72,9 +79,16 @@ func TestHandleDrawCardOptions(t *testing.T) {
 }
 
 func TestHandleShuffle(t *testing.T) {
-	deck = []BazaaratCard{{Nr: "01", Tier: "Eins"}}
-	available = []BazaaratCard{{Nr: "02", Tier: "Zwei"}}
-	spread = []DrawnCard{{BazaaratCard: BazaaratCard{Nr: "03", Tier: "Drei"}}}
+	setupTestManager()
+	manager.RegisterDeck("bazaarat", []Card{
+		{Number: "01", Name: "Eins"},
+	}, DeckConfig{})
+	manager.CreateRoom("default", "bazaarat")
+	_, _ = manager.DrawCard("default", "u", "")
+
+	if len(manager.ListDrawnCards("default")) != 1 {
+		t.Fatalf("expected 1 drawn card before shuffle")
+	}
 
 	req := httptest.NewRequest(http.MethodPost, "/api/shuffle", nil)
 	w := httptest.NewRecorder()
@@ -84,14 +98,14 @@ func TestHandleShuffle(t *testing.T) {
 		t.Fatalf("status = %d, want %d", w.Code, http.StatusOK)
 	}
 
-	mu.Lock()
-	if len(spread) != 0 {
-		t.Errorf("spread not cleared, len=%d", len(spread))
+	if len(manager.ListDrawnCards("default")) != 0 {
+		t.Errorf("spread not cleared, len=%d", len(manager.ListDrawnCards("default")))
 	}
-	mu.Unlock()
 }
 
 func TestHandleSSEClientDisconnect(t *testing.T) {
+	setupTestManager()
+
 	ctx, cancel := context.WithCancel(context.Background())
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
 	w := httptest.NewRecorder()

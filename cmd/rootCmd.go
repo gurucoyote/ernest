@@ -3,9 +3,7 @@ package cmd
 import (
 	"fmt"
 	"log"
-	"math/rand"
 	"os"
-	"sync"
 
 	"github.com/spf13/cobra"
 )
@@ -34,19 +32,22 @@ func init() {
 }
 
 func listDrawnCards() {
-	mu.Lock()
-	defer mu.Unlock()
-	if len(spread) == 0 {
+	if err := initManager(); err != nil {
+		log.Printf("Error initializing manager: %v", err)
+		return
+	}
+	cards := manager.ListDrawnCards("default")
+	if len(cards) == 0 {
 		fmt.Println("No cards drawn yet.")
 		return
 	}
 	fmt.Println("Drawn cards:")
-	for i, card := range spread {
+	for i, card := range cards {
 		side := "Bright"
-		if !card.Aufrecht {
+		if card.Orientation == "reversed" {
 			side = "Dark"
 		}
-		fmt.Printf("%d. %s (%s) - %s\n", i+1, card.Tier, card.Ohtek, side)
+		fmt.Printf("%d. %s (%s) - %s\n", i+1, card.Name, card.Number, side)
 	}
 }
 
@@ -54,12 +55,16 @@ var drawCardCmd = &cobra.Command{
 	Use:   "draw-card",
 	Short: "Draw a Bazaarat card",
 	Run: func(cmd *cobra.Command, args []string) {
+		if err := initManager(); err != nil {
+			log.Printf("Error initializing manager: %v", err)
+			return
+		}
 		userName := "admin"
 		question := ""
 		if len(args) > 0 {
 			question = args[0]
 		}
-		_, err := drawRandomCard(userName, question)
+		_, err := manager.DrawCard("default", userName, question)
 		if err != nil {
 			log.Printf("Error drawing: %v", err)
 		}
@@ -83,128 +88,30 @@ func Execute() {
 	}
 }
 
-// BazaaratCard represents a single card from the deck
-type BazaaratCard struct {
-	Nr       string `json:"nr"`
-	Tier     string `json:"tier"`
-	Ohtek    string `json:"ohtek"`
-	Group    string `json:"group"`
-	IsDragon bool   `json:"is_dragon"`
-	Image    string `json:"image"`
-	Hell     struct {
-		Verb   string `json:"verb"`
-		Spruch string `json:"spruch"`
-	} `json:"hell"`
-	Dunkel *struct {
-		Verb   string `json:"verb"`
-		Spruch string `json:"spruch"`
-	} `json:"dunkel"`
-}
-
-// DrawnCard is a card that has been drawn in a session
-type DrawnCard struct {
-	BazaaratCard
-	Aufrecht      bool   `json:"aufrecht"` // true = hell, false = dunkel
-	UserName      string `json:"user_name"`
-	Question      string `json:"question"`
-	SequenceIndex int    `json:"sequence_index"`
-}
-
 var (
-	deck      []BazaaratCard
-	spread    []DrawnCard
-	mu        sync.Mutex
-	clients   = make(map[chan DrawnCard]bool)
-	clientsMu sync.Mutex
-	xlsxFile  = "cards.xlsx" // same convention as bzcsimple
+	manager  *RoomManager
+	xlsxFile = "cards.xlsx"
 )
 
 func init() {
 	RootCmd.PersistentFlags().StringVar(&xlsxFile, "deck", "cards.xlsx", "Path to the Excel file containing the cards")
 }
 
-func loadDeck() error {
-	mu.Lock()
-	defer mu.Unlock()
-
-	if len(deck) > 0 {
+func initManager() error {
+	if manager != nil {
 		return nil
 	}
 
-	if err := loadDeckFromXLSX(xlsxFile); err != nil {
-		return fmt.Errorf("failed to load Excel: %v", err)
+	manager = NewRoomManager()
+	loader := BazaaratXLSXLoader{}
+	cards, config, err := loader.Load(xlsxFile)
+	if err != nil {
+		return fmt.Errorf("failed to load deck: %v", err)
 	}
-
-	fmt.Printf("Deck loaded: %d cards\n", len(deck))
+	manager.RegisterDeck("bazaarat", cards, config)
+	if err := manager.CreateRoom("default", "bazaarat"); err != nil {
+		return fmt.Errorf("failed to create default room: %v", err)
+	}
+	fmt.Printf("Deck loaded: %d cards\n", len(cards))
 	return nil
 }
-
-func shuffleDeck() []BazaaratCard {
-	shuffled := make([]BazaaratCard, len(deck))
-	copy(shuffled, deck)
-	rand.Shuffle(len(shuffled), func(i, j int) {
-		shuffled[i], shuffled[j] = shuffled[j], shuffled[i]
-	})
-	return shuffled
-}
-
-func drawRandomCard(userName string, question string) (DrawnCard, error) {
-	if err := loadDeck(); err != nil {
-		return DrawnCard{}, err
-	}
-
-	mu.Lock()
-	defer mu.Unlock()
-
-	// Reshuffle if deck is empty
-	if len(available) == 0 {
-		available = shuffleDeck()
-		fmt.Printf("Deck reshuffled: %d cards\n", len(available))
-	}
-
-	card := available[0]
-	available = available[1:]
-
-	// Determine bright/dark - dragons are always bright
-	aufrecht := true
-	if !card.IsDragon {
-		aufrecht = rand.Intn(2) == 1
-	}
-
-	drawn := DrawnCard{
-		BazaaratCard:  card,
-		Aufrecht:      aufrecht,
-		UserName:      userName,
-		Question:      question,
-		SequenceIndex: len(spread) + 1,
-	}
-
-	spread = append(spread, drawn)
-
-	// Broadcast to SSE clients
-	clientsMu.Lock()
-	for clientChan := range clients {
-		select {
-		case clientChan <- drawn:
-		default:
-			// client channel full, skip
-		}
-	}
-	clientsMu.Unlock()
-
-	side := "Bright"
-	if !aufrecht {
-		side = "Dark"
-	}
-	fmt.Printf("Drawn: %s (%s) - %s\n", card.Tier, card.Ohtek, side)
-	if userName != "" {
-		fmt.Printf("  Player: %s\n", userName)
-	}
-	if question != "" {
-		fmt.Printf("  Question: %s\n", question)
-	}
-
-	return drawn, nil
-}
-
-var available []BazaaratCard

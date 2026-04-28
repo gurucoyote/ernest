@@ -1,0 +1,247 @@
+package cmd
+
+import (
+	"fmt"
+	"math/rand"
+	"sync"
+)
+
+// Card represents a generic card from any deck
+type Card struct {
+	ID       string                 `json:"id"`
+	Name     string                 `json:"name"`
+	Number   string                 `json:"number"`
+	Image    string                 `json:"image"`
+	Group    string                 `json:"group"`
+	Keywords []string               `json:"keywords"`
+	Meta     map[string]interface{} `json:"meta"`
+}
+
+// DrawnCard is a card that has been drawn in a session
+type DrawnCard struct {
+	Card
+	Orientation   string `json:"orientation"` // "upright" | "reversed"
+	UserName      string `json:"user_name"`
+	Question      string `json:"question"`
+	SequenceIndex int    `json:"sequence_index"`
+}
+
+// DeckConfig holds deck metadata returned by a loader
+type DeckConfig struct {
+	Name             string
+	Description      string
+	Labels           map[string]string
+	Fields           []string
+	OrientationRules string
+}
+
+// Deck holds read-only cards and their configuration
+type Deck struct {
+	Cards  []Card
+	Config DeckConfig
+}
+
+// Room holds the state for a single game room
+type Room struct {
+	spread    []DrawnCard
+	available []Card
+	clients   map[chan DrawnCard]bool
+	deckName  string
+	mu        sync.Mutex
+	clientsMu sync.Mutex
+}
+
+// RoomManager manages multiple rooms and decks
+type RoomManager struct {
+	rooms map[string]*Room
+	decks map[string]*Deck
+	mu    sync.RWMutex
+}
+
+// DeckLoader is the interface for loading card decks
+type DeckLoader interface {
+	Load(source string) ([]Card, DeckConfig, error)
+}
+
+// NewRoomManager creates a new RoomManager
+func NewRoomManager() *RoomManager {
+	return &RoomManager{
+		rooms: make(map[string]*Room),
+		decks: make(map[string]*Deck),
+	}
+}
+
+// RegisterDeck registers a loaded deck under a name
+func (m *RoomManager) RegisterDeck(name string, cards []Card, config DeckConfig) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.decks[name] = &Deck{Cards: cards, Config: config}
+}
+
+// CreateRoom creates a new room using the named deck
+func (m *RoomManager) CreateRoom(name string, deckName string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	deck, ok := m.decks[deckName]
+	if !ok {
+		return fmt.Errorf("deck %q not found", deckName)
+	}
+
+	room := &Room{
+		spread:    make([]DrawnCard, 0),
+		available: shuffleCards(deck.Cards),
+		clients:   make(map[chan DrawnCard]bool),
+		deckName:  deckName,
+	}
+	m.rooms[name] = room
+	return nil
+}
+
+// GetRoom returns a room by name
+func (m *RoomManager) GetRoom(name string) *Room {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	return m.rooms[name]
+}
+
+// DrawCard draws a random card from the room's available pile
+func (m *RoomManager) DrawCard(roomName, userName, question string) (DrawnCard, error) {
+	m.mu.RLock()
+	room := m.rooms[roomName]
+	m.mu.RUnlock()
+
+	if room == nil {
+		return DrawnCard{}, fmt.Errorf("room %q not found", roomName)
+	}
+
+	room.mu.Lock()
+	defer room.mu.Unlock()
+
+	// Get deck from manager to reshuffle if needed
+	m.mu.RLock()
+	deck := m.decks[room.deckName]
+	m.mu.RUnlock()
+
+	if len(room.available) == 0 {
+		if deck == nil {
+			return DrawnCard{}, fmt.Errorf("no deck available")
+		}
+		room.available = shuffleCards(deck.Cards)
+		fmt.Printf("Deck reshuffled: %d cards\n", len(room.available))
+	}
+
+	card := room.available[0]
+	room.available = room.available[1:]
+
+	// Determine orientation
+	orientation := "upright"
+	isDragon := false
+	if meta, ok := card.Meta["is_dragon"]; ok {
+		isDragon = meta.(bool)
+	}
+	if !isDragon {
+		if rand.Intn(2) == 1 {
+			orientation = "reversed"
+		}
+	}
+
+	drawn := DrawnCard{
+		Card:          card,
+		Orientation:   orientation,
+		UserName:      userName,
+		Question:      question,
+		SequenceIndex: len(room.spread) + 1,
+	}
+
+	room.spread = append(room.spread, drawn)
+
+	// Broadcast to SSE clients
+	room.clientsMu.Lock()
+	for clientChan := range room.clients {
+		select {
+		case clientChan <- drawn:
+		default:
+			// client channel full, skip
+		}
+	}
+	room.clientsMu.Unlock()
+
+	side := "Bright"
+	if orientation == "reversed" {
+		side = "Dark"
+	}
+	fmt.Printf("Drawn: %s (%s) - %s\n", card.Name, card.Number, side)
+	if userName != "" {
+		fmt.Printf("  Player: %s\n", userName)
+	}
+	if question != "" {
+		fmt.Printf("  Question: %s\n", question)
+	}
+
+	return drawn, nil
+}
+
+// ShuffleRoom resets the room's available pile and clears the spread
+func (m *RoomManager) ShuffleRoom(roomName string) {
+	m.mu.RLock()
+	room := m.rooms[roomName]
+	m.mu.RUnlock()
+
+	if room == nil {
+		return
+	}
+
+	m.mu.RLock()
+	deck := m.decks[room.deckName]
+	m.mu.RUnlock()
+
+	if deck == nil {
+		return
+	}
+
+	room.mu.Lock()
+	room.available = shuffleCards(deck.Cards)
+	room.spread = nil
+	room.mu.Unlock()
+}
+
+// ListDrawnCards returns the drawn cards for a room
+func (m *RoomManager) ListDrawnCards(roomName string) []DrawnCard {
+	m.mu.RLock()
+	room := m.rooms[roomName]
+	m.mu.RUnlock()
+
+	if room == nil {
+		return nil
+	}
+
+	room.mu.Lock()
+	defer room.mu.Unlock()
+	result := make([]DrawnCard, len(room.spread))
+	copy(result, room.spread)
+	return result
+}
+
+// AllCards returns all cards in the deck used by a room
+func (m *RoomManager) AllCards(roomName string) []Card {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	// For v1, return the bazaarat deck cards
+	if deck, ok := m.decks["bazaarat"]; ok {
+		result := make([]Card, len(deck.Cards))
+		copy(result, deck.Cards)
+		return result
+	}
+	return nil
+}
+
+// shuffleCards returns a shuffled copy of the given cards
+func shuffleCards(cards []Card) []Card {
+	shuffled := make([]Card, len(cards))
+	copy(shuffled, cards)
+	rand.Shuffle(len(shuffled), func(i, j int) {
+		shuffled[i], shuffled[j] = shuffled[j], shuffled[i]
+	})
+	return shuffled
+}

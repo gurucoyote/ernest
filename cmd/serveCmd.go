@@ -19,7 +19,7 @@ var serveCmd = &cobra.Command{
 	Use:   "serve",
 	Short: "Start HTTP server",
 	Run: func(cmd *cobra.Command, args []string) {
-		if err := loadDeck(); err != nil {
+		if err := initManager(); err != nil {
 			log.Fatal(err)
 		}
 		startServer()
@@ -104,9 +104,7 @@ func handleAllCards(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Access-Control-Allow-Origin", "*")
-	mu.Lock()
-	defer mu.Unlock()
-	json.NewEncoder(w).Encode(deck)
+	json.NewEncoder(w).Encode(manager.AllCards("default"))
 }
 
 func handleDrawnCards(w http.ResponseWriter, r *http.Request) {
@@ -116,9 +114,7 @@ func handleDrawnCards(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Access-Control-Allow-Origin", "*")
-	mu.Lock()
-	defer mu.Unlock()
-	json.NewEncoder(w).Encode(spread)
+	json.NewEncoder(w).Encode(manager.ListDrawnCards("default"))
 }
 
 func handleDrawCard(w http.ResponseWriter, r *http.Request) {
@@ -151,7 +147,7 @@ func handleDrawCard(w http.ResponseWriter, r *http.Request) {
 		question = question[:maxQuestionLen]
 	}
 
-	drawn, err := drawRandomCard(userName, question)
+	drawn, err := manager.DrawCard("default", userName, question)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -174,10 +170,7 @@ func handleShuffle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	mu.Lock()
-	available = shuffleDeck()
-	spread = nil
-	mu.Unlock()
+	manager.ShuffleRoom("default")
 
 	w.Header().Set("Content-Type", "application/json")
 	fmt.Fprintf(w, `{"status":"ok","message":"Deck reshuffled"}`)
@@ -197,15 +190,21 @@ func handleSSE(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	room := manager.GetRoom("default")
+	if room == nil {
+		http.Error(w, "Room not found", http.StatusInternalServerError)
+		return
+	}
+
 	clientChan := make(chan DrawnCard, 10)
-	clientsMu.Lock()
-	clients[clientChan] = true
-	clientsMu.Unlock()
+	room.clientsMu.Lock()
+	room.clients[clientChan] = true
+	room.clientsMu.Unlock()
 
 	defer func() {
-		clientsMu.Lock()
-		delete(clients, clientChan)
-		clientsMu.Unlock()
+		room.clientsMu.Lock()
+		delete(room.clients, clientChan)
+		room.clientsMu.Unlock()
 		close(clientChan)
 		log.Println("SSE: client disconnected")
 	}()
