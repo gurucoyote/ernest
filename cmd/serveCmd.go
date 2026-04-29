@@ -145,10 +145,11 @@ func (s *Server) handleRoomRoot(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if rest == "" {
-		rest = "/"
+	room := strings.TrimPrefix(rest, "/")
+	if room == "" {
+		http.NotFound(w, r)
+		return
 	}
-	room := rest[1:]
 	if slash := strings.Index(room, "/"); slash >= 0 {
 		room = room[:slash]
 	}
