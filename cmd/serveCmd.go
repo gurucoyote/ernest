@@ -135,13 +135,16 @@ func (s *Server) handleRoomRoot(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Static files: serve /cards/ and .json from static/
-	fs := http.FileServer(http.Dir("static"))
 	if deck == "cards" {
-		fs.ServeHTTP(w, r)
+		r2 := *r
+		r2.URL.Path = "/cards" + rest
+		http.FileServer(http.Dir("static")).ServeHTTP(w, &r2)
 		return
 	}
 	if deck == "bazaarat_cards.json" && (rest == "" || rest == "/") {
-		fs.ServeHTTP(w, r)
+		r2 := *r
+		r2.URL.Path = "/bazaarat_cards.json"
+		http.FileServer(http.Dir("static")).ServeHTTP(w, &r2)
 		return
 	}
 
