@@ -74,11 +74,11 @@ func startServer() {
 	register("/auth/status", srv.handleAdminStatus)
 
 	// Dynamic room routes: /{deck}/{room}/...
-	// Go 1.22+ wildcard patterns. Only matches if room actually exists.
+	// This also serves static files by checking for known prefixes.
 	if prefix != "" {
-		mux.HandleFunc(prefix+"/{deck}/{room}/", srv.handleRoomRoot)
+		mux.HandleFunc(prefix+"/{deck}/{rest...}", srv.handleRoomRoot)
 	} else {
-		mux.HandleFunc("/{deck}/{room}/", srv.handleRoomRoot)
+		mux.HandleFunc("/{deck}/{rest...}", srv.handleRoomRoot)
 	}
 
 	// Static files
@@ -128,8 +128,31 @@ type Server struct {
 
 func (s *Server) handleRoomRoot(w http.ResponseWriter, r *http.Request) {
 	deck := r.PathValue("deck")
-	room := r.PathValue("room")
-	if deck == "" || room == "" {
+	rest := r.PathValue("rest")
+	if deck == "" {
+		http.NotFound(w, r)
+		return
+	}
+
+	// Static files: serve /cards/ and .json from static/
+	fs := http.FileServer(http.Dir("static"))
+	if deck == "cards" {
+		fs.ServeHTTP(w, r)
+		return
+	}
+	if deck == "bazaarat_cards.json" && (rest == "" || rest == "/") {
+		fs.ServeHTTP(w, r)
+		return
+	}
+
+	if rest == "" {
+		rest = "/"
+	}
+	room := rest[1:]
+	if slash := strings.Index(room, "/"); slash >= 0 {
+		room = room[:slash]
+	}
+	if room == "" {
 		http.NotFound(w, r)
 		return
 	}
@@ -140,21 +163,28 @@ func (s *Server) handleRoomRoot(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	remaining := strings.TrimPrefix(r.URL.Path, basePath+"/"+deck+"/"+room)
-	switch remaining {
-	case "", "/":
+	remaining := "/" + strings.TrimPrefix(strings.TrimPrefix(r.URL.Path, basePath+"/"+deck+"/"+room+"/"), r.URL.Path[0:0])
+	if !strings.HasPrefix(remaining, "/") {
+		remaining = "/" + remaining
+	}
+	if strings.HasSuffix(remaining, "//") {
+		remaining = strings.TrimSuffix(remaining, "/")
+	}
+
+	switch {
+	case remaining == "/" || remaining == "":
 		s.serveRoomIndex(w, r, deck, room, roomKey)
-	case "/auth/enter":
+	case strings.HasSuffix(remaining, "/auth/enter") || remaining == "/auth/enter":
 		s.handleRoomAuthEnter(w, r)
-	case "/events":
+	case strings.HasSuffix(remaining, "/events"):
 		s.serveRoomSSE(w, r, roomKey, existentRoom)
-	case "/api/cards":
+	case strings.HasSuffix(remaining, "/api/cards"):
 		s.serveRoomCards(w, r, roomKey)
-	case "/api/draw":
+	case strings.HasSuffix(remaining, "/api/draw"):
 		s.serveRoomDraw(w, r, roomKey)
-	case "/api/drawn":
+	case strings.HasSuffix(remaining, "/api/drawn"):
 		s.serveRoomDrawn(w, r, roomKey)
-	case "/api/shuffle":
+	case strings.HasSuffix(remaining, "/api/shuffle"):
 		s.serveRoomShuffle(w, r, roomKey)
 	default:
 		http.NotFound(w, r)
