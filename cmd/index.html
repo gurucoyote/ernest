@@ -808,8 +808,8 @@ function loadRoomDetails() {
           '<td>' + room.card_count + '</td>' +
           '<td>' + room.drawn_count + '</td>' +
           '<td>' +
-            '<button onclick="adminSetSecret(\\'' + escapeHtml(room.deck_id) + '\\',\\'' + escapeHtml(room.room_id) + '\\')">Secret</button> ' +
-            '<button onclick="adminClearDrawn(\\'' + escapeHtml(room.deck_id) + '\\',\\'' + escapeHtml(room.room_id) + '\\')">Clear</button>' +
+            `<button onclick="adminSetSecret('${escapeHtml(room.deck_id)}','${escapeHtml(room.room_id)}')">Secret</button> ` +
+            `<button onclick="adminClearDrawn('${escapeHtml(room.deck_id)}','${escapeHtml(room.room_id)}')">Clear</button>` +
           '</td>';
         tbody.appendChild(tr);
       });
