@@ -66,7 +66,10 @@ func startServer() {
 	// Admin endpoints
 	register("/api/admin/room/create", srv.adminMW(srv.handleCreateRoom))
 	register("/api/admin/room/delete", srv.adminMW(srv.handleDeleteRoom))
+	register("/api/admin/room/set-secret", srv.adminMW(srv.handleAdminSetSecret))
+	register("/api/admin/room/clear-drawn", srv.adminMW(srv.handleAdminClearDrawn))
 	register("/api/admin/rooms", srv.adminMW(srv.handleListRooms))
+	register("/api/admin/rooms/detail", srv.adminMW(srv.handleAdminRoomDetails))
 
 	// Auth endpoints
 	register("/auth/login", srv.handleAdminLogin)
@@ -221,9 +224,15 @@ func (s *Server) serveRoomIndex(w http.ResponseWriter, r *http.Request, deck, ro
 		roomAuthRequired = false
 	}
 
-	html = strings.Replace(html, `const ROOM_AUTH_REQUIRED = false;`, fmt.Sprintf(`const ROOM_AUTH_REQUIRED = %v;`, roomAuthRequired), 1)
-	html = strings.Replace(html, `const ADMIN_LOGGED_IN = false;`, fmt.Sprintf(`const ADMIN_LOGGED_IN = %v;`, adminLoggedIn), 1)
-	html = strings.Replace(html, `const ROOM_EXISTS = true;`, fmt.Sprintf(`const ROOM_EXISTS = %v;`, roomExists), 1)
+	html = strings.Replace(html, "const ROOM_AUTH_REQUIRED = false;", fmt.Sprintf("const ROOM_AUTH_REQUIRED = %v;", roomAuthRequired), 1)
+	html = strings.Replace(html, "const ADMIN_LOGGED_IN = false;", fmt.Sprintf("const ADMIN_LOGGED_IN = %v;", adminLoggedIn), 1)
+	html = strings.Replace(html, "const ROOM_EXISTS = true;", fmt.Sprintf("const ROOM_EXISTS = %v;", roomExists), 1)
+
+	// Inject available deck IDs
+	deckIDs := s.manager.ListDecks()
+	if deckIDsJSON, err := json.Marshal(deckIDs); err == nil {
+		html = strings.Replace(html, "const DECK_IDS = {};", "const DECK_IDS = "+string(deckIDsJSON)+";", 1)
+	}
 
 	deckConfigJSON := "{}"
 	if config, ok := s.manager.GetDeckConfig(deck); ok {

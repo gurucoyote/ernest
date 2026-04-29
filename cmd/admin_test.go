@@ -116,3 +116,121 @@ func TestAdminListRooms(t *testing.T) {
 		t.Errorf("rooms = %v, want [bazaarat/default]", resp.Rooms)
 	}
 }
+
+func TestAdminRoomDetails(t *testing.T) {
+	srv := setupAdminTestManager()
+
+	req := httptest.NewRequest(http.MethodGet, "/api/admin/rooms/detail", nil)
+	w := httptest.NewRecorder()
+	srv.adminMW(srv.handleAdminRoomDetails)(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d", w.Code, http.StatusOK)
+	}
+	var resp roomDetailsResponse
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("invalid JSON: %v", err)
+	}
+	if len(resp.Rooms) != 1 {
+		t.Fatalf("expected 1 room, got %d", len(resp.Rooms))
+	}
+	r := resp.Rooms[0]
+	if r.DeckID != "bazaarat" {
+		t.Errorf("deck_id = %v, want bazaarat", r.DeckID)
+	}
+	if r.RoomID != "default" {
+		t.Errorf("room_id = %v, want default", r.RoomID)
+	}
+	if r.SecretSet {
+		t.Error("secret_set should be false")
+	}
+	if r.CardCount != 1 {
+		t.Errorf("card_count = %d, want 1", r.CardCount)
+	}
+}
+
+func TestAdminSetSecret(t *testing.T) {
+	srv := setupAdminTestManager()
+
+	// Set secret
+	body, _ := json.Marshal(setSecretRequest{DeckID: "bazaarat", RoomID: "default", Secret: "test123"})
+	req := httptest.NewRequest(http.MethodPost, "/api/admin/room/set-secret", bytes.NewReader(body))
+	w := httptest.NewRecorder()
+	srv.adminMW(srv.handleAdminSetSecret)(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("set secret status = %d, want %d", w.Code, http.StatusOK)
+	}
+
+	// Verify secret was set
+	req2 := httptest.NewRequest(http.MethodGet, "/api/admin/rooms/detail", nil)
+	w2 := httptest.NewRecorder()
+	srv.adminMW(srv.handleAdminRoomDetails)(w2, req2)
+
+	var resp roomDetailsResponse
+	json.Unmarshal(w2.Body.Bytes(), &resp)
+	if len(resp.Rooms) != 1 || !resp.Rooms[0].SecretSet {
+		t.Error("secret should be set")
+	}
+
+	// Verify room auth works with new secret
+	if !manager.VerifyRoomSecret("bazaarat/default", "test123") {
+		t.Error("should verify with correct secret")
+	}
+}
+
+func TestAdminSetSecretRoomNotFound(t *testing.T) {
+	srv := setupAdminTestManager()
+
+	body, _ := json.Marshal(setSecretRequest{DeckID: "bazaarat", RoomID: "nonexistent", Secret: "test"})
+	req := httptest.NewRequest(http.MethodPost, "/api/admin/room/set-secret", bytes.NewReader(body))
+	w := httptest.NewRecorder()
+	srv.adminMW(srv.handleAdminSetSecret)(w, req)
+
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("status = %d, want %d", w.Code, http.StatusNotFound)
+	}
+}
+
+func TestAdminClearDrawn(t *testing.T) {
+	srv := setupAdminTestManager()
+
+	// Draw some cards
+	manager.DrawCard("bazaarat/default", "test", "Q1")
+	manager.DrawCard("bazaarat/default", "test", "Q2")
+
+	// Verify they exist
+	drawn := manager.ListDrawnCards("bazaarat/default")
+	if len(drawn) != 2 {
+		t.Fatalf("expected 2 drawn cards, got %d", len(drawn))
+	}
+
+	// Clear drawn cards
+	body, _ := json.Marshal(map[string]string{"deck_id": "bazaarat", "room_id": "default"})
+	req := httptest.NewRequest(http.MethodPost, "/api/admin/room/clear-drawn", bytes.NewReader(body))
+	w := httptest.NewRecorder()
+	srv.adminMW(srv.handleAdminClearDrawn)(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d", w.Code, http.StatusOK)
+	}
+
+	// Verify they're cleared
+	drawn = manager.ListDrawnCards("bazaarat/default")
+	if len(drawn) != 0 {
+		t.Errorf("expected 0 drawn cards after clear, got %d", len(drawn))
+	}
+}
+
+func TestAdminClearDrawnRoomNotFound(t *testing.T) {
+	srv := setupAdminTestManager()
+
+	body, _ := json.Marshal(map[string]string{"deck_id": "bazaarat", "room_id": "nonexistent"})
+	req := httptest.NewRequest(http.MethodPost, "/api/admin/room/clear-drawn", bytes.NewReader(body))
+	w := httptest.NewRecorder()
+	srv.adminMW(srv.handleAdminClearDrawn)(w, req)
+
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("status = %d, want %d", w.Code, http.StatusNotFound)
+	}
+}

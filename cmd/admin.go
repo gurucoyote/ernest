@@ -208,6 +208,107 @@ type listRoomsResponse struct {
 	Rooms []string `json:"rooms"`
 }
 
+type roomDetail struct {
+	DeckID     string `json:"deck_id"`
+	RoomID     string `json:"room_id"`
+	SecretSet  bool   `json:"secret_set"`
+	CardCount  int    `json:"card_count"`
+	DrawnCount int    `json:"drawn_count"`
+}
+
+type roomDetailsResponse struct {
+	Rooms []roomDetail `json:"rooms"`
+}
+
+type setSecretRequest struct {
+	DeckID string `json:"deck_id"`
+	RoomID string `json:"room_id"`
+	Secret string `json:"secret"`
+}
+
+func (s *Server) handleAdminRoomDetails(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeJSONError(w, http.StatusMethodNotAllowed, "Only GET allowed")
+		return
+	}
+
+	rooms := s.manager.ListRooms()
+	details := make([]roomDetail, 0, len(rooms))
+	for _, roomKey := range rooms {
+		d := s.manager.GetRoomDetails(roomKey)
+		if d == nil {
+			continue
+		}
+		details = append(details, roomDetail{
+			DeckID:     d["deck_id"].(string),
+			RoomID:     d["room_id"].(string),
+			SecretSet:  d["secret_set"].(bool),
+			CardCount:  d["card_count"].(int),
+			DrawnCount: d["drawn_count"].(int),
+		})
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(roomDetailsResponse{Rooms: details})
+}
+
+func (s *Server) handleAdminSetSecret(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSONError(w, http.StatusMethodNotAllowed, "Only POST allowed")
+		return
+	}
+
+	var req setSecretRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSONError(w, http.StatusBadRequest, "Invalid JSON")
+		return
+	}
+
+	if req.DeckID == "" || req.RoomID == "" {
+		writeJSONError(w, http.StatusBadRequest, "deck_id and room_id are required")
+		return
+	}
+
+	roomKey := req.DeckID + "/" + req.RoomID
+	if err := s.manager.SetRoomSecret(roomKey, req.Secret); err != nil {
+		writeJSONError(w, http.StatusNotFound, err.Error())
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+}
+
+func (s *Server) handleAdminClearDrawn(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSONError(w, http.StatusMethodNotAllowed, "Only POST allowed")
+		return
+	}
+
+	var req struct {
+		DeckID string `json:"deck_id"`
+		RoomID string `json:"room_id"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSONError(w, http.StatusBadRequest, "Invalid JSON")
+		return
+	}
+
+	if req.DeckID == "" || req.RoomID == "" {
+		writeJSONError(w, http.StatusBadRequest, "deck_id and room_id are required")
+		return
+	}
+
+	roomKey := req.DeckID + "/" + req.RoomID
+	if err := s.manager.ClearDrawnCards(roomKey); err != nil {
+		writeJSONError(w, http.StatusNotFound, err.Error())
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+}
+
 func (s *Server) handleListRooms(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		writeJSONError(w, http.StatusMethodNotAllowed, "Only GET allowed")

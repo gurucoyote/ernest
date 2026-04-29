@@ -270,14 +270,78 @@ h1 {
   cursor: pointer;
 }
 
+.admin-toggle {
+  color: #888;
+  font-size: 0.85rem;
+  margin-top: 1rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.admin-toggle:hover {
+  color: #e94560;
+}
+
+#errorMsg {
+  color: #e94560;
+  background: #1a1a2e;
+  border: 1px solid #e94560;
+  border-radius: 6px;
+  padding: 0.5rem;
+  margin-top: 1rem;
+}
+
+#errorMsg.hidden {
+  display: none;
+}
 </style>
 </head>
 <body>
 
 <!-- Admin bar -->
 <div id="adminBar">
-  <span>Admin </span>
+  <span id="adminBarText">Admin</span>
+  <button onclick="toggleAdminPanel()">Manage Rooms</button>
   <button onclick="adminLogout()">Logout</button>
+</div>
+
+<!-- Admin panel overlay -->
+<div id="adminPanel" style="display:none;">
+<div class="admin-panel-content">
+  <div class="admin-panel-header">
+    <h2>Room Management</h2>
+    <button class="close-btn" onclick="toggleAdminPanel()">X</button>
+  </div>
+  <div class="admin-panel-tabs">
+    <button class="tab-btn active" onclick="showAdminTab('rooms')" id="tabRooms">Rooms</button>
+    <button class="tab-btn" onclick="showAdminTab('create')" id="tabCreate">Create Room</button>
+  </div>
+  <div id="adminTabRooms" class="admin-tab-content active">
+    <button onclick="loadRoomDetails()" class="refresh-btn">Refresh</button>
+    <table id="roomsTable" class="rooms-table">
+      <thead>
+        <tr><th>Deck</th><th>Room</th><th>Secret</th><th>Cards</th><th>Drawn</th><th>Actions</th></tr>
+      </thead>
+      <tbody id="roomsTableBody"></tbody>
+    </table>
+  </div>
+  <div id="adminTabCreate" class="admin-tab-content">
+    <div class="form-group">
+      <label for="createDeck">Deck</label>
+      <select id="createDeck"></select>
+    </div>
+    <div class="form-group">
+      <label for="createRoomId">Room ID</label>
+      <input type="text" id="createRoomId" placeholder="e.g., sr26" />
+    </div>
+    <div class="form-group">
+      <label for="createRoomSecret">Secret (optional)</label>
+      <input type="password" id="createRoomSecret" placeholder="Leave empty for open room" />
+    </div>
+    <button onclick="adminCreateRoom()" class="primary-btn">Create</button>
+    <div id="createRoomError" class="auth-error"></div>
+  </div>
+</div>
 </div>
 
 <h1>Bazaarat Cards</h1>
@@ -298,7 +362,7 @@ const ROOM_PATH = "";
 const ROOM_AUTH_REQUIRED = false;
 const ADMIN_LOGGED_IN = false;
 const ROOM_EXISTS = true;
-const DECK_CONFIG = {};
+const DECK_IDS = {};
 let drawnCards = [];
 let lastDrawnSequence = 0;
 
@@ -679,6 +743,9 @@ function removeOverlay() {
 (function() {
   if (ADMIN_LOGGED_IN) {
     showAdminBar();
+    if (ROOM_AUTH_REQUIRED) {
+      showRoomSecretOverlay();
+    }
     if (!ROOM_EXISTS) {
       showCreateRoomOverlay();
     }
@@ -686,6 +753,124 @@ function removeOverlay() {
     showRoomSecretOverlay();
   }
 })();
+
+// --- Admin Functions ---
+function toggleAdminPanel() {
+  var panel = document.getElementById('adminPanel');
+  if (panel.style.display === 'none') {
+    panel.style.display = 'block';
+    loadRoomDetails();
+    populateDeckSelect();
+  } else {
+    panel.style.display = 'none';
+  }
+}
+
+function loadRoomDetails() {
+  fetch(BASE_PATH + '/api/admin/rooms/detail')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      var tbody = document.getElementById('roomsTableBody');
+      tbody.innerHTML = '';
+      if (data.rooms.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6">No rooms</td></tr>';
+        return;
+      }
+      data.rooms.forEach(function(room) {
+        var tr = document.createElement('tr');
+        var isCurrentRoom = (room.deck_id + '/' + room.room_id === ROOM_PATH.slice(1));
+        var style = isCurrentRoom ? 'background: #0f3460;' : '';
+        tr.style.cssText = style;
+        tr.innerHTML = '<td>' + escapeHtml(room.deck_id) + '</td>' +
+          '<td>' + escapeHtml(room.room_id) + '</td>' +
+          '<td>' + (room.secret_set ? 'Yes' : 'No') + '</td>' +
+          '<td>' + room.card_count + '</td>' +
+          '<td>' + room.drawn_count + '</td>' +
+          '<td>' +
+            '<button onclick="adminSetSecret(\\'' + escapeHtml(room.deck_id) + '\\',\\'' + escapeHtml(room.room_id) + '\\')">Secret</button> ' +
+            '<button onclick="adminClearDrawn(\\'' + escapeHtml(room.deck_id) + '\\',\\'' + escapeHtml(room.room_id) + '\\')">Clear</button>' +
+          '</td>';
+        tbody.appendChild(tr);
+      });
+    });
+}
+
+function populateDeckSelect() {
+  var sel = document.getElementById('createDeck');
+  sel.innerHTML = '';
+  Object.keys(DECK_IDS).forEach(function(deck) {
+    var opt = document.createElement('option');
+    opt.value = deck;
+    opt.textContent = deck;
+    sel.appendChild(opt);
+  });
+}
+
+function adminSetSecret(deckId, roomId) {
+  var secret = prompt('Enter new secret for ' + deckId + '/' + roomId + ':');
+  if (secret === null) return;
+  fetch(BASE_PATH + '/api/admin/room/set-secret', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ deck_id: deckId, room_id: roomId, secret: secret })
+  })
+    .then(function(r) {
+      if (r.ok) {
+        alert('Secret set.');
+        loadRoomDetails();
+      } else {
+        r.json().then(function(e) { alert('Error: ' + e.error); });
+      }
+    });
+}
+
+function adminClearDrawn(deckId, roomId) {
+  fetch(BASE_PATH + '/api/admin/room/clear-drawn', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ deck_id: deckId, room_id: roomId })
+  })
+    .then(function(r) {
+      if (r.ok) {
+        alert('Drawn cards cleared.');
+        loadRoomDetails();
+      } else {
+        r.json().then(function(e) { alert('Error: ' + e.error); });
+      }
+    });
+}
+
+function adminCreateRoom() {
+  var deckId = document.getElementById('createDeck').value;
+  var roomId = document.getElementById('createRoomId').value.trim();
+  var secret = document.getElementById('createRoomSecret').value;
+  var errEl = document.getElementById('createRoomError');
+  errEl.textContent = '';
+  if (!deckId || !roomId) {
+    errEl.textContent = 'Deck and Room ID are required.';
+    return;
+  }
+  fetch(BASE_PATH + '/api/admin/room/create', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ deck_id: deckId, room_id: roomId })
+  })
+    .then(function(r) {
+      if (r.ok) {
+        if (secret) {
+          return fetch(BASE_PATH + '/' + deckId + '/' + roomId + '/auth/enter', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ secret: secret })
+          });
+        }
+        alert('Room created.');
+        loadRoomDetails();
+      } else {
+        r.json().then(function(e) { errEl.textContent = e.error || 'Failed'; });
+      }
+    });
+}
 </script>
 
 </body>

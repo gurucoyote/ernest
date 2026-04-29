@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/rand"
 	"sort"
+	"strings"
 	"sync"
 )
 
@@ -138,6 +139,18 @@ func (m *RoomManager) ListRooms() []string {
 	defer m.mu.RUnlock()
 	names := make([]string, 0, len(m.rooms))
 	for name := range m.rooms {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return names
+}
+
+// ListDecks returns a sorted list of registered deck names
+func (m *RoomManager) ListDecks() []string {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	names := make([]string, 0, len(m.decks))
+	for name := range m.decks {
 		names = append(names, name)
 	}
 	sort.Strings(names)
@@ -298,6 +311,46 @@ func (m *RoomManager) SetRoomSecret(roomKey, secret string) error {
 	}
 	room.mu.Lock()
 	room.Secret = secret
+	room.mu.Unlock()
+	return nil
+}
+
+// GetRoomDetails returns detailed info about a room.
+func (m *RoomManager) GetRoomDetails(roomKey string) map[string]interface{} {
+	m.mu.RLock()
+	room := m.rooms[roomKey]
+	m.mu.RUnlock()
+	if room == nil {
+		return nil
+	}
+	room.mu.Lock()
+	defer room.mu.Unlock()
+	parts := strings.SplitN(roomKey, "/", 2)
+	deckID := ""
+	roomID := roomKey
+	if len(parts) == 2 {
+		deckID = parts[0]
+		roomID = parts[1]
+	}
+	return map[string]interface{}{
+		"deck_id":     deckID,
+		"room_id":     roomID,
+		"secret_set":  room.Secret != "",
+		"card_count":  len(m.decks[room.deckName].Cards),
+		"drawn_count": len(room.spread),
+	}
+}
+
+// ClearDrawnCards clears drawn cards but preserves the available deck state.
+func (m *RoomManager) ClearDrawnCards(roomKey string) error {
+	m.mu.RLock()
+	room := m.rooms[roomKey]
+	m.mu.RUnlock()
+	if room == nil {
+		return fmt.Errorf("room %q not found", roomKey)
+	}
+	room.mu.Lock()
+	room.spread = nil
 	room.mu.Unlock()
 	return nil
 }
