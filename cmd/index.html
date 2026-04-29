@@ -370,12 +370,19 @@ let lastDrawnSequence = 0;
 // SSE for live updates from other sessions
 const evtSource = new EventSource(BASE_PATH + ROOM_PATH + '/events');
 evtSource.onmessage = function(e) {
-  const envelope = JSON.parse(e.data);
-  if (envelope.type === 'draw') {
-    const card = envelope.payload;
-    if (card.sequence_index <= lastDrawnSequence) return;
-    addCardToHand(card);
+  try {
+    const envelope = JSON.parse(e.data);
+    if (envelope.type === 'draw') {
+      const card = envelope.payload;
+      if (card.sequence_index <= lastDrawnSequence) return;
+      addCardToHand(card);
+    }
+  } catch (err) {
+    console.error('SSE parse error:', err, e.data);
   }
+};
+evtSource.onerror = function(e) {
+  console.error('SSE connection error, retrying...', e);
 };
 
 // Fetch previously drawn cards on load

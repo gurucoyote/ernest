@@ -224,7 +224,7 @@ func (s *Server) serveRoomIndex(w http.ResponseWriter, r *http.Request, deck, ro
 		roomAuthRequired = false
 	}
 
-	html = strings.Replace(html, "const ROOM_AUTH_REQUIRED = false;", fmt.Sprintf("const ROOM_AUTH_REQUIRED = %v;", roomAuthRequired), 1)
+	html = strings.Replace(html, "const ROOM_AUTH_REQUIRED=***", fmt.Sprintf("const ROOM_AUTH_REQUIRED=%v;", roomAuthRequired), 1)
 	html = strings.Replace(html, "const ADMIN_LOGGED_IN = false;", fmt.Sprintf("const ADMIN_LOGGED_IN = %v;", adminLoggedIn), 1)
 	html = strings.Replace(html, "const ROOM_EXISTS = true;", fmt.Sprintf("const ROOM_EXISTS = %v;", roomExists), 1)
 
