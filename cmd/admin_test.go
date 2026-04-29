@@ -69,8 +69,8 @@ func TestAdminCreateRoomDuplicate(t *testing.T) {
 
 func TestAdminDeleteRoom(t *testing.T) {
 	srv := setupAdminTestManager()
-
-	body, _ := json.Marshal(map[string]string{"room_id": "default"})
+	// Delete the composite room key that was just created
+	body, _ := json.Marshal(map[string]string{"room_id": "bazaarat/default"})
 	req := httptest.NewRequest(http.MethodPost, "/api/admin/room/delete", bytes.NewReader(body))
 	w := httptest.NewRecorder()
 	srv.adminMW(srv.handleDeleteRoom)(w, req)
@@ -78,7 +78,7 @@ func TestAdminDeleteRoom(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d", w.Code, http.StatusOK)
 	}
-	if manager.GetRoom("default") != nil {
+	if manager.GetRoom("bazaarat/default") != nil {
 		t.Error("room still exists after delete")
 	}
 }
@@ -86,7 +86,7 @@ func TestAdminDeleteRoom(t *testing.T) {
 func TestAdminDeleteRoomNotFound(t *testing.T) {
 	srv := setupAdminTestManager()
 
-	body, _ := json.Marshal(map[string]string{"room_id": "missing"})
+	body, _ := json.Marshal(map[string]string{"room_id": "bazaarat/missing"})
 	req := httptest.NewRequest(http.MethodPost, "/api/admin/room/delete", bytes.NewReader(body))
 	w := httptest.NewRecorder()
 	srv.adminMW(srv.handleDeleteRoom)(w, req)
@@ -112,7 +112,7 @@ func TestAdminListRooms(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
 		t.Fatalf("invalid JSON: %v", err)
 	}
-	if len(resp.Rooms) != 1 || resp.Rooms[0] != "default" {
-		t.Errorf("rooms = %v, want [default]", resp.Rooms)
+	if len(resp.Rooms) != 1 || resp.Rooms[0] != "bazaarat/default" {
+		t.Errorf("rooms = %v, want [bazaarat/default]", resp.Rooms)
 	}
 }

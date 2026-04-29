@@ -65,7 +65,7 @@ func TestRoomManagerDrawCard(t *testing.T) {
 	rm.RegisterDeck("bazaarat", cards, DeckConfig{})
 	rm.CreateRoom("default", "bazaarat")
 
-	card, err := rm.DrawCard("default", "testuser", "testquestion")
+	card, err := rm.DrawCard("bazaarat/default", "testuser", "testquestion")
 	if err != nil {
 		t.Fatalf("DrawCard failed: %v", err)
 	}
@@ -81,7 +81,7 @@ func TestRoomManagerDrawCard(t *testing.T) {
 	}
 
 	// Draw another card
-	card2, err := rm.DrawCard("default", "", "")
+	card2, err := rm.DrawCard("bazaarat/default", "", "")
 	if err != nil {
 		t.Fatalf("DrawCard second draw failed: %v", err)
 	}
@@ -90,7 +90,7 @@ func TestRoomManagerDrawCard(t *testing.T) {
 	}
 
 	// Third draw should reshuffle
-	card3, err := rm.DrawCard("default", "", "")
+	card3, err := rm.DrawCard("bazaarat/default", "", "")
 	if err != nil {
 		t.Fatalf("DrawCard third draw failed: %v", err)
 	}

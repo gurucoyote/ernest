@@ -45,24 +45,23 @@ func startServer() {
 
 	srv := &Server{manager: manager, auth: authFromEnv()}
 
-	// Helper to register route with optional basePath prefix
 	prefix := basePath
 	register := func(pattern string, handler http.HandlerFunc) {
 		mux.HandleFunc(prefix+pattern, handler)
 	}
 
-	// Health check (root always; under basePath only when prefix is set)
+	// Health check
 	mux.HandleFunc("/healthz", handleHealthz)
 	if prefix != "" {
 		register("/healthz", handleHealthz)
 	}
 
-	// API endpoints
-	register("/api/cards", srv.handleAllCards)
-	register("/api/draw", srv.handleDrawCard)
-	register("/api/drawn", srv.handleDrawnCards)
-	register("/api/shuffle", srv.handleShuffle)
-	register("/events", srv.handleSSE)
+	// Legacy API endpoints (backward-compat, map to "default" room)
+	register("/api/cards", srv.handleDefaultCards)
+	register("/api/draw", srv.handleDefaultDraw)
+	register("/api/drawn", srv.handleDefaultDrawn)
+	register("/api/shuffle", srv.handleDefaultShuffle)
+	register("/events", srv.handleDefaultSSE)
 
 	// Admin endpoints
 	register("/api/admin/room/create", srv.adminMW(srv.handleCreateRoom))
@@ -74,14 +73,13 @@ func startServer() {
 	register("/auth/logout", srv.handleAdminLogout)
 	register("/auth/status", srv.handleAdminStatus)
 
-	// New explicit routes for default room under per-room URL structure
-	register("/bazaarat/default/", srv.handleIndex)
-	register("/bazaarat/default/api/cards", srv.handleAllCards)
-	register("/bazaarat/default/api/draw", srv.handleDrawCard)
-	register("/bazaarat/default/api/drawn", srv.handleDrawnCards)
-	register("/bazaarat/default/api/shuffle", srv.handleShuffle)
-	register("/bazaarat/default/events", srv.handleSSE)
-	register("/bazaarat/default/auth/enter", srv.handleRoomAuthEnter)
+	// Dynamic room routes: /{deck}/{room}/...
+	// Go 1.22+ wildcard patterns. Only matches if room actually exists.
+	if prefix != "" {
+		mux.HandleFunc(prefix+"/{deck}/{room}/", srv.handleRoomRoot)
+	} else {
+		mux.HandleFunc("/{deck}/{room}/", srv.handleRoomRoot)
+	}
 
 	// Static files
 	fs := http.FileServer(http.Dir("static"))
@@ -91,32 +89,25 @@ func startServer() {
 	registerFS("/cards/")
 	registerFS("/bazaarat_cards.json")
 
-	// Main page
-	register("/", srv.handleIndex)
-
-	// If basePath is set, redirect bare basePath to basePath/
-	if prefix != "" {
-		mux.HandleFunc(prefix, func(w http.ResponseWriter, r *http.Request) {
-			if r.URL.Path == prefix {
-				http.Redirect(w, r, prefix+"/", http.StatusMovedPermanently)
-				return
-			}
-			mux.ServeHTTP(w, r)
-		})
-	}
-
-	// Backward-compat redirect: root -> default room
-	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == prefix+"/" {
-			http.Redirect(w, r, prefix+"/bazaarat/default/", http.StatusMovedPermanently)
+	// Root redirect to default room
+	rootHandler := func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == prefix+"/" || (prefix == "" && r.URL.Path == "/") {
+			target := prefix + "/bazaarat/default/"
+			http.Redirect(w, r, target, http.StatusMovedPermanently)
 			return
 		}
-		mux.ServeHTTP(w, r)
-	})
+		if prefix != "" && r.URL.Path == prefix {
+			http.Redirect(w, r, prefix+"/", http.StatusMovedPermanently)
+			return
+		}
+		http.NotFound(w, r)
+	}
+	mux.HandleFunc("/", rootHandler)
+	mux.HandleFunc(prefix, rootHandler)
 
 	addr := fmt.Sprintf(":%d", port)
 	fmt.Printf("Ernest starting on http://localhost%s (basePath=%q)\n", addr, basePath)
-	if err := http.ListenAndServe(addr, handler); err != nil {
+	if err := http.ListenAndServe(addr, mux); err != nil {
 		log.Fatalf("Server error: %v", err)
 	}
 }
@@ -133,54 +124,79 @@ type Server struct {
 	auth    *AuthManager
 }
 
-func (s *Server) roomKeyFromRequest(r *http.Request) string {
-	localPath := r.URL.Path
-	if basePath != "" {
-		if !strings.HasPrefix(localPath, basePath) {
-			return "default"
-		}
-		localPath = strings.TrimPrefix(localPath, basePath)
+// ---------- Room Dispatcher (wildcard routes) ----------
+
+func (s *Server) handleRoomRoot(w http.ResponseWriter, r *http.Request) {
+	deck := r.PathValue("deck")
+	room := r.PathValue("room")
+	if deck == "" || room == "" {
+		http.NotFound(w, r)
+		return
 	}
-	// Old-style paths without deck/room segment (backward compat)
-	if localPath == "/" || strings.HasPrefix(localPath, "/api/") || localPath == "/events" {
-		return "default"
+	roomKey := deck + "/" + room
+	existentRoom := s.manager.GetRoom(roomKey)
+	if existentRoom == nil {
+		http.NotFound(w, r)
+		return
 	}
-	deck, room, _, err := parseRoomPath(r.URL.Path, basePath)
-	if err != nil || deck == "" || room == "" {
-		return "default"
+
+	remaining := strings.TrimPrefix(r.URL.Path, basePath+"/"+deck+"/"+room)
+	switch remaining {
+	case "", "/":
+		s.serveRoomIndex(w, r, deck, room, roomKey)
+	case "/auth/enter":
+		s.handleRoomAuthEnter(w, r)
+	case "/events":
+		s.serveRoomSSE(w, r, roomKey, existentRoom)
+	case "/api/cards":
+		s.serveRoomCards(w, r, roomKey)
+	case "/api/draw":
+		s.serveRoomDraw(w, r, roomKey)
+	case "/api/drawn":
+		s.serveRoomDrawn(w, r, roomKey)
+	case "/api/shuffle":
+		s.serveRoomShuffle(w, r, roomKey)
+	default:
+		http.NotFound(w, r)
 	}
-	key := deck + "/" + room
-	// Backward compat: if the composite room does not exist but a legacy "default" room does,
-	// fall back to the legacy key for default rooms.
-	if room == "default" && s.manager.GetRoom(key) == nil && s.manager.GetRoom("default") != nil {
-		return "default"
-	}
-	return key
 }
 
-func (s *Server) handleAllCards(w http.ResponseWriter, r *http.Request) {
+func (s *Server) serveRoomIndex(w http.ResponseWriter, r *http.Request, deck, room, roomKey string) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	html := strings.Replace(indexHTML, `const BASE_PATH = "";`, `const BASE_PATH = "`+basePath+`";`, 1)
+	roomPath := "/" + deck + "/" + room
+	html = strings.Replace(html, `const ROOM_PATH = "";`, `const ROOM_PATH = "`+roomPath+`";`, 1)
+
+	roomAuthRequired := "false"
+	existentRoom := s.manager.GetRoom(roomKey)
+	if existentRoom != nil && existentRoom.Secret != "" {
+		if !verifyRoomCookie(r, roomKey, existentRoom.Secret) {
+			roomAuthRequired = "true"
+		}
+	}
+	html = strings.Replace(html, `const ROOM_AUTH_REQUIRED = false;`, `const ROOM_AUTH_REQUIRED = `+roomAuthRequired+`;`, 1)
+
+	deckConfigJSON := "{}"
+	if config, ok := s.manager.GetDeckConfig(deck); ok {
+		if b, err := json.Marshal(config); err == nil {
+			deckConfigJSON = string(b)
+		}
+	}
+	html = strings.Replace(html, `const DECK_CONFIG = {};`, `const DECK_CONFIG = `+deckConfigJSON+`;`, 1)
+	fmt.Fprint(w, html)
+}
+
+func (s *Server) serveRoomCards(w http.ResponseWriter, r *http.Request, roomKey string) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "Only GET allowed", http.StatusMethodNotAllowed)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Access-Control-Allow-Origin", "*")
-	roomKey := s.roomKeyFromRequest(r)
 	json.NewEncoder(w).Encode(s.manager.AllCards(roomKey))
 }
 
-func (s *Server) handleDrawnCards(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		http.Error(w, "Only GET allowed", http.StatusMethodNotAllowed)
-		return
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Access-Control-Allow-Origin", "*")
-	roomKey := s.roomKeyFromRequest(r)
-	json.NewEncoder(w).Encode(s.manager.ListDrawnCards(roomKey))
-}
-
-func (s *Server) handleDrawCard(w http.ResponseWriter, r *http.Request) {
+func (s *Server) serveRoomDraw(w http.ResponseWriter, r *http.Request, roomKey string) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	if r.Method == http.MethodOptions {
 		w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
@@ -192,15 +208,12 @@ func (s *Server) handleDrawCard(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Only POST allowed", http.StatusMethodNotAllowed)
 		return
 	}
-
 	if err := r.ParseForm(); err != nil {
 		http.Error(w, "Form error", http.StatusBadRequest)
 		return
 	}
-
 	userName := r.FormValue("username")
 	question := r.FormValue("question")
-
 	const maxUserLen = 100
 	const maxQuestionLen = 500
 	if len(userName) > maxUserLen {
@@ -209,18 +222,26 @@ func (s *Server) handleDrawCard(w http.ResponseWriter, r *http.Request) {
 	if len(question) > maxQuestionLen {
 		question = question[:maxQuestionLen]
 	}
-
-	drawn, err := s.manager.DrawCard(s.roomKeyFromRequest(r), userName, question)
+	drawn, err := s.manager.DrawCard(roomKey, userName, question)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(drawn)
 }
 
-func (s *Server) handleShuffle(w http.ResponseWriter, r *http.Request) {
+func (s *Server) serveRoomDrawn(w http.ResponseWriter, r *http.Request, roomKey string) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Only GET allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	json.NewEncoder(w).Encode(s.manager.ListDrawnCards(roomKey))
+}
+
+func (s *Server) serveRoomShuffle(w http.ResponseWriter, r *http.Request, roomKey string) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	if r.Method == http.MethodOptions {
 		w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
@@ -232,38 +253,26 @@ func (s *Server) handleShuffle(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Only POST allowed", http.StatusMethodNotAllowed)
 		return
 	}
-
-	s.manager.ShuffleRoom(s.roomKeyFromRequest(r))
-
+	s.manager.ShuffleRoom(roomKey)
 	w.Header().Set("Content-Type", "application/json")
 	fmt.Fprintf(w, `{"status":"ok","message":"Deck reshuffled"}`)
 }
 
-func (s *Server) handleSSE(w http.ResponseWriter, r *http.Request) {
-	log.Println("SSE: new client connected")
-
+func (s *Server) serveRoomSSE(w http.ResponseWriter, r *http.Request, roomKey string, room *Room) {
+	log.Printf("SSE: new client (room=%s)", roomKey)
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("Connection", "keep-alive")
 	w.Header().Set("Access-Control-Allow-Origin", "*")
-
 	flusher, ok := w.(http.Flusher)
 	if !ok {
 		http.Error(w, "SSE not supported", http.StatusInternalServerError)
 		return
 	}
-
-	room := s.manager.GetRoom(s.roomKeyFromRequest(r))
-	if room == nil {
-		http.Error(w, "Room not found", http.StatusInternalServerError)
-		return
-	}
-
 	clientChan := make(chan DrawnCard, 10)
 	room.clientsMu.Lock()
 	room.clients[clientChan] = true
 	room.clientsMu.Unlock()
-
 	defer func() {
 		room.clientsMu.Lock()
 		delete(room.clients, clientChan)
@@ -271,30 +280,25 @@ func (s *Server) handleSSE(w http.ResponseWriter, r *http.Request) {
 		close(clientChan)
 		log.Println("SSE: client disconnected")
 	}()
-
-	// Send initial comment to establish connection
 	fmt.Fprintf(w, ": connected\n\n")
 	flusher.Flush()
-
 	ticker := time.NewTicker(30 * time.Second)
 	defer ticker.Stop()
-
 	for {
 		select {
 		case card, ok := <-clientChan:
 			if !ok {
 				return
 			}
-			event := SSEEvent{Type: "draw", Payload: card}
-			cardJSON, err := json.Marshal(event)
+			ev := SSEEvent{Type: "draw", Payload: card}
+			b, err := json.Marshal(ev)
 			if err != nil {
 				log.Printf("SSE: JSON error: %v", err)
 				return
 			}
-			fmt.Fprintf(w, "data: %s\n\n", cardJSON)
+			fmt.Fprintf(w, "data: %s\n\n", b)
 			flusher.Flush()
 		case <-ticker.C:
-			// Heartbeat to keep connection alive through proxies/browsers
 			fmt.Fprintf(w, ": heartbeat\n\n")
 			flusher.Flush()
 		case <-r.Context().Done():
@@ -303,69 +307,36 @@ func (s *Server) handleSSE(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
-	validIndex := false
-	roomPath := ""
-	deckID := ""
-	roomID := ""
+// ---------- Legacy endpoints (map to "default" room) ----------
 
-	path := r.URL.Path
-	if path == basePath+"/" || path == "/" {
-		validIndex = true
-		roomPath = ""
-	} else {
-		deck, room, remaining, err := parseRoomPath(path, basePath)
-		if err == nil && deck != "" && room != "" && remaining == "/" {
-			validIndex = true
-			roomPath = "/" + deck + "/" + room
-			deckID = deck
-			roomID = room
-		}
-	}
-
-	if !validIndex {
-		http.NotFound(w, r)
+func (s *Server) handleDefaultCards(w http.ResponseWriter, r *http.Request) {
+	s.serveRoomCards(w, r, "bazaarat/default")
+}
+func (s *Server) handleDefaultDraw(w http.ResponseWriter, r *http.Request) {
+	s.serveRoomDraw(w, r, "bazaarat/default")
+}
+func (s *Server) handleDefaultDrawn(w http.ResponseWriter, r *http.Request) {
+	s.serveRoomDrawn(w, r, "bazaarat/default")
+}
+func (s *Server) handleDefaultShuffle(w http.ResponseWriter, r *http.Request) {
+	s.serveRoomShuffle(w, r, "bazaarat/default")
+}
+func (s *Server) handleDefaultSSE(w http.ResponseWriter, r *http.Request) {
+	room := s.manager.GetRoom("bazaarat/default")
+	if room == nil {
+		http.Error(w, "Room not found", http.StatusInternalServerError)
 		return
 	}
+	s.serveRoomSSE(w, r, "bazaarat/default", room)
+}
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	// Inject basePath into HTML so JS can use it for API calls
-	html := strings.Replace(indexHTML, "const BASE_PATH = \"\";", "const BASE_PATH = \""+basePath+"\";", 1)
-
-	// Inject ROOM_PATH into HTML so JS can use it for per-room API calls
-	html = strings.Replace(html, "const ROOM_PATH = \"\";", "const ROOM_PATH = \""+roomPath+"\";", 1)
-
-	// Determine if room auth is required
-	roomAuthRequired := "false"
-	if deckID != "" && roomID != "" {
-		roomKey := deckID + "/" + roomID
-		room := s.manager.GetRoom(roomKey)
-		if room == nil {
-			// Fallback: check composite room or legacy default
-			room = s.manager.GetRoom(roomKey)
-		}
-		if room == nil {
-			room = s.manager.GetRoom("default")
-		}
-		if room != nil && room.Secret != "" {
-			// Check if user already has a valid room cookie
-			if !verifyRoomCookie(r, roomKey, room.Secret) {
-				roomAuthRequired = "true"
-			}
-		}
+func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
+	// Root redirect
+	target := basePath + "/bazaarat/default/"
+	if target == "/" {
+		target = "/bazaarat/default/"
 	}
-	html = strings.Replace(html, "const ROOM_AUTH_REQUIRED = false;", "const ROOM_AUTH_REQUIRED = "+roomAuthRequired+";", 1)
-
-	// Inject DECK_CONFIG into HTML so frontend can render generically
-	deckConfigJSON := "{}"
-	if config, ok := s.manager.GetDeckConfig("bazaarat"); ok {
-		if b, err := json.Marshal(config); err == nil {
-			deckConfigJSON = string(b)
-		}
-	}
-	html = strings.Replace(html, "const DECK_CONFIG = {};", "const DECK_CONFIG = "+deckConfigJSON+";", 1)
-
-	fmt.Fprint(w, html)
+	http.Redirect(w, r, target, http.StatusMovedPermanently)
 }
 
 var (

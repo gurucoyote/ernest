@@ -36,7 +36,7 @@ func listDrawnCards() {
 		log.Printf("Error initializing manager: %v", err)
 		return
 	}
-	cards := manager.ListDrawnCards("default")
+	cards := manager.ListDrawnCards("bazaarat/default")
 	if len(cards) == 0 {
 		fmt.Println("No cards drawn yet.")
 		return
@@ -64,7 +64,7 @@ var drawCardCmd = &cobra.Command{
 		if len(args) > 0 {
 			question = args[0]
 		}
-		_, err := manager.DrawCard("default", userName, question)
+		_, err := manager.DrawCard("bazaarat/default", userName, question)
 		if err != nil {
 			log.Printf("Error drawing: %v", err)
 		}

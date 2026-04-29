@@ -105,9 +105,6 @@ func (m *RoomManager) CreateRoom(name string, deckName string) error {
 		deckName:  deckName,
 	}
 	key := deckName + "/" + name
-	if name == "default" {
-		key = "default"
-	}
 	m.rooms[key] = room
 	return nil
 }
