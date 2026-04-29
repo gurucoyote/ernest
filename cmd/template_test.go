@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"bytes"
-	"html/template"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -25,13 +24,13 @@ func TestRenderRoomIndex_AllFields(t *testing.T) {
 	}
 
 	data := PageData{
-		BasePath:         template.JS(`"/ernest"`),
-		RoomPath:         template.JS(`"/bazaarat/default"`),
-		RoomAuthRequired: template.JS("false"),
-		AdminLoggedIn:    template.JS("true"),
-		RoomExists:       template.JS("true"),
-		DeckIDsJSON:      template.JS(`["bazaarat"]`),
-		DeckConfigJSON:   template.JS(`{"has_orientations":true,"labels":{"upright":"Hell","reversed":"Dunkel"}}`),
+		BasePath:         "/ernest",
+		RoomPath:         "/bazaarat/default",
+		RoomAuthRequired: "false",
+		AdminLoggedIn:    "true",
+		RoomExists:       "true",
+		DeckIDsJSON:      `["bazaarat"]`,
+		DeckConfigJSON:   `{"has_orientations":true,"labels":{"upright":"Hell","reversed":"Dunkel"}}`,
 	}
 
 	w := httptest.NewRecorder()
@@ -59,13 +58,6 @@ func TestRenderRoomIndex_AllFields(t *testing.T) {
 		{"const ROOM_EXISTS = true;", "RoomExists"},
 		{`const DECK_IDS = ["bazaarat"];`, "DeckIDs"},
 		{`let DECK_CONFIG = {"has_orientations":true,"labels":{"upright":"Hell","reversed":"Dunkel"}};`, "DeckConfig"},
-	}
-
-	// Debug: print actual lines containing BASE_PATH/ROOM_PATH
-	for _, line := range strings.Split(body, "\n") {
-		if strings.Contains(line, "BASE_PATH") || strings.Contains(line, "ROOM_PATH") {
-			t.Logf("ACTUAL line: %q", line)
-		}
 	}
 
 	for _, c := range checks {
@@ -111,10 +103,10 @@ func TestRenderRoomIndex_RoomDoesNotExist(t *testing.T) {
 	}
 
 	data := PageData{
-		BasePath:     "/ernest",
-		RoomPath:     "/bazaarat/nonexistent",
-		RoomExists:   "false",
-		DeckIDsJSON:  "[]",
+		BasePath:       "/ernest",
+		RoomPath:       "/bazaarat/nonexistent",
+		RoomExists:     "false",
+		DeckIDsJSON:    "[]",
 		DeckConfigJSON: "{}",
 	}
 
@@ -136,10 +128,10 @@ func TestRenderRoomIndex_NoBasePath(t *testing.T) {
 	}
 
 	data := PageData{
-		BasePath:     template.JS(`""`),
-		RoomPath:     template.JS(`"/bazaarat/default"`),
-		DeckIDsJSON:  template.JS("[]"),
-		DeckConfigJSON: template.JS("{}"),
+		BasePath:       "",
+		RoomPath:       "/bazaarat/default",
+		DeckIDsJSON:    "[]",
+		DeckConfigJSON: "{}",
 	}
 
 	w := httptest.NewRecorder()
@@ -172,10 +164,10 @@ func TestMarshalJSON(t *testing.T) {
 }
 
 func TestBoolToJS(t *testing.T) {
-	if boolToJS(true) != template.JS("true") {
+	if boolToJS(true) != "true" {
 		t.Error("boolToJS(true) should be 'true'")
 	}
-	if boolToJS(false) != template.JS("false") {
+	if boolToJS(false) != "false" {
 		t.Error("boolToJS(false) should be 'false'")
 	}
 }
@@ -187,9 +179,9 @@ func TestRenderRoomIndex_NoStalePlaceholders(t *testing.T) {
 	}
 
 	data := PageData{
-		BasePath:     "/ernest",
-		RoomPath:     "/bazaarat/default",
-		DeckIDsJSON:  "[]",
+		BasePath:       "/ernest",
+		RoomPath:       "/bazaarat/default",
+		DeckIDsJSON:    "[]",
 		DeckConfigJSON: "{}",
 	}
 
@@ -223,8 +215,8 @@ func TestRenderRoomIndex_FullIntegration(t *testing.T) {
 	}
 
 	data := PageData{
-		BasePath:       "/ernest",
-		RoomPath:       "/bazaarat/sr26",
+		BasePath:         "/ernest",
+		RoomPath:         "/bazaarat/sr26",
 		RoomAuthRequired: "true",
 		AdminLoggedIn:    "true",
 		RoomExists:       "true",

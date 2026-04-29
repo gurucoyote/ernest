@@ -2,23 +2,22 @@ package cmd
 
 import (
 	"encoding/json"
-	"html/template"
+	"text/template"
 	"io/fs"
 	"net/http"
 )
 
 // PageData holds all dynamic values injected into the room index page.
 // Every field here replaces a former strings.Replace call.
-// Fields typed as template.JS are inserted raw into <script> blocks
-// without HTML-escaping (html/template trusts template.JS values).
+// Fields are plain strings inserted raw by text/template (no auto-escaping).
 type PageData struct {
-	BasePath         template.JS // string literal inside JS, e.g. "/ernest"
-	RoomPath         template.JS // string literal inside JS, e.g. "/bazaarat/default"
-	RoomAuthRequired template.JS // "true" or "false" raw JS literal
-	AdminLoggedIn    template.JS // "true" or "false" raw JS literal
-	RoomExists       template.JS // "true" or "false" raw JS literal
-	DeckIDsJSON      template.JS // pre-marshalled JSON array like ["bazaarat"]
-	DeckConfigJSON   template.JS // pre-marshalled JSON object
+	BasePath         string // string literal inside JS, e.g. "/ernest"
+	RoomPath         string // string literal inside JS, e.g. "/bazaarat/default"
+	RoomAuthRequired string // "true" or "false" raw JS literal
+	AdminLoggedIn    string // "true" or "false" raw JS literal
+	RoomExists       string // "true" or "false" raw JS literal
+	DeckIDsJSON      string // pre-marshalled JSON array like ["bazaarat"]
+	DeckConfigJSON   string // pre-marshalled JSON object
 }
 
 // roomTmpl is the parsed template, initialised once at server start.
@@ -48,8 +47,8 @@ func marshalJSON(v interface{}) string {
 	return string(b)
 }
 
-// boolToJS converts a Go bool to a template.JS "true" or "false".
-func boolToJS(b bool) template.JS {
+// boolToJS converts a Go bool to a JS "true" or "false" string literal.
+func boolToJS(b bool) string {
 	if b {
 		return "true"
 	}

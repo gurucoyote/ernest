@@ -4,7 +4,6 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
-	"html/template"
 	"log"
 	"net/http"
 	"strings"
@@ -243,13 +242,13 @@ func (s *Server) serveRoomIndex(w http.ResponseWriter, r *http.Request, deck, ro
 	}
 
 	data := PageData{
-		BasePath:         template.JS(`"` + basePath + `"`),
-		RoomPath:         template.JS(`"` + roomPath + `"`),
+		BasePath:         basePath,
+		RoomPath:         roomPath,
 		RoomAuthRequired: boolToJS(roomAuthRequired),
 		AdminLoggedIn:    boolToJS(adminLoggedIn),
 		RoomExists:       boolToJS(roomExists),
-		DeckIDsJSON:      template.JS(deckIDsJSON),
-		DeckConfigJSON:   template.JS(deckConfigJSON),
+		DeckIDsJSON:      deckIDsJSON,
+		DeckConfigJSON:   deckConfigJSON,
 	}
 
 	if err := renderRoomIndex(w, data); err != nil {
