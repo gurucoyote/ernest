@@ -137,7 +137,7 @@ func (l BazaaratXLSXLoader) Load(source string) ([]Card, DeckConfig, error) {
 			ID:     nr,
 			Name:   tierName,
 			Number: nr,
-			Image:  fmt.Sprintf("/cards/%s.jpg", nr),
+			Image:  fmt.Sprintf("/cards/bazaarat/%s.jpg", nr),
 			Group:  currentGroup,
 			Meta:   meta,
 		}
