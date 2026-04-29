@@ -162,8 +162,11 @@ func (s *Server) handleRoomRoot(w http.ResponseWriter, r *http.Request) {
 	}
 	roomKey := deck + "/" + room
 	existentRoom := s.manager.GetRoom(roomKey)
+
+	// If room doesn't exist, serve index.html with ROOM_EXISTS=false
+	// so the frontend can prompt an admin to create it
 	if existentRoom == nil {
-		http.NotFound(w, r)
+		s.serveRoomIndex(w, r, deck, room, roomKey)
 		return
 	}
 
@@ -201,14 +204,26 @@ func (s *Server) serveRoomIndex(w http.ResponseWriter, r *http.Request, deck, ro
 	roomPath := "/" + deck + "/" + room
 	html = strings.Replace(html, `const ROOM_PATH = "";`, `const ROOM_PATH = "`+roomPath+`";`, 1)
 
-	roomAuthRequired := "false"
+	// Check auth state
+	adminLoggedIn := s.auth != nil && s.auth.Authenticated(r)
+	roomAuthRequired := false
+	roomExists := true
 	existentRoom := s.manager.GetRoom(roomKey)
-	if existentRoom != nil && existentRoom.Secret != "" {
+	if existentRoom == nil {
+		roomExists = false
+	} else if existentRoom.Secret != "" {
 		if !verifyRoomCookie(r, roomKey, existentRoom.Secret) {
-			roomAuthRequired = "true"
+			roomAuthRequired = true
 		}
 	}
-	html = strings.Replace(html, `const ROOM_AUTH_REQUIRED = false;`, `const ROOM_AUTH_REQUIRED = `+roomAuthRequired+`;`, 1)
+	// If admin is logged in, they don't need room secret
+	if adminLoggedIn {
+		roomAuthRequired = false
+	}
+
+	html = strings.Replace(html, `const ROOM_AUTH_REQUIRED = false;`, fmt.Sprintf(`const ROOM_AUTH_REQUIRED = %v;`, roomAuthRequired), 1)
+	html = strings.Replace(html, `const ADMIN_LOGGED_IN = false;`, fmt.Sprintf(`const ADMIN_LOGGED_IN = %v;`, adminLoggedIn), 1)
+	html = strings.Replace(html, `const ROOM_EXISTS = true;`, fmt.Sprintf(`const ROOM_EXISTS = %v;`, roomExists), 1)
 
 	deckConfigJSON := "{}"
 	if config, ok := s.manager.GetDeckConfig(deck); ok {

@@ -113,10 +113,62 @@ h1 {
   left: 0;
   width: 100%;
   height: 100%;
+  background: rgba(22, 33, 62, 0.95);
+  border: 2px solid #e94560;
+  border-radius: 8px;
+  padding: 0.6rem;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  overflow-y: auto;
+}
+.card-wrapper.show-text .card-text-overlay {
+  display: block;
+}
+/* Dunkel overlay text stays right-side-up even though image is rotated */
+.card-wrapper.dunkel .card-text-overlay {
+  transform: rotate(180deg);
 }
 
-/* Room auth overlay */
-#roomAuthOverlay {
+.text-side .card-nr { color: #e94560; font-weight: bold; }
+.text-side .card-tier { font-size: 0.9rem; font-weight: bold; margin: 0.2rem 0; }
+.text-side .card-ohtek { color: #888; font-size: 0.75rem; }
+.text-side .card-section { margin-top: 0.4rem; }
+.text-side .card-section h4 { color: #e94560; font-size: 0.75rem; margin-bottom: 0.1rem; }
+.text-side .card-section.dunkel-section h4 { color: #9b59b6; }
+.text-side .card-spruch { font-style: italic; }
+.text-side .card-verb { color: #aaa; }
+.text-side .card-question { margin-top: 0.4rem; color: #f39c12; font-style: italic; border-top: 1px solid #333; padding-top: 0.3rem; }
+
+/* Visible question below card image */
+.card-question-visible {
+  margin-top: 0.3rem;
+  padding: 0.3rem 0.5rem;
+  background: #16213e;
+  border: 1px solid #333;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  color: #f39c12;
+  font-style: italic;
+  text-align: center;
+  word-break: break-word;
+}
+
+/* Seite indicator badge */
+.seite-badge {
+  position: absolute;
+  top: 4px; right: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.6rem;
+  font-weight: bold;
+  z-index: 2;
+  pointer-events: none;
+}
+.seite-badge.hell { background: #e94560; color: #fff; }
+.seite-badge.dunkel-badge { background: #9b59b6; color: #fff; }
+
+/* Auth overlay */
+#authOverlay {
   position: fixed;
   top: 0;
   left: 0;
@@ -185,66 +237,48 @@ h1 {
   margin-top: 0.75rem;
   min-height: 1.2em;
 }
-  position: absolute;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  background: rgba(22, 33, 62, 0.95);
-  border: 2px solid #e94560;
-  border-radius: 8px;
-  padding: 0.6rem;
-  font-size: 0.72rem;
-  line-height: 1.3;
-  overflow-y: auto;
-}
-.card-wrapper.show-text .card-text-overlay {
-  display: block;
-}
-/* Dunkel overlay text stays right-side-up even though image is rotated */
-.card-wrapper.dunkel .card-text-overlay {
-  transform: rotate(180deg);
+
+.auth-toggle {
+  color: #888;
+  font-size: 0.85rem;
+  margin-top: 1rem;
+  cursor: pointer;
+  text-decoration: underline;
 }
 
-.text-side .card-nr { color: #e94560; font-weight: bold; }
-.text-side .card-tier { font-size: 0.9rem; font-weight: bold; margin: 0.2rem 0; }
-.text-side .card-ohtek { color: #888; font-size: 0.75rem; }
-.text-side .card-section { margin-top: 0.4rem; }
-.text-side .card-section h4 { color: #e94560; font-size: 0.75rem; margin-bottom: 0.1rem; }
-.text-side .card-section.dunkel-section h4 { color: #9b59b6; }
-.text-side .card-spruch { font-style: italic; }
-.text-side .card-verb { color: #aaa; }
-.text-side .card-question { margin-top: 0.4rem; color: #f39c12; font-style: italic; border-top: 1px solid #333; padding-top: 0.3rem; }
+.auth-toggle:hover {
+  color: #e94560;
+}
 
-/* Visible question below card image */
-.card-question-visible {
-  margin-top: 0.3rem;
-  padding: 0.3rem 0.5rem;
-  background: #16213e;
-  border: 1px solid #333;
+/* Admin bar */
+#adminBar {
+  display: none;
+  width: 100%;
+  background: #0f3460;
+  padding: 0.5rem 1rem;
+  text-align: right;
+  z-index: 100;
+}
+
+#adminBar button {
+  padding: 0.3rem 1rem;
+  background: #e94560;
+  border: none;
   border-radius: 4px;
-  font-size: 0.75rem;
-  color: #f39c12;
-  font-style: italic;
-  text-align: center;
-  word-break: break-word;
+  color: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
-
-/* Seite indicator badge */
-.seite-badge {
-  position: absolute;
-  top: 4px; right: 4px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 0.6rem;
-  font-weight: bold;
-  z-index: 2;
-  pointer-events: none;
-}
-.seite-badge.hell { background: #e94560; color: #fff; }
-.seite-badge.dunkel-badge { background: #9b59b6; color: #fff; }
 
 </style>
 </head>
 <body>
+
+<!-- Admin bar -->
+<div id="adminBar">
+  <span>Admin </span>
+  <button onclick="adminLogout()">Logout</button>
+</div>
 
 <h1>Bazaarat Cards</h1>
 
@@ -262,9 +296,11 @@ h1 {
 const BASE_PATH = "";
 const ROOM_PATH = "";
 const ROOM_AUTH_REQUIRED = false;
+const ADMIN_LOGGED_IN = false;
+const ROOM_EXISTS = true;
 const DECK_CONFIG = {};
 let drawnCards = [];
-let lastDrawnSequence = 0; // track last card we added ourselves (from fetch)
+let lastDrawnSequence = 0;
 
 // SSE for live updates from other sessions
 const evtSource = new EventSource(BASE_PATH + ROOM_PATH + '/events');
@@ -272,7 +308,6 @@ evtSource.onmessage = function(e) {
   const envelope = JSON.parse(e.data);
   if (envelope.type === 'draw') {
     const card = envelope.payload;
-    // Skip if we already added this card from our own fetch response
     if (card.sequence_index <= lastDrawnSequence) return;
     addCardToHand(card);
   }
@@ -335,7 +370,6 @@ function addCardToHand(card) {
     wrapper.classList.toggle('show-text');
   };
 
-  // Screenreader heading: h4 with sr-only img for single-line card text
   const heading = document.createElement('h4');
   heading.className = 'sr-only';
   const srImg = document.createElement('img');
@@ -345,7 +379,6 @@ function addCardToHand(card) {
   heading.appendChild(srImg);
   wrapper.appendChild(heading);
 
-  // Visible card image (no alt, text is in h4 img)
   const img = document.createElement('img');
   img.className = 'card-img';
   img.src = BASE_PATH + card.image;
@@ -354,7 +387,6 @@ function addCardToHand(card) {
   img.loading = 'eager';
   wrapper.appendChild(img);
 
-  // Orientation badge (visual only, not for screen readers)
   if (hasOrientations && !isDragon) {
     const badge = document.createElement('div');
     badge.className = 'seite-badge ' + (isReversed ? 'dunkel-badge' : 'hell');
@@ -363,13 +395,11 @@ function addCardToHand(card) {
     wrapper.appendChild(badge);
   }
 
-  // Text overlay (hidden until click)
   const overlay = document.createElement('div');
   overlay.className = 'card-text-overlay text-side';
   overlay.innerHTML = buildTextSide(card);
   wrapper.appendChild(overlay);
 
-  // Question display (always visible below card)
   if (card.question) {
     const qDiv = document.createElement('div');
     qDiv.className = 'card-question-visible';
@@ -380,7 +410,6 @@ function addCardToHand(card) {
   hand.appendChild(wrapper);
   updateCounter();
 
-  // Scroll to new card
   wrapper.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
@@ -464,63 +493,200 @@ function updateCounter() {
   el.textContent = drawnCards.length + ' card(s) drawn';
 }
 
-// Keyboard: Enter to draw
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Enter' && document.activeElement !== document.getElementById('question')) {
     drawCard();
   }
 });
-</script>
 
-<!-- Room Authentication Overlay -->
-<script>
-if (ROOM_AUTH_REQUIRED) {
-  // Create overlay
+// --- Auth Overlay System ---
+var authOverlay = null;
+
+function setControlsDisabled(disabled) {
+  document.getElementById('drawBtn').disabled = disabled;
+  document.getElementById('shuffleBtn').disabled = disabled;
+  document.getElementById('question').disabled = disabled;
+}
+
+function showAdminBar() {
+  document.getElementById('adminBar').style.display = 'block';
+}
+
+function hideAdminBar() {
+  document.getElementById('adminBar').style.display = 'none';
+}
+
+function adminLogout() {
+  fetch(BASE_PATH + '/auth/logout', { method: 'POST' })
+    .then(function() {
+      window.location.reload();
+    });
+}
+
+function showRoomSecretOverlay() {
+  removeOverlay();
   var overlay = document.createElement('div');
-  overlay.id = 'roomAuthOverlay';
+  overlay.id = 'authOverlay';
   overlay.innerHTML = '<div class="auth-box">' +
     '<h2>Room Access</h2>' +
     '<p>This room requires a secret.</p>' +
     '<input type="password" id="roomSecret" placeholder="Enter secret" />' +
-    '<button id="authEnterBtn">Enter</button>' +
-    '<div id="authError" class="auth-error"></div>' +
+    '<button onclick="enterRoomSecret()">Enter</button>' +
+    '<div class="auth-error" id="authError"></div>' +
+    '<div class="auth-toggle" onclick="showAdminLoginOverlay()">Admin Login</div>' +
   '</div>';
   document.body.appendChild(overlay);
+  document.getElementById('roomSecret').focus();
+  setControlsDisabled(true);
+}
 
-  // Disable controls until authenticated
-  document.getElementById('drawBtn').disabled = true;
-  document.getElementById('shuffleBtn').disabled = true;
-  document.getElementById('question').disabled = true;
-
-  document.getElementById('authEnterBtn').addEventListener('click', function() {
-    var secret = document.getElementById('roomSecret').value;
-    var errEl = document.getElementById('authError');
-    errEl.textContent = '';
-
-    fetch(BASE_PATH + ROOM_PATH + '/auth/enter', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ secret: secret })
-    })
-    .then(function(r) {
-      if (r.ok) return r.json();
-      throw new Error('invalid secret');
-    })
-    .then(function() {
-      // Reload to apply auth cookie
-      window.location.reload();
-    })
-    .catch(function(e) {
-      errEl.textContent = e.message;
-    });
-  });
-
-  document.getElementById('roomSecret').addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') {
-      document.getElementById('authEnterBtn').click();
-    }
+function enterRoomSecret() {
+  var secret = document.getElementById('roomSecret').value;
+  var errEl = document.getElementById('authError');
+  errEl.textContent = '';
+  fetch(BASE_PATH + ROOM_PATH + '/auth/enter', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ secret: secret })
+  })
+  .then(function(r) {
+    if (r.ok) return r.json();
+    throw new Error('Invalid secret');
+  })
+  .then(function() {
+    window.location.reload();
+  })
+  .catch(function(e) {
+    errEl.textContent = e.message;
   });
 }
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && document.getElementById('roomSecret') === document.activeElement) {
+    enterRoomSecret();
+  }
+});
+
+function showAdminLoginOverlay() {
+  removeOverlay();
+  var overlay = document.createElement('div');
+  overlay.id = 'authOverlay';
+  overlay.innerHTML = '<div class="auth-box">' +
+    '<h2>Admin Login</h2>' +
+    '<p>Enter your admin password.</p>' +
+    '<input type="password" id="adminPassword" placeholder="Password" />' +
+    '<button onclick="adminLogin()">Login</button>' +
+    '<div class="auth-error" id="authError"></div>' +
+    '<div class="auth-toggle" onclick="showRoomSecretOverlay()">Back to Room Access</div>' +
+  '</div>';
+  document.body.appendChild(overlay);
+  document.getElementById('adminPassword').focus();
+
+  document.getElementById('adminPassword').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') adminLogin();
+  });
+}
+
+function adminLogin() {
+  var password = document.getElementById('adminPassword').value;
+  var errEl = document.getElementById('authError');
+  errEl.textContent = '';
+  fetch(BASE_PATH + '/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: password })
+  })
+  .then(function(r) {
+    if (r.ok) return r.json();
+    throw new Error('Invalid password');
+  })
+  .then(function() {
+    window.location.reload();
+  })
+  .catch(function(e) {
+    errEl.textContent = e.message;
+  });
+}
+
+function showCreateRoomOverlay() {
+  removeOverlay();
+  var roomName = ROOM_PATH.split('/').filter(Boolean).pop();
+  var overlay = document.createElement('div');
+  overlay.id = 'authOverlay';
+  overlay.innerHTML = '<div class="auth-box">' +
+    '<h2>Room Not Found</h2>' +
+    '<p>Room "' + escapeHtml(roomName) + '" does not exist yet.</p>' +
+    '<p>Enter a room secret to create it (optional).</p>' +
+    '<input type="password" id="createRoomSecret" placeholder="Room secret (optional)" />' +
+    '<button onclick="createRoom()">Create Room</button>' +
+    '<div class="auth-error" id="authError"></div>' +
+  '</div>';
+  document.body.appendChild(overlay);
+  document.getElementById('createRoomSecret').focus();
+
+  document.getElementById('createRoomSecret').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') createRoom();
+  });
+}
+
+function createRoom() {
+  var parts = ROOM_PATH.split('/').filter(Boolean);
+  var deckId = parts[0];
+  var roomId = parts[1];
+  var secret = document.getElementById('createRoomSecret').value;
+  var errEl = document.getElementById('authError');
+  errEl.textContent = '';
+
+  fetch(BASE_PATH + '/api/admin/room/create', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      deck_id: deckId,
+      room_id: roomId
+    })
+  })
+  .then(function(r) {
+    if (r.ok) return r.json();
+    return r.json().then(function(e) { throw new Error(e.error || 'Failed'); });
+  })
+  .then(function() {
+    // If a secret was provided, enter it
+    if (secret) {
+      return fetch(BASE_PATH + ROOM_PATH + '/auth/enter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ secret: secret })
+      }).then(function(r2) {
+        if (r2.ok) return;
+        throw new Error('Room created but secret failed');
+      });
+    }
+  })
+  .then(function() {
+    window.location.reload();
+  })
+  .catch(function(e) {
+    errEl.textContent = e.message;
+  });
+}
+
+function removeOverlay() {
+  var existing = document.getElementById('authOverlay');
+  if (existing) existing.remove();
+}
+
+// Init auth state on load
+(function() {
+  if (ADMIN_LOGGED_IN) {
+    showAdminBar();
+    if (!ROOM_EXISTS) {
+      showCreateRoomOverlay();
+    }
+  } else if (ROOM_AUTH_REQUIRED) {
+    showRoomSecretOverlay();
+  }
+})();
 </script>
+
 </body>
 </html>

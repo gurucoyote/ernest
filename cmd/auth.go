@@ -2,24 +2,23 @@ package cmd
 
 import (
 	"crypto/hmac"
-	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/base64"
 	"encoding/hex"
 	"errors"
-	"fmt"
 	"net/http"
 	"os"
 	"strconv"
 	"strings"
 	"time"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
 const (
 	adminCookieName  = "ernest_admin_session"
 	roomCookiePrefix = "ernest_room_"
-	defaultIters     = 200000
 	sessionTTL       = 30 * 24 * time.Hour
 )
 
@@ -33,9 +32,6 @@ var (
 type AuthManager struct {
 	User       string
 	Hash       string
-	iterations int
-	salt       []byte
-	sum        []byte
 	signingKey []byte
 	persistent time.Duration
 }
@@ -46,20 +42,20 @@ func authFromEnv() *AuthManager {
 	if user == "" || hash == "" {
 		return &AuthManager{}
 	}
-	iters, salt, sum, err := parseHash(hash)
-	if err != nil {
+	if !isBcryptHash(hash) {
 		return &AuthManager{}
 	}
 	key := sha256.Sum256([]byte("ernest:admin:session:" + hash))
 	return &AuthManager{
 		User:       user,
 		Hash:       hash,
-		iterations: iters,
-		salt:       salt,
-		sum:        sum,
 		signingKey: key[:],
 		persistent: sessionTTL,
 	}
+}
+
+func isBcryptHash(s string) bool {
+	return strings.HasPrefix(s, "$2a$") || strings.HasPrefix(s, "$2b$") || strings.HasPrefix(s, "$2y$")
 }
 
 func (m *AuthManager) Enabled() bool {
@@ -67,12 +63,11 @@ func (m *AuthManager) Enabled() bool {
 }
 
 func HashPassword(password string) (string, error) {
-	salt := make([]byte, 16)
-	if _, err := rand.Read(salt); err != nil {
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
 		return "", err
 	}
-	sum := derive([]byte(password), salt, defaultIters)
-	return fmt.Sprintf("kk1$sha256$%d$%s$%s", defaultIters, hex.EncodeToString(salt), hex.EncodeToString(sum)), nil
+	return string(hash), nil
 }
 
 func (m *AuthManager) VerifyPassword(username, password string) error {
@@ -82,8 +77,7 @@ func (m *AuthManager) VerifyPassword(username, password string) error {
 	if subtle.ConstantTimeCompare([]byte(strings.TrimSpace(username)), []byte(m.User)) != 1 {
 		return ErrBadPassword
 	}
-	got := derive([]byte(password), m.salt, m.iterations)
-	if subtle.ConstantTimeCompare(got, m.sum) != 1 {
+	if err := bcrypt.CompareHashAndPassword([]byte(m.Hash), []byte(password)); err != nil {
 		return ErrBadPassword
 	}
 	return nil
@@ -236,41 +230,6 @@ func sign(key []byte, payload string) []byte {
 	mac := hmac.New(sha256.New, key)
 	_, _ = mac.Write([]byte(payload))
 	return mac.Sum(nil)
-}
-
-func parseHash(s string) (int, []byte, []byte, error) {
-	parts := strings.Split(strings.TrimSpace(s), "$")
-	if len(parts) != 5 || parts[0] != "kk1" || parts[1] != "sha256" {
-		return 0, nil, nil, ErrInvalidHash
-	}
-	iters, err := strconv.Atoi(parts[2])
-	if err != nil || iters < 10000 {
-		return 0, nil, nil, ErrInvalidHash
-	}
-	salt, err := hex.DecodeString(parts[3])
-	if err != nil || len(salt) < 16 {
-		return 0, nil, nil, ErrInvalidHash
-	}
-	sum, err := hex.DecodeString(parts[4])
-	if err != nil || len(sum) != sha256.Size {
-		return 0, nil, nil, ErrInvalidHash
-	}
-	return iters, salt, sum, nil
-}
-
-func derive(password, salt []byte, iterations int) []byte {
-	block := make([]byte, 0, len(password)+len(salt))
-	block = append(block, password...)
-	block = append(block, salt...)
-	sum := sha256.Sum256(block)
-	out := sum[:]
-	for i := 1; i < iterations; i++ {
-		next := sha256.Sum256(out)
-		out = next[:]
-	}
-	dst := make([]byte, len(out))
-	copy(dst, out)
-	return dst
 }
 
 // Room auth helpers
