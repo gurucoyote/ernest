@@ -357,13 +357,14 @@ h1 {
 </div>
 
 <script>
-const BASE_PATH = "";
-const ROOM_PATH = "";
-const ROOM_AUTH_REQUIRED = false;
+const BASE_PATH = {{.BasePath}};
+const ROOM_PATH = {{.RoomPath}};
+const ROOM_AUTH_REQUIRED = {{.RoomAuthRequired}};
 
-const ADMIN_LOGGED_IN = false;
-const ROOM_EXISTS = true;
-const DECK_IDS = {};
+const ADMIN_LOGGED_IN = {{.AdminLoggedIn}};
+const ROOM_EXISTS = {{.RoomExists}};
+const DECK_IDS = {{.DeckIDsJSON}};
+let DECK_CONFIG = {{.DeckConfigJSON}};
 let drawnCards = [];
 let lastDrawnSequence = 0;
 

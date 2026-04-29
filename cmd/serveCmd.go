@@ -1,9 +1,10 @@
 package cmd
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json"
 	"fmt"
+	"html/template"
 	"log"
 	"net/http"
 	"strings"
@@ -39,6 +40,11 @@ func startServer() {
 			basePath = "/" + basePath
 		}
 		basePath = strings.TrimRight(basePath, "/")
+	}
+
+	// Parse the HTML template once at startup
+	if err := parseRoomTemplate(templateFS); err != nil {
+		log.Fatalf("Failed to parse room template: %v", err)
 	}
 
 	mux := http.NewServeMux()
@@ -202,11 +208,6 @@ func (s *Server) handleRoomRoot(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) serveRoomIndex(w http.ResponseWriter, r *http.Request, deck, room, roomKey string) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	html := strings.Replace(indexHTML, `const BASE_PATH = "";`, `const BASE_PATH = "`+basePath+`";`, 1)
-	roomPath := "/" + deck + "/" + room
-	html = strings.Replace(html, `const ROOM_PATH = "";`, `const ROOM_PATH = "`+roomPath+`";`, 1)
-
 	// Check auth state
 	adminLoggedIn := s.auth != nil && s.auth.Authenticated(r)
 	roomAuthRequired := false
@@ -224,24 +225,37 @@ func (s *Server) serveRoomIndex(w http.ResponseWriter, r *http.Request, deck, ro
 		roomAuthRequired = false
 	}
 
-	html = strings.Replace(html, "const ROOM_AUTH_REQUIRED = false;", fmt.Sprintf("const ROOM_AUTH_REQUIRED = %v;", roomAuthRequired), 1)
-	html = strings.Replace(html, "const ADMIN_LOGGED_IN = false;", fmt.Sprintf("const ADMIN_LOGGED_IN = %v;", adminLoggedIn), 1)
-	html = strings.Replace(html, "const ROOM_EXISTS = true;", fmt.Sprintf("const ROOM_EXISTS = %v;", roomExists), 1)
+	roomPath := "/" + deck + "/" + room
 
-	// Inject available deck IDs
+	// Build deck IDs JSON
 	deckIDs := s.manager.ListDecks()
-	if deckIDsJSON, err := json.Marshal(deckIDs); err == nil {
-		html = strings.Replace(html, "const DECK_IDS = {};", "const DECK_IDS = "+string(deckIDsJSON)+";", 1)
+	deckIDsJSON := "[]"
+	if b, err := json.Marshal(deckIDs); err == nil {
+		deckIDsJSON = string(b)
 	}
 
+	// Build deck config JSON
 	deckConfigJSON := "{}"
 	if config, ok := s.manager.GetDeckConfig(deck); ok {
 		if b, err := json.Marshal(config); err == nil {
 			deckConfigJSON = string(b)
 		}
 	}
-	html = strings.Replace(html, `const DECK_CONFIG = {};`, `const DECK_CONFIG = `+deckConfigJSON+`;`, 1)
-	fmt.Fprint(w, html)
+
+	data := PageData{
+		BasePath:         template.JS(`"` + basePath + `"`),
+		RoomPath:         template.JS(`"` + roomPath + `"`),
+		RoomAuthRequired: boolToJS(roomAuthRequired),
+		AdminLoggedIn:    boolToJS(adminLoggedIn),
+		RoomExists:       boolToJS(roomExists),
+		DeckIDsJSON:      template.JS(deckIDsJSON),
+		DeckConfigJSON:   template.JS(deckConfigJSON),
+	}
+
+	if err := renderRoomIndex(w, data); err != nil {
+		log.Printf("Template render error: %v", err)
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+	}
 }
 
 func (s *Server) serveRoomCards(w http.ResponseWriter, r *http.Request, roomKey string) {
@@ -399,5 +413,5 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 
 var (
 	//go:embed index.html
-	indexHTML string
+	templateFS embed.FS
 )
