@@ -258,3 +258,47 @@ func TestRenderRoomIndex_FullIntegration(t *testing.T) {
 		t.Error("Full page missing DOCTYPE")
 	}
 }
+
+func TestRenderRoomIndex_CreateRoomOverlayUsesConsistentSecretFieldID(t *testing.T) {
+	if err := parseRoomTemplate(templateFS); err != nil {
+		t.Fatalf("parseRoomTemplate: %v", err)
+	}
+
+	data := PageData{
+		BasePath:       "/ernest",
+		RoomPath:       "/bazaarat/nonexistent",
+		RoomExists:     "false",
+		DeckIDsJSON:    `[]`,
+		DeckConfigJSON: `{}`,
+	}
+
+	w := httptest.NewRecorder()
+	if err := renderRoomIndex(w, data); err != nil {
+		t.Fatalf("renderRoomIndex: %v", err)
+	}
+
+	body := w.Body.String()
+	if !strings.Contains(body, "overlayCreateRoomSecret") {
+		t.Fatal("overlay secret field id should be present in rendered template")
+	}
+
+	start := strings.Index(body, "function createRoom() {")
+	if start < 0 {
+		t.Fatal("function createRoom() not found")
+	}
+	end := strings.Index(body[start:], "function removeOverlay() {")
+	if end < 0 {
+		t.Fatal("function removeOverlay() not found after createRoom()")
+	}
+	createRoomBlock := body[start : start+end]
+
+	if strings.Contains(createRoomBlock, "document.getElementById('createRoomSecret').value") {
+		t.Fatal("overlay createRoom() must not read from the admin panel secret field")
+	}
+	if !strings.Contains(createRoomBlock, "document.getElementById('overlayCreateRoomSecret').value") {
+		t.Fatal("overlay createRoom() should read from overlayCreateRoomSecret")
+	}
+	if !strings.Contains(createRoomBlock, "body: JSON.stringify({") || !strings.Contains(createRoomBlock, "secret: secret") {
+		t.Fatal("overlay createRoom() should send secret in the create-room request")
+	}
+}

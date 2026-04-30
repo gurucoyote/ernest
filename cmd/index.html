@@ -690,14 +690,14 @@ function showCreateRoomOverlay() {
     '<h2>Room Not Found</h2>' +
     '<p>Room "' + escapeHtml(roomName) + '" does not exist yet.</p>' +
     '<p>Enter a room secret to create it (optional).</p>' +
-    '<input type="password" id="createRoomSecret" placeholder="Room secret (optional)" />' +
+    '<input type="password" id="overlayCreateRoomSecret" placeholder="Room secret (optional)" />' +
     '<button onclick="createRoom()">Create Room</button>' +
     '<div class="auth-error" id="authError"></div>' +
   '</div>';
   document.body.appendChild(overlay);
-  document.getElementById('createRoomSecret').focus();
+  document.getElementById('overlayCreateRoomSecret').focus();
 
-  document.getElementById('createRoomSecret').addEventListener('keydown', function(e) {
+  document.getElementById('overlayCreateRoomSecret').addEventListener('keydown', function(e) {
     if (e.key === 'Enter') createRoom();
   });
 }
@@ -706,7 +706,7 @@ function createRoom() {
   var parts = ROOM_PATH.split('/').filter(Boolean);
   var deckId = parts[0];
   var roomId = parts[1];
-  var secret = document.getElementById('createRoomSecret').value;
+  var secret = document.getElementById('overlayCreateRoomSecret').value;
   var errEl = document.getElementById('authError');
   errEl.textContent = '';
 
@@ -715,25 +715,13 @@ function createRoom() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       deck_id: deckId,
-      room_id: roomId
+      room_id: roomId,
+      secret: secret
     })
   })
   .then(function(r) {
     if (r.ok) return r.json();
     return r.json().then(function(e) { throw new Error(e.error || 'Failed'); });
-  })
-  .then(function() {
-    // If a secret was provided, enter it
-    if (secret) {
-      return fetch(BASE_PATH + ROOM_PATH + '/auth/enter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ secret: secret })
-      }).then(function(r2) {
-        if (r2.ok) return;
-        throw new Error('Room created but secret failed');
-      });
-    }
   })
   .then(function() {
     window.location.reload();
@@ -874,17 +862,10 @@ function adminCreateRoom() {
   fetch(BASE_PATH + '/api/admin/room/create', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ deck_id: deckId, room_id: roomId })
+    body: JSON.stringify({ deck_id: deckId, room_id: roomId, secret: secret })
   })
     .then(function(r) {
       if (r.ok) {
-        if (secret) {
-          return fetch(BASE_PATH + '/' + deckId + '/' + roomId + '/auth/enter', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ secret: secret })
-          });
-        }
         alert('Room created.');
         loadRoomDetails();
       } else {

@@ -41,6 +41,22 @@ func TestAdminCreateRoom(t *testing.T) {
 	}
 }
 
+func TestAdminCreateRoomWithSecret(t *testing.T) {
+	srv := setupAdminTestManager()
+
+	body, _ := json.Marshal(map[string]string{"deck_id": "bazaarat", "room_id": "secretroom", "secret": "s3cr3t"})
+	req := httptest.NewRequest(http.MethodPost, "/api/admin/room/create", bytes.NewReader(body))
+	w := httptest.NewRecorder()
+	srv.adminMW(srv.handleCreateRoom)(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d", w.Code, http.StatusOK)
+	}
+	if !manager.VerifyRoomSecret("bazaarat/secretroom", "s3cr3t") {
+		t.Fatal("created room should have the requested secret")
+	}
+}
+
 func TestAdminCreateRoomUnknownDeck(t *testing.T) {
 	srv := setupAdminTestManager()
 

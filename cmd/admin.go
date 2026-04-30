@@ -3,6 +3,7 @@ package cmd
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 )
 
@@ -131,6 +132,7 @@ func (s *Server) handleRoomAuthEnter(w http.ResponseWriter, r *http.Request) {
 type createRoomRequest struct {
 	DeckID string `json:"deck_id"`
 	RoomID string `json:"room_id"`
+	Secret string `json:"secret,omitempty"`
 }
 
 type createRoomResponse struct {
@@ -168,6 +170,14 @@ func (s *Server) handleCreateRoom(w http.ResponseWriter, r *http.Request) {
 	if err := s.manager.CreateRoom(req.RoomID, req.DeckID); err != nil {
 		writeJSONError(w, http.StatusBadRequest, err.Error())
 		return
+	}
+
+	// Set secret if provided
+	if req.Secret != "" {
+		roomKey := req.DeckID + "/" + req.RoomID
+		if err := s.manager.SetRoomSecret(roomKey, req.Secret); err != nil {
+			log.Printf("Room %s created but SetRoomSecret failed: %v", roomKey, err)
+		}
 	}
 
 	w.Header().Set("Content-Type", "application/json")
