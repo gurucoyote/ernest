@@ -33,7 +33,7 @@ Ernest is a lightweight, generic web application for drawing cards from any deck
 - **Real-time:** SSE channel broadcasts drawn cards to all connected clients per room
 - **Data source:** Pluggable `DeckLoader` interface. Ships with `BazaaratXLSXLoader` (Excel) and `JSONDeckLoader` (JSON)
 - **Multi-room:** Rooms are isolated by URL path (`/<deck>/<room>/`), each with independent spread and SSE
-- **Auth:** KleinKai-style HMAC-SHA256 signed cookies, SHA-256 password stretching for admin, per-room secret validation for visitors
+- **Auth:** KleinKai-style HMAC-SHA256 signed cookies, bcrypt for admin password hashes, per-room secret validation for visitors
 - **Deployment:** Docker multi-stage build, supports `--base-path` for reverse-proxy setups
 
 ## Status
@@ -72,12 +72,12 @@ go run . serve --port 8080 --base-path /ernest
 To enable admin authentication, set these environment variables:
 
 ```bash
-# Generate a password hash
+# Generate a bcrypt password hash
 ./ernest hashpw "your-secret-password"
 
 # Set env vars
 export ERNEST_ADMIN_USER="admin"
-export ERNEST_ADMIN_PASSWORD_HASH="kk1\$sha256\$..."  # output from hashpw
+export ERNEST_ADMIN_PASSWORD_HASH="$2a$..."  # output from hashpw
 ```
 
 When enabled, admin endpoints (`/auth/login`, `/api/admin/room/create`, etc.) require authentication. Without these variables, admin endpoints are open.
@@ -106,6 +106,11 @@ curl https://example.com/ernest/api/admin/rooms
 curl -X POST https://example.com/ernest/api/admin/room/create \
   -H 'Content-Type: application/json' \
   -d '{"deck_id":"bazaarat","room_id":"myroom"}'
+
+# Create a secret-protected room
+curl -X POST https://example.com/ernest/api/admin/room/create \
+  -H 'Content-Type: application/json' \
+  -d '{"deck_id":"bazaarat","room_id":"private-room","secret":"open-sesame"}'
 
 # Delete a room
 curl -X POST https://example.com/ernest/api/admin/room/delete \
