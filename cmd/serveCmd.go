@@ -186,6 +186,20 @@ func (s *Server) handleRoomRoot(w http.ResponseWriter, r *http.Request) {
 		remaining = strings.TrimSuffix(remaining, "/")
 	}
 
+	// Room auth middleware: block protected endpoints if room has a secret
+	// and the user hasn't authenticated. Skip for index page and auth endpoint.
+	if existentRoom.Secret != "" {
+		adminLoggedIn := s.auth != nil && s.auth.Authenticated(r)
+		cookieValid := verifyRoomCookie(r, roomKey, existentRoom.Secret)
+		if !adminLoggedIn && !cookieValid {
+			if remaining != "/" && remaining != "" &&
+				!strings.HasSuffix(remaining, "/auth/enter") && remaining != "/auth/enter" {
+				writeJSONError(w, http.StatusForbidden, "authentication required")
+				return
+			}
+		}
+	}
+
 	switch {
 	case remaining == "/" || remaining == "":
 		s.serveRoomIndex(w, r, deck, room, roomKey)
