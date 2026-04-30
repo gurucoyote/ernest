@@ -119,10 +119,13 @@ POST /<base>/<deck>/<room>/api/draw   -> draw a card
 POST /<base>/<deck>/<room>/api/shuffle -> reshuffle
 GET  /<base>/<deck>/<room>/events     -> SSE stream
 
-Admin endpoints (require admin cookie):
-POST /<base>/admin/room/create        -> create room (body: deck_id, room_id, secret)
-POST /<base>/admin/room/delete        -> delete room
-GET  /<base>/admin/rooms              -> list rooms
+Admin endpoints (require admin cookie when auth is configured):
+POST /<base>/api/admin/room/create    -> create room (body: deck_id, room_id, secret)
+POST /<base>/api/admin/room/delete    -> delete room
+GET  /<base>/api/admin/rooms          -> list rooms
+GET  /<base>/api/admin/rooms/detail   -> list rooms with details
+POST /<base>/api/admin/room/set-secret -> set or change room secret
+POST /<base>/api/admin/room/clear-drawn -> clear drawn cards for a room
 
 Auth endpoints:
 GET  /<base>/auth/status              -> check auth state
@@ -138,9 +141,9 @@ POST /<base>/<deck>/<room>/auth/enter -> visitor enters room secret
 5.1 Admin (KleinKai-style)
 --------------------------
 - Credentials in .env: ERNEST_ADMIN_USER, ERNEST_ADMIN_PASSWORD_HASH
-- Password hash: SHA-256 with stretching (see KleinKai spec)
+- Password hash: bcrypt
 - Cookie: signed with HMAC-SHA256, HttpOnly, SameSite=Lax
-- Middleware checks cookie on admin endpoints
+- Middleware checks cookie on admin endpoints when auth is configured
 
 5.2 Visitor Room Access
 -----------------------
@@ -154,7 +157,8 @@ POST /<base>/<deck>/<room>/auth/enter -> visitor enters room secret
 5.3 Room Creation (Admin only)
 ------------------------------
 - Admin logs in via /auth/login
-- Admin POSTs to /admin/room/create with deck_id, room_id, secret
+- Admin POSTs to /api/admin/room/create with deck_id, room_id, secret
+- UI paths also use the same direct create call for secret-protected room creation
 - Room is created in-memory (v2: persisted to SQLite)
 
 
@@ -236,13 +240,13 @@ Tarot:    static/cards/tarot/RWS_Tarot_00_Fool.jpg, ...
 
 11. Acceptance Criteria
 =======================
-- [ ] All existing tests pass with generic types
-- [ ] Bazaarat deck works end-to-end (draw, shuffle, SSE)
-- [ ] No global mutable state for deck/spread/clients
-- [ ] Frontend renders Bazaarat cards via injected DECK_CONFIG
-- [ ] SSE uses envelope format {"type":"draw","payload":{...}}
-- [ ] Admin can create a room via authenticated API
-- [ ] Visitor can enter room secret and draw cards
-- [ ] Two rooms of same deck have isolated spreads
-- [ ] Code compiles, deploys, health endpoint responds
-- [ ] README updated to reflect generic architecture
+- [x] All existing tests pass with generic types
+- [x] Bazaarat deck works end-to-end (draw, shuffle, SSE)
+- [x] No global mutable state for deck/spread/clients
+- [x] Frontend renders Bazaarat cards via injected DECK_CONFIG
+- [x] SSE uses envelope format {"type":"draw","payload":{...}}
+- [x] Admin can create a room via authenticated API
+- [x] Visitor can enter room secret and draw cards
+- [x] Two rooms of same deck have isolated spreads
+- [x] Code compiles, deploys, health endpoint responds
+- [x] README updated to reflect generic architecture
