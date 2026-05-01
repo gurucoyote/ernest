@@ -455,10 +455,19 @@ func loadEnvFile(path string) {
 		}
 		key := strings.TrimSpace(parts[0])
 		value := strings.TrimSpace(parts[1])
+
+		// Security: restrict to known admin env vars.
+		if key != "ERNEST_ADMIN_USER" && key != "ERNEST_ADMIN_PASSWORD_HASH" {
+			continue
+		}
+
 		// Remove surrounding quotes if present
 		if len(value) >= 2 && ((value[0] == '"' && value[len(value)-1] == '"') || (value[0] == '\'' && value[len(value)-1] == '\'')) {
 			value = value[1 : len(value)-1]
 		}
 		os.Setenv(key, value)
+	}
+	if err := scanner.Err(); err != nil {
+		return
 	}
 }
