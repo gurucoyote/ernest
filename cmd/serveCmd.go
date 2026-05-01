@@ -189,7 +189,7 @@ func (s *Server) handleRoomRoot(w http.ResponseWriter, r *http.Request) {
 	// Room auth middleware: block protected endpoints if room has a secret
 	// and the user hasn't authenticated. Skip for index page and auth endpoint.
 	if existentRoom.Secret != "" {
-		adminLoggedIn := s.auth != nil && s.auth.Authenticated(r)
+		adminLoggedIn := s.auth != nil && s.auth.Enabled() && s.auth.Authenticated(r)
 		cookieValid := verifyRoomCookie(r, roomKey, existentRoom.Secret)
 		if !adminLoggedIn && !cookieValid {
 			if remaining != "/" && remaining != "" &&
@@ -222,7 +222,7 @@ func (s *Server) handleRoomRoot(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) serveRoomIndex(w http.ResponseWriter, r *http.Request, deck, room, roomKey string) {
 	// Check auth state
-	adminLoggedIn := s.auth != nil && s.auth.Authenticated(r)
+	adminLoggedIn := s.auth != nil && s.auth.Enabled() && s.auth.Authenticated(r)
 	roomAuthRequired := false
 	roomExists := true
 	existentRoom := s.manager.GetRoom(roomKey)

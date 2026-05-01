@@ -590,7 +590,7 @@ function hideAdminBar() {
 }
 
 function adminLogout() {
-  fetch(BASE_PATH + '/auth/logout', { method: 'POST' })
+  fetch(BASE_PATH + '/auth/logout', { method: 'POST', credentials: 'include' })
     .then(function() {
       window.location.reload();
     });
