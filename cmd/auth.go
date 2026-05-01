@@ -29,11 +29,26 @@ var (
 	ErrBadSession  = errors.New("invalid session")
 )
 
+type hashType int
+
+const (
+	hashBcrypt hashType = iota
+	hashSHA256
+)
+
+type sha256Hash struct {
+	iterations int
+	salt       []byte
+	sum        []byte
+}
+
 type AuthManager struct {
 	User       string
 	Hash       string
 	signingKey []byte
 	persistent time.Duration
+	hashType   hashType
+	sha256H    *sha256Hash
 }
 
 func authFromEnv() *AuthManager {
@@ -42,20 +57,75 @@ func authFromEnv() *AuthManager {
 	if user == "" || hash == "" {
 		return &AuthManager{}
 	}
-	if !isBcryptHash(hash) {
+
+	var ht hashType
+	var sha256H *sha256Hash
+
+	if isBcryptHash(hash) {
+		ht = hashBcrypt
+	} else if strings.HasPrefix(hash, "kk1$sha256$") {
+		var err error
+		sha256H, err = parseSHA256Hash(hash)
+		if err != nil {
+			return &AuthManager{}
+		}
+		ht = hashSHA256
+	} else {
 		return &AuthManager{}
 	}
+
 	key := sha256.Sum256([]byte("ernest:admin:session:" + hash))
 	return &AuthManager{
 		User:       user,
 		Hash:       hash,
 		signingKey: key[:],
 		persistent: sessionTTL,
+		hashType:   ht,
+		sha256H:    sha256H,
 	}
 }
 
 func isBcryptHash(s string) bool {
 	return strings.HasPrefix(s, "$2a$") || strings.HasPrefix(s, "$2b$") || strings.HasPrefix(s, "$2y$")
+}
+
+func parseSHA256Hash(hash string) (*sha256Hash, error) {
+	parts := strings.Split(hash, "$")
+	if len(parts) != 5 || parts[1] != "sha256" {
+		return nil, ErrInvalidHash
+	}
+	iters, err := strconv.Atoi(parts[2])
+	if err != nil || iters <= 0 {
+		return nil, ErrInvalidHash
+	}
+	salt, err := hex.DecodeString(parts[3])
+	if err != nil {
+		return nil, ErrInvalidHash
+	}
+	sum, err := hex.DecodeString(parts[4])
+	if err != nil {
+		return nil, ErrInvalidHash
+	}
+	return &sha256Hash{
+		iterations: iters,
+		salt:       salt,
+		sum:        sum,
+	}, nil
+}
+
+func deriveSHA256(password, salt []byte, iterations int) []byte {
+	block := make([]byte, 0, len(password)+len(salt))
+	block = append(block, password...)
+	block = append(block, salt...)
+	sum := sha256.Sum256(block)
+	out := sum[:]
+	for i := 1; i < iterations; i++ {
+		next := sha256.Sum256(out)
+		out = next[:]
+	}
+	dst := make([]byte, len(out))
+	copy(dst, out)
+	return dst
 }
 
 func (m *AuthManager) Enabled() bool {
@@ -77,7 +147,17 @@ func (m *AuthManager) VerifyPassword(username, password string) error {
 	if subtle.ConstantTimeCompare([]byte(strings.TrimSpace(username)), []byte(m.User)) != 1 {
 		return ErrBadPassword
 	}
-	if err := bcrypt.CompareHashAndPassword([]byte(m.Hash), []byte(password)); err != nil {
+	switch m.hashType {
+	case hashBcrypt:
+		if err := bcrypt.CompareHashAndPassword([]byte(m.Hash), []byte(password)); err != nil {
+			return ErrBadPassword
+		}
+	case hashSHA256:
+		got := deriveSHA256([]byte(password), m.sha256H.salt, m.sha256H.iterations)
+		if subtle.ConstantTimeCompare(got, m.sha256H.sum) != 1 {
+			return ErrBadPassword
+		}
+	default:
 		return ErrBadPassword
 	}
 	return nil
@@ -127,7 +207,7 @@ func (m *AuthManager) ClearCookie(w http.ResponseWriter, r *http.Request) {
 
 func (m *AuthManager) Authenticated(r *http.Request) bool {
 	if !m.Enabled() {
-		return true
+		return false
 	}
 	if r == nil {
 		return false
@@ -200,39 +280,7 @@ func (m *AuthManager) authUserFromCookie(raw string) string {
 	return fields[0]
 }
 
-func adminCookiePath() string {
-	if basePath == "" {
-		return "/"
-	}
-	return basePath
-}
-
-func requestIsHTTPS(r *http.Request) bool {
-	if r == nil {
-		return false
-	}
-	if r.TLS != nil {
-		return true
-	}
-	if strings.EqualFold(strings.TrimSpace(r.Header.Get("X-Forwarded-Proto")), "https") {
-		return true
-	}
-	for _, part := range strings.Split(r.Header.Get("Forwarded"), ";") {
-		part = strings.TrimSpace(part)
-		if len(part) > 6 && strings.EqualFold(part[:6], "proto=") && strings.EqualFold(strings.Trim(part[6:], "\""), "https") {
-			return true
-		}
-	}
-	return false
-}
-
-func sign(key []byte, payload string) []byte {
-	mac := hmac.New(sha256.New, key)
-	_, _ = mac.Write([]byte(payload))
-	return mac.Sum(nil)
-}
-
-// Room auth helpers
+// --- Room auth helpers ---
 
 func roomCookieName(roomKey string) string {
 	return roomCookiePrefix + strings.ReplaceAll(roomKey, "/", "_")
@@ -321,4 +369,36 @@ func clearRoomCookie(w http.ResponseWriter, r *http.Request, roomKey string) {
 		MaxAge:   -1,
 		Expires:  time.Unix(0, 0),
 	})
+}
+
+func adminCookiePath() string {
+	if basePath == "" {
+		return "/"
+	}
+	return basePath
+}
+
+func requestIsHTTPS(r *http.Request) bool {
+	if r == nil {
+		return false
+	}
+	if r.TLS != nil {
+		return true
+	}
+	if strings.EqualFold(strings.TrimSpace(r.Header.Get("X-Forwarded-Proto")), "https") {
+		return true
+	}
+	for _, part := range strings.Split(r.Header.Get("Forwarded"), ";") {
+		part = strings.TrimSpace(part)
+		if len(part) > 6 && strings.EqualFold(part[:6], "proto=") && strings.EqualFold(strings.Trim(part[6:], "\""), "https") {
+			return true
+		}
+	}
+	return false
+}
+
+func sign(key []byte, payload string) []byte {
+	mac := hmac.New(sha256.New, key)
+	_, _ = mac.Write([]byte(payload))
+	return mac.Sum(nil)
 }
