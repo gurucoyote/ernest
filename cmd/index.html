@@ -807,7 +807,7 @@ function loadRoomDetails() {
 function populateDeckSelect() {
   var sel = document.getElementById('createDeck');
   sel.innerHTML = '';
-  Object.keys(DECK_IDS).forEach(function(deck) {
+  DECK_IDS.forEach(function(deck) {
     var opt = document.createElement('option');
     opt.value = deck;
     opt.textContent = deck;
