@@ -1,11 +1,13 @@
 package cmd
 
 import (
+	"bufio"
 	"embed"
 	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -47,6 +49,9 @@ func startServer() {
 	}
 
 	mux := http.NewServeMux()
+
+	// Load .env file if present (before auth setup so env vars take effect)
+	loadEnvFile("/app/.env")
 
 	srv := &Server{manager: manager, auth: authFromEnv()}
 
@@ -428,3 +433,32 @@ var (
 	//go:embed index.html
 	templateFS embed.FS
 )
+
+// loadEnvFile reads KEY=VALUE lines from path and sets them as env vars.
+// Ignores comments, blank lines, and lines without '='.
+func loadEnvFile(path string) {
+	f, err := os.Open(path)
+	if err != nil {
+		return // file not present is fine
+	}
+	defer f.Close()
+
+	scanner := bufio.NewScanner(f)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		parts := strings.SplitN(line, "=", 2)
+		if len(parts) != 2 {
+			continue
+		}
+		key := strings.TrimSpace(parts[0])
+		value := strings.TrimSpace(parts[1])
+		// Remove surrounding quotes if present
+		if len(value) >= 2 && ((value[0] == '"' && value[len(value)-1] == '"') || (value[0] == '\'' && value[len(value)-1] == '\'')) {
+			value = value[1 : len(value)-1]
+		}
+		os.Setenv(key, value)
+	}
+}
