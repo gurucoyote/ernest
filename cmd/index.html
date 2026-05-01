@@ -282,6 +282,20 @@ h1 {
   color: #e94560;
 }
 
+#adminLoginLink {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  color: #888;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: underline;
+  z-index: 200;
+}
+#adminLoginLink:hover {
+  color: #e94560;
+}
+
 #errorMsg {
   color: #e94560;
   background: #1a1a2e;
@@ -343,6 +357,9 @@ h1 {
   </div>
 </div>
 </div>
+
+<!-- Admin login link for non-logged-in users -->
+<div id="adminLoginLink" onclick="showAdminLoginOverlay()">Admin Login</div>
 
 <h1>Bazaarat Cards</h1>
 
@@ -740,17 +757,20 @@ function removeOverlay() {
 (function() {
   if (ADMIN_LOGGED_IN) {
     showAdminBar();
+    document.getElementById('adminLoginLink').style.display = 'none';
     if (ROOM_AUTH_REQUIRED) {
       showRoomSecretOverlay();
     }
     if (!ROOM_EXISTS) {
       showCreateRoomOverlay();
     }
-  } else if (ROOM_AUTH_REQUIRED) {
-    showRoomSecretOverlay();
-  } else if (!ROOM_EXISTS) {
-    // Not admin, no secret required, but room doesn't exist
-    hideControlsAndShowError('Room does not exist.');
+  } else {
+    if (ROOM_AUTH_REQUIRED) {
+      showRoomSecretOverlay();
+    } else if (!ROOM_EXISTS) {
+      // Not admin, no secret required, but room doesn't exist
+      hideControlsAndShowError('Room does not exist.');
+    }
   }
 })();
 
