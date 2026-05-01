@@ -68,8 +68,14 @@ go run . serve --port 8080 --base-path /ernest
 ```
 
 ### Admin setup (optional)
-
 To enable admin authentication, set these environment variables:
+
+In Docker deployments, the server also loads an optional env file at /app/.env (only these keys are accepted):
+- ERNEST_ADMIN_USER
+- ERNEST_ADMIN_PASSWORD_HASH
+
+Notes:
+- Credentials must never be committed to git.
 
 ```bash
 # Generate a bcrypt password hash
