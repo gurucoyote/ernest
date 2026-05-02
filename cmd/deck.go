@@ -51,15 +51,22 @@ type Deck struct {
 	Config DeckConfig
 }
 
+// AvailableSlot represents one position in the available pile.
+// Orientation is determined at shuffle/create time, not at draw time.
+type AvailableSlot struct {
+	CardID      string `json:"card_id"`
+	Orientation string `json:"orientation"` // "upright" | "reversed"
+}
+
 // Room holds the state for a single game room
 type Room struct {
-	spread    []DrawnCard
-	available []Card
-	clients   map[chan DrawnCard]bool
-	deckName  string
-	Secret    string // empty = open room, non-empty = requires secret to enter
-	mu        sync.Mutex
-	clientsMu sync.Mutex
+	spread        []DrawnCard
+	availableSlots []AvailableSlot
+	clients       map[chan DrawnCard]bool
+	deckName      string
+	Secret        string // empty = open room, non-empty = requires secret to enter
+	mu            sync.Mutex
+	clientsMu     sync.Mutex
 }
 
 // RoomManager manages multiple rooms and decks
@@ -100,10 +107,10 @@ func (m *RoomManager) CreateRoom(name string, deckName string) error {
 	}
 
 	room := &Room{
-		spread:    make([]DrawnCard, 0),
-		available: shuffleCards(deck.Cards),
-		clients:   make(map[chan DrawnCard]bool),
-		deckName:  deckName,
+		spread:         make([]DrawnCard, 0),
+		availableSlots: shuffleCardsToSlots(deck.Cards),
+		clients:        make(map[chan DrawnCard]bool),
+		deckName:       deckName,
 	}
 	key := deckName + "/" + name
 	m.rooms[key] = room
@@ -175,28 +182,33 @@ func (m *RoomManager) DrawCard(roomName, userName, question string) (DrawnCard, 
 	deck := m.decks[room.deckName]
 	m.mu.RUnlock()
 
-	if len(room.available) == 0 {
+	if len(room.availableSlots) == 0 {
 		if deck == nil {
 			return DrawnCard{}, fmt.Errorf("no deck available")
 		}
-		room.available = shuffleCards(deck.Cards)
-		fmt.Printf("Deck reshuffled: %d cards\n", len(room.available))
+		room.availableSlots = shuffleCardsToSlots(deck.Cards)
+		fmt.Printf("Deck reshuffled: %d cards\n", len(room.availableSlots))
 	}
 
-	card := room.available[0]
-	room.available = room.available[1:]
+	slot := room.availableSlots[0]
+	room.availableSlots = room.availableSlots[1:]
 
-	// Determine orientation
-	orientation := "upright"
-	isDragon := false
-	if meta, ok := card.Meta["is_dragon"]; ok {
-		isDragon = meta.(bool)
-	}
-	if !isDragon {
-		if rand.Intn(2) == 1 {
-			orientation = "reversed"
+	// Look up the full card from the deck
+	var card Card
+	found := false
+	for _, c := range deck.Cards {
+		if c.ID == slot.CardID {
+			card = c
+			found = true
+			break
 		}
 	}
+	if !found {
+		return DrawnCard{}, fmt.Errorf("card %q not found in deck %q", slot.CardID, deck.Config.ID)
+	}
+
+	// Use pre-assigned orientation from the slot
+	orientation := slot.Orientation
 
 	drawn := DrawnCard{
 		Card:          card,
@@ -253,7 +265,7 @@ func (m *RoomManager) ShuffleRoom(roomName string) {
 	}
 
 	room.mu.Lock()
-	room.available = shuffleCards(deck.Cards)
+	room.availableSlots = shuffleCardsToSlots(deck.Cards)
 	room.spread = nil
 	room.mu.Unlock()
 }
@@ -371,7 +383,43 @@ func (m *RoomManager) VerifyRoomSecret(roomKey, secret string) bool {
 	return room.Secret == secret
 }
 
-// shuffleCards returns a shuffled copy of the given cards
+// shuffleCardsToSlots returns a shuffled slice of AvailableSlots from the given cards.
+// Orientation is determined at shuffle time:
+//   - is_dragon cards always get "upright"
+//   - all other cards get 50/50 random
+func shuffleCardsToSlots(cards []Card) []AvailableSlot {
+	slots := make([]AvailableSlot, len(cards))
+	for i, c := range cards {
+		slots[i] = AvailableSlot{CardID: c.ID}
+	}
+	rand.Shuffle(len(slots), func(i, j int) {
+		slots[i], slots[j] = slots[j], slots[i]
+	})
+	// Assign orientations based on each slot's card
+	for i, slot := range slots {
+		isDragon := false
+		for _, c := range cards {
+			if c.ID == slot.CardID {
+				if meta, ok := c.Meta["is_dragon"]; ok {
+					isDragon, _ = meta.(bool)
+				}
+				break
+			}
+		}
+		if isDragon {
+			slots[i].Orientation = "upright"
+		} else {
+			if rand.Intn(2) == 1 {
+				slots[i].Orientation = "reversed"
+			} else {
+				slots[i].Orientation = "upright"
+			}
+		}
+	}
+	return slots
+}
+
+// shuffleCards returns a shuffled copy of the given cards (kept for backward compat and potential non-SQLite use)
 func shuffleCards(cards []Card) []Card {
 	shuffled := make([]Card, len(cards))
 	copy(shuffled, cards)

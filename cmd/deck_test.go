@@ -47,8 +47,8 @@ func TestCreateRoom(t *testing.T) {
 	if room == nil {
 		t.Fatal("room not found after creation")
 	}
-	if len(room.available) != 1 {
-		t.Errorf("expected 1 available card, got %d", len(room.available))
+	if len(room.availableSlots) != 1 {
+		t.Errorf("expected 1 available slot, got %d", len(room.availableSlots))
 	}
 }
 
@@ -194,6 +194,61 @@ func TestRoomManagerDragonAlwaysUpright(t *testing.T) {
 		}
 		if card.Orientation != "upright" {
 			t.Fatalf("dragon orientation = %q on draw %d, want upright", card.Orientation, i+1)
+		}
+	}
+}
+
+// TestAvailableSlotOrientationAtShuffle verifies that orientation is determined
+// at shuffle/create time and stored in the slot, not at draw time.
+func TestAvailableSlotOrientationAtShuffle(t *testing.T) {
+	rm := NewRoomManager()
+	cards := []Card{
+		{ID: "1", Name: "Normal1", Number: "01", Meta: map[string]interface{}{"is_dragon": false}},
+		{ID: "2", Name: "Normal2", Number: "02", Meta: map[string]interface{}{"is_dragon": false}},
+		{ID: "3", Name: "Dragon", Number: "d", Meta: map[string]interface{}{"is_dragon": true}},
+	}
+	rm.RegisterDeck("d", cards, DeckConfig{})
+	rm.CreateRoom("r", "d")
+
+	room := rm.GetRoom("d/r")
+	if room == nil {
+		t.Fatal("room not found")
+	}
+	if len(room.availableSlots) != 3 {
+		t.Fatalf("expected 3 slots, got %d", len(room.availableSlots))
+	}
+
+	// All slots must have orientations already set
+	for i, slot := range room.availableSlots {
+		if slot.Orientation != "upright" && slot.Orientation != "reversed" {
+			t.Errorf("slot %d has invalid orientation %q", i, slot.Orientation)
+		}
+	}
+
+	// Dragon card must have upright orientation regardless of shuffle position
+	dragonSlot := -1
+	for i, slot := range room.availableSlots {
+		if slot.CardID == "3" {
+			dragonSlot = i
+			break
+		}
+	}
+	if dragonSlot < 0 {
+		t.Fatal("dragon card slot not found")
+	}
+	if room.availableSlots[dragonSlot].Orientation != "upright" {
+		t.Errorf("dragon slot orientation = %q, want upright", room.availableSlots[dragonSlot].Orientation)
+	}
+
+	// Verify the same behavior survives a shuffle
+	rm.ShuffleRoom("d/r")
+	room = rm.GetRoom("d/r")
+	for i, slot := range room.availableSlots {
+		if slot.Orientation != "upright" && slot.Orientation != "reversed" {
+			t.Errorf("after shuffle, slot %d has invalid orientation %q", i, slot.Orientation)
+		}
+		if slot.CardID == "3" && slot.Orientation != "upright" {
+			t.Errorf("after shuffle, dragon slot orientation = %q, want upright", slot.Orientation)
 		}
 	}
 }
