@@ -1,7 +1,9 @@
 package cmd
 
 import (
+	"context"
 	"fmt"
+	"log"
 	"math/rand"
 	"sort"
 	"strings"
@@ -71,9 +73,10 @@ type Room struct {
 
 // RoomManager manages multiple rooms and decks
 type RoomManager struct {
-	rooms map[string]*Room
-	decks map[string]*Deck
-	mu    sync.RWMutex
+	rooms       map[string]*Room
+	decks       map[string]*Deck
+	mu          sync.RWMutex
+	persistence *RoomPersistence
 }
 
 // DeckLoader is the interface for loading card decks
@@ -87,6 +90,62 @@ func NewRoomManager() *RoomManager {
 		rooms: make(map[string]*Room),
 		decks: make(map[string]*Deck),
 	}
+}
+
+// DeckExists implements the DeckRegistry interface for persistence loading.
+func (m *RoomManager) DeckExists(deckID string) bool {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	_, ok := m.decks[deckID]
+	return ok
+}
+
+// GetDeckCardIDs implements the DeckRegistry interface for persistence loading.
+// Returns the card IDs for a given deck in their original order.
+func (m *RoomManager) GetDeckCardIDs(deckID string) []string {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	deck, ok := m.decks[deckID]
+	if !ok {
+		return nil
+	}
+	ids := make([]string, len(deck.Cards))
+	for i, c := range deck.Cards {
+		ids[i] = c.ID
+	}
+	return ids
+}
+
+// SetPersistence attaches a persistence adapter to the manager.
+func (m *RoomManager) SetPersistence(rp *RoomPersistence) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.persistence = rp
+}
+
+// LoadRooms reconstructs rooms from persisted state. Called during startup
+// after all decks have been registered. No RNG/shuffle is performed; state
+// is derived deterministically from the loaded room_state records.
+func (m *RoomManager) LoadRooms(ctx context.Context, states []LoadedRoomState) error {
+	for _, s := range states {
+		m.mu.Lock()
+		if _, ok := m.decks[s.DeckID]; !ok {
+			m.mu.Unlock()
+			log.Printf("load rooms: deck %q not found for room %q, skipping", s.DeckID, s.RoomKey)
+			continue
+		}
+		room := &Room{
+			spread:         s.Spread,
+			availableSlots: s.Slots,
+			clients:        make(map[chan DrawnCard]bool),
+			deckName:       s.DeckID,
+			Secret:         s.Secret,
+		}
+		m.rooms[s.RoomKey] = room
+		m.mu.Unlock()
+	}
+	log.Printf("load rooms: reconstructed %d rooms from persistence", len(states))
+	return nil
 }
 
 // RegisterDeck registers a loaded deck under a name

@@ -1,9 +1,11 @@
 package cmd
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 
 	"github.com/spf13/cobra"
 )
@@ -89,8 +91,9 @@ func Execute() {
 }
 
 var (
-	manager  *RoomManager
-	xlsxFile = "cards.xlsx"
+	manager     *RoomManager
+	persistence *RoomPersistence
+	xlsxFile    = "cards.xlsx"
 )
 
 func init() {
@@ -109,8 +112,40 @@ func initManager() error {
 		return fmt.Errorf("failed to load deck: %v", err)
 	}
 	manager.RegisterDeck("bazaarat", cards, config)
-	if err := manager.CreateRoom("default", "bazaarat"); err != nil {
-		return fmt.Errorf("failed to create default room: %v", err)
+
+	// Initialize persistence and load existing rooms
+	// Use ERNEST_DB_PATH env var if available, otherwise default
+	dbPath := os.Getenv("ERNEST_DB_PATH")
+	if dbPath == "" {
+		dbPath = "/app/.ernest/ernest.sqlite"
+	}
+
+	rp := NewRoomPersistence()
+	ctx := context.Background()
+	if err := rp.Init(ctx, dbPath); err != nil {
+		// Persistence init failure is non-fatal — log and continue with in-memory only
+		absPath, _ := filepath.Abs(dbPath)
+		log.Printf("persistence: init failed (%v); continuing without persistence db=%s", err, absPath)
+	} else {
+		persistence = rp
+		manager.SetPersistence(rp)
+
+		// Load all persisted rooms (requires deck registry to be valid first)
+		states, err := rp.LoadAllRooms(ctx, manager)
+		if err != nil {
+			log.Printf("persistence: LoadAllRooms failed: %v", err)
+		} else if len(states) > 0 {
+			if err := manager.LoadRooms(ctx, states); err != nil {
+				log.Printf("persistence: LoadRooms failed: %v", err)
+			}
+		}
+	}
+
+	// Create default room only if it doesn't already exist from persistence
+	if manager.GetRoom("bazaarat/default") == nil {
+		if err := manager.CreateRoom("default", "bazaarat"); err != nil {
+			return fmt.Errorf("failed to create default room: %v", err)
+		}
 	}
 	fmt.Printf("Deck loaded: %d cards\n", len(cards))
 	return nil
