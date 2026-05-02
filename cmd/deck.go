@@ -155,7 +155,9 @@ func (m *RoomManager) RegisterDeck(name string, cards []Card, config DeckConfig)
 	m.decks[name] = &Deck{Cards: cards, Config: config}
 }
 
-// CreateRoom creates a new room using the named deck
+// CreateRoom creates a new room using the named deck.
+// If persistence is attached, writes to DB under m.mu.
+// On DB error: removes room from map (undo) and returns error (fail-fast).
 func (m *RoomManager) CreateRoom(name string, deckName string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -173,6 +175,20 @@ func (m *RoomManager) CreateRoom(name string, deckName string) error {
 	}
 	key := deckName + "/" + name
 	m.rooms[key] = room
+
+	// Persistence write (fail-fast with undo)
+	if m.persistence != nil {
+		availableJSON, spreadJSON, jsonErr := roomStateJSON(room, deckName)
+		if jsonErr != nil {
+			delete(m.rooms, key)
+			return fmt.Errorf("serialize room state: %w", jsonErr)
+		}
+		if err := m.persistence.CreateRoomState(context.Background(), key, deckName, name, room.Secret, availableJSON, spreadJSON); err != nil {
+			delete(m.rooms, key) // undo
+			return err
+		}
+	}
+
 	return nil
 }
 
@@ -188,14 +204,28 @@ func (m *RoomManager) GetRoomByDeck(deckID, roomID string) *Room {
 	return m.GetRoom(deckID + "/" + roomID)
 }
 
-// DeleteRoom removes a room by name
+// DeleteRoom removes a room by name.
+// If persistence is attached, writes to DB under m.mu.
+// On DB error: restores room in map (undo) and returns error (fail-fast).
 func (m *RoomManager) DeleteRoom(name string) error {
 	m.mu.Lock()
-	defer m.mu.Unlock()
-	if _, ok := m.rooms[name]; !ok {
+	room, ok := m.rooms[name]
+	if !ok {
+		m.mu.Unlock()
 		return fmt.Errorf("room %q not found", name)
 	}
+	// Snapshot room for undo
 	delete(m.rooms, name)
+
+	// Persistence delete (fail-fast with undo)
+	if m.persistence != nil {
+		if err := m.persistence.DeleteRoomState(context.Background(), name); err != nil {
+			m.rooms[name] = room // undo
+			m.mu.Unlock()
+			return err
+		}
+	}
+	m.mu.Unlock()
 	return nil
 }
 
@@ -279,6 +309,16 @@ func (m *RoomManager) DrawCard(roomName, userName, question string) (DrawnCard, 
 
 	room.spread = append(room.spread, drawn)
 
+	// Persistence update (best-effort: log but don't fail)
+	if m.persistence != nil {
+		availableJSON, spreadJSON, jsonErr := roomStateJSON(room, room.deckName)
+		if jsonErr != nil {
+			log.Printf("persistence: serialize room state for draw failed (best-effort): %v", jsonErr)
+		} else if err := m.persistence.UpdateRoomState(context.Background(), roomName, availableJSON, spreadJSON); err != nil {
+			log.Printf("persistence: update after draw failed (best-effort): %v", err)
+		}
+	}
+
 	// Broadcast to SSE clients
 	room.clientsMu.Lock()
 	for clientChan := range room.clients {
@@ -327,6 +367,18 @@ func (m *RoomManager) ShuffleRoom(roomName string) {
 	room.availableSlots = shuffleCardsToSlots(deck.Cards)
 	room.spread = nil
 	room.mu.Unlock()
+
+	// Persistence update (best-effort)
+	if m.persistence != nil {
+		room.mu.Lock()
+		availableJSON, spreadJSON, jsonErr := roomStateJSON(room, room.deckName)
+		if jsonErr != nil {
+			log.Printf("persistence: serialize room state for shuffle failed (best-effort): %v", jsonErr)
+		} else if err := m.persistence.UpdateRoomState(context.Background(), roomName, availableJSON, spreadJSON); err != nil {
+			log.Printf("persistence: update after shuffle failed (best-effort): %v", err)
+		}
+		room.mu.Unlock()
+	}
 }
 
 // ListDrawnCards returns the drawn cards for a room
@@ -372,7 +424,9 @@ func (m *RoomManager) GetDeckConfig(deckName string) (DeckConfig, bool) {
 	return DeckConfig{}, false
 }
 
-// SetRoomSecret sets or clears a secret for a room
+// SetRoomSecret sets or clears a secret for a room.
+// If persistence is attached, writes to DB under room.mu.
+// On DB error: rolls back secret in memory (undo) and returns error (fail-fast).
 func (m *RoomManager) SetRoomSecret(roomKey, secret string) error {
 	m.mu.RLock()
 	room := m.rooms[roomKey]
@@ -381,7 +435,17 @@ func (m *RoomManager) SetRoomSecret(roomKey, secret string) error {
 		return fmt.Errorf("room %q not found", roomKey)
 	}
 	room.mu.Lock()
+	oldSecret := room.Secret
 	room.Secret = secret
+
+	// Persistence write (fail-fast with undo)
+	if m.persistence != nil {
+		if err := m.persistence.SetRoomSecretState(context.Background(), roomKey, secret); err != nil {
+			room.Secret = oldSecret // undo
+			room.mu.Unlock()
+			return err
+		}
+	}
 	room.mu.Unlock()
 	return nil
 }
@@ -413,6 +477,7 @@ func (m *RoomManager) GetRoomDetails(roomKey string) map[string]interface{} {
 }
 
 // ClearDrawnCards clears drawn cards but preserves the available deck state.
+// If persistence is attached, writes to DB (best-effort).
 func (m *RoomManager) ClearDrawnCards(roomKey string) error {
 	m.mu.RLock()
 	room := m.rooms[roomKey]
@@ -422,6 +487,16 @@ func (m *RoomManager) ClearDrawnCards(roomKey string) error {
 	}
 	room.mu.Lock()
 	room.spread = nil
+
+	// Persistence update (best-effort)
+	if m.persistence != nil {
+		availableJSON, spreadJSON, jsonErr := roomStateJSON(room, room.deckName)
+		if jsonErr != nil {
+			log.Printf("persistence: serialize room state for clear failed (best-effort): %v", jsonErr)
+		} else if err := m.persistence.UpdateRoomState(context.Background(), roomKey, availableJSON, spreadJSON); err != nil {
+			log.Printf("persistence: update after clear failed (best-effort): %v", err)
+		}
+	}
 	room.mu.Unlock()
 	return nil
 }
@@ -440,6 +515,25 @@ func (m *RoomManager) VerifyRoomSecret(roomKey, secret string) bool {
 		return true // open room
 	}
 	return room.Secret == secret
+}
+
+// roomKey builds the persistence key from deck and room IDs.
+func roomKey(deckID, roomID string) string {
+	return deckID + "/" + roomID
+}
+
+// roomStateJSON produces the available_json and spread_json strings from a Room.
+// This is the single helper used by all persistence update/create calls (Task 7).
+func roomStateJSON(room *Room, deckID string) (availableJSON, spreadJSON string, err error) {
+	availableJSON, err = SerializeAvailableSlots(room.availableSlots)
+	if err != nil {
+		return "", "", fmt.Errorf("serialize available slots: %w", err)
+	}
+	spreadJSON, err = SerializeSpread(room.spread)
+	if err != nil {
+		return "", "", fmt.Errorf("serialize spread: %w", err)
+	}
+	return availableJSON, spreadJSON, nil
 }
 
 // shuffleCardsToSlots returns a shuffled slice of AvailableSlots from the given cards.
