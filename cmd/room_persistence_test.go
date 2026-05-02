@@ -702,6 +702,44 @@ func TestDrawCard_LoggedError_Persists(t *testing.T) {
 	}
 }
 
+func TestDrawCard_InvalidSlotCardDoesNotConsumeSlot(t *testing.T) {
+	t.Parallel()
+	rm := NewRoomManager()
+	rm.RegisterDeck("d", []Card{
+		{ID: "c1", Name: "Card 1", Number: "01"},
+	}, DeckConfig{})
+	if err := rm.CreateRoom("r", "d"); err != nil {
+		t.Fatalf("CreateRoom failed: %v", err)
+	}
+
+	room := rm.GetRoom("d/r")
+	if room == nil {
+		t.Fatal("room not found")
+	}
+
+	room.mu.Lock()
+	room.availableSlots = []AvailableSlot{{CardID: "missing", Orientation: "upright"}}
+	room.mu.Unlock()
+
+	_, err := rm.DrawCard("d/r", "alice", "q?")
+	if err == nil {
+		t.Fatal("DrawCard should fail for unknown card ID in slot")
+	}
+
+	room = rm.GetRoom("d/r")
+	room.mu.Lock()
+	defer room.mu.Unlock()
+	if len(room.availableSlots) != 1 {
+		t.Fatalf("availableSlots = %d, want 1 after failed draw", len(room.availableSlots))
+	}
+	if room.availableSlots[0].CardID != "missing" {
+		t.Fatalf("remaining slot CardID = %q, want missing", room.availableSlots[0].CardID)
+	}
+	if len(room.spread) != 0 {
+		t.Fatalf("spread = %d, want 0 after failed draw", len(room.spread))
+	}
+}
+
 func TestShuffleRoom_LoggedError_Persists(t *testing.T) {
 	t.Parallel()
 	rp := newTestPersistence(t)

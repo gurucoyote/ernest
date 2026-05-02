@@ -3,7 +3,6 @@ package cmd
 import (
 	"encoding/json"
 	"fmt"
-	"log"
 	"net/http"
 )
 
@@ -168,15 +167,24 @@ func (s *Server) handleCreateRoom(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := s.manager.CreateRoom(req.RoomID, req.DeckID); err != nil {
-		writeJSONError(w, http.StatusBadRequest, err.Error())
+		if isPersistenceError(err) {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+		} else {
+			writeJSONError(w, http.StatusBadRequest, err.Error())
+		}
 		return
 	}
 
-	// Set secret if provided
 	if req.Secret != "" {
 		roomKey := req.DeckID + "/" + req.RoomID
 		if err := s.manager.SetRoomSecret(roomKey, req.Secret); err != nil {
-			log.Printf("Room %s created but SetRoomSecret failed: %v", roomKey, err)
+			_ = s.manager.DeleteRoom(roomKey)
+			if isPersistenceError(err) {
+				writeJSONError(w, http.StatusInternalServerError, err.Error())
+			} else {
+				writeJSONError(w, http.StatusBadRequest, err.Error())
+			}
+			return
 		}
 	}
 
@@ -206,7 +214,11 @@ func (s *Server) handleDeleteRoom(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := s.manager.DeleteRoom(req.RoomID); err != nil {
-		writeJSONError(w, http.StatusNotFound, err.Error())
+		if isPersistenceError(err) {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+		} else {
+			writeJSONError(w, http.StatusNotFound, err.Error())
+		}
 		return
 	}
 
@@ -281,7 +293,11 @@ func (s *Server) handleAdminSetSecret(w http.ResponseWriter, r *http.Request) {
 
 	roomKey := req.DeckID + "/" + req.RoomID
 	if err := s.manager.SetRoomSecret(roomKey, req.Secret); err != nil {
-		writeJSONError(w, http.StatusNotFound, err.Error())
+		if isPersistenceError(err) {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+		} else {
+			writeJSONError(w, http.StatusNotFound, err.Error())
+		}
 		return
 	}
 

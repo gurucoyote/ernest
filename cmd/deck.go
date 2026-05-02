@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"math/rand"
@@ -77,6 +78,21 @@ type RoomManager struct {
 	decks       map[string]*Deck
 	mu          sync.RWMutex
 	persistence *RoomPersistence
+}
+
+var (
+	errPersistenceFailure = errors.New("persistence failure")
+)
+
+func wrapPersistenceError(err error) error {
+	if err == nil {
+		return nil
+	}
+	return fmt.Errorf("%w: %v", errPersistenceFailure, err)
+}
+
+func isPersistenceError(err error) bool {
+	return errors.Is(err, errPersistenceFailure)
 }
 
 // DeckLoader is the interface for loading card decks
@@ -181,11 +197,11 @@ func (m *RoomManager) CreateRoom(name string, deckName string) error {
 		availableJSON, spreadJSON, jsonErr := roomStateJSON(room, deckName)
 		if jsonErr != nil {
 			delete(m.rooms, key)
-			return fmt.Errorf("serialize room state: %w", jsonErr)
+			return wrapPersistenceError(fmt.Errorf("serialize room state: %w", jsonErr))
 		}
 		if err := m.persistence.CreateRoomState(context.Background(), key, deckName, name, room.Secret, availableJSON, spreadJSON); err != nil {
 			delete(m.rooms, key) // undo
-			return err
+			return wrapPersistenceError(err)
 		}
 	}
 
@@ -222,7 +238,7 @@ func (m *RoomManager) DeleteRoom(name string) error {
 		if err := m.persistence.DeleteRoomState(context.Background(), name); err != nil {
 			m.rooms[name] = room // undo
 			m.mu.Unlock()
-			return err
+			return wrapPersistenceError(err)
 		}
 	}
 	m.mu.Unlock()
@@ -280,9 +296,8 @@ func (m *RoomManager) DrawCard(roomName, userName, question string) (DrawnCard, 
 	}
 
 	slot := room.availableSlots[0]
-	room.availableSlots = room.availableSlots[1:]
 
-	// Look up the full card from the deck
+	// Look up the full card from the deck before consuming the slot
 	var card Card
 	found := false
 	for _, c := range deck.Cards {
@@ -295,6 +310,8 @@ func (m *RoomManager) DrawCard(roomName, userName, question string) (DrawnCard, 
 	if !found {
 		return DrawnCard{}, fmt.Errorf("card %q not found in deck %q", slot.CardID, deck.Config.ID)
 	}
+
+	room.availableSlots = room.availableSlots[1:]
 
 	// Use pre-assigned orientation from the slot
 	orientation := slot.Orientation
@@ -443,7 +460,7 @@ func (m *RoomManager) SetRoomSecret(roomKey, secret string) error {
 		if err := m.persistence.SetRoomSecretState(context.Background(), roomKey, secret); err != nil {
 			room.Secret = oldSecret // undo
 			room.mu.Unlock()
-			return err
+			return wrapPersistenceError(err)
 		}
 	}
 	room.mu.Unlock()
