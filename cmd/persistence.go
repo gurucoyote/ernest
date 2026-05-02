@@ -14,12 +14,12 @@ import (
 // RoomPersistence defines the SQLite persistence adapter for rooms.
 //
 // Design principles (per spec):
-// - Go-native SQLite via modernc.org/sqlite (no CGO).
-// - DB writes happen within the caller's room.mu critical section.
-// - fail-fast for CreateRoom, DeleteRoom, SetRoomSecret.
-// - best-effort for Draw, Shuffle, ClearDrawn.
-// - Restart self-healing: LoadAllRooms derives state deterministically
-//   from DB and deck registry; no shuffle/create RNG during load.
+//   - Go-native SQLite via modernc.org/sqlite (no CGO).
+//   - DB writes happen within the caller's room.mu critical section.
+//   - fail-fast for CreateRoom, DeleteRoom, SetRoomSecret.
+//   - best-effort for Draw, Shuffle, ClearDrawn.
+//   - Restart self-healing: LoadAllRooms derives state deterministically
+//     from DB and deck registry; no shuffle/create RNG during load.
 type RoomPersistence struct {
 	db *sql.DB
 }
@@ -76,7 +76,7 @@ func (rp *RoomPersistence) Close() error {
 func (rp *RoomPersistence) ensureSchema(ctx context.Context) error {
 	query := `
 	CREATE TABLE IF NOT EXISTS room_state (
-		room_key TEXT PRIMARY KEY,
+		room_key TEXT PRIMARY KEY NOT NULL,
 		deck_id TEXT NOT NULL,
 		room_id TEXT NOT NULL,
 		secret TEXT NOT NULL DEFAULT '',

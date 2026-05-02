@@ -22,6 +22,100 @@ func TestPersistenceInit_CreatesSchema(t *testing.T) {
 	}
 }
 
+// TestPersistenceInit_SchemaMatchesSpec verifies that the room_state table
+// has the exact columns specified in docs/persistence-sqlite-spec.md Section 3:
+//
+//	room_key TEXT PRIMARY KEY
+//	deck_id TEXT NOT NULL
+//	room_id TEXT NOT NULL
+//	secret TEXT NOT NULL
+//	available_json TEXT NOT NULL
+//	spread_json TEXT NOT NULL
+//	created_at TEXT NOT NULL
+//	updated_at TEXT NOT NULL
+func TestPersistenceInit_SchemaMatchesSpec(t *testing.T) {
+	t.Parallel()
+	dbPath := t.TempDir() + "/test_schema.sqlite"
+
+	rp := NewRoomPersistence()
+	defer rp.Close()
+
+	ctx := context.Background()
+	if err := rp.Init(ctx, dbPath); err != nil {
+		t.Fatalf("Init failed: %v", err)
+	}
+
+	// Verify the table exists
+	var tableName string
+	err := rp.db.QueryRowContext(ctx,
+		"SELECT name FROM sqlite_master WHERE type='table' AND name='room_state'").Scan(&tableName)
+	if err != nil {
+		t.Fatalf("room_state table not found: %v", err)
+	}
+	if tableName != "room_state" {
+		t.Fatalf("table name = %q, want 'room_state'", tableName)
+	}
+
+	// Verify column count and names via PRAGMA table_info
+	rows, err := rp.db.QueryContext(ctx, "PRAGMA table_info(room_state)")
+	if err != nil {
+		t.Fatalf("PRAGMA table_info failed: %v", err)
+	}
+	defer rows.Close()
+
+	expectedColumns := map[string]string{
+		"room_key":       "TEXT",
+		"deck_id":        "TEXT",
+		"room_id":        "TEXT",
+		"secret":         "TEXT",
+		"available_json": "TEXT",
+		"spread_json":    "TEXT",
+		"created_at":     "TEXT",
+		"updated_at":     "TEXT",
+	}
+
+	foundColumns := make(map[string]bool)
+	for rows.Next() {
+		var cid int
+		var name, colType string
+		var notNull int
+		var defaultValue interface{}
+		var pk int
+
+		if err := rows.Scan(&cid, &name, &colType, &notNull, &defaultValue, &pk); err != nil {
+			t.Fatalf("PRAGMA row scan failed: %v", err)
+		}
+
+		expectedType, ok := expectedColumns[name]
+		if !ok {
+			t.Errorf("unexpected column: %s (type=%s)", name, colType)
+			continue
+		}
+		if colType != expectedType {
+			t.Errorf("column %s type = %q, want %q", name, colType, expectedType)
+		}
+		if notNull != 1 {
+			t.Errorf("column %s NOT NULL = %d, want 1", name, notNull)
+		}
+		foundColumns[name] = true
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatalf("PRAGMA iteration failed: %v", err)
+	}
+
+	// Verify all expected columns are present
+	for col := range expectedColumns {
+		if !foundColumns[col] {
+			t.Errorf("missing column: %s", col)
+		}
+	}
+
+	// Verify the count matches
+	if len(foundColumns) != len(expectedColumns) {
+		t.Errorf("found %d columns, want %d", len(foundColumns), len(expectedColumns))
+	}
+}
+
 func TestPersistenceInit_DefaultPath(t *testing.T) {
 	t.Parallel()
 	dbPath := t.TempDir() + "/custom_dir/ernest.sqlite"
