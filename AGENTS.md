@@ -44,6 +44,9 @@ Dienst antwortet.
 - Diese Regel gilt für CODE: Bezeichner, Funktionsnamen, Schalter,
   Fehlermeldungen, alles was das Programm auf stdout und stderr ausgibt, und
   Code-Kommentare sind englisch.
+- Fortschritts- und Lernnotizen (progress.txt, learnings.txt) gelten als
+  Code-Dokumentation und folgen der Projektsprache, also Englisch. Bestehende
+  Einträge dürfen bleiben, wie sie sind; neue werden englisch geschrieben.
 - INHALTE bleiben in ihrer Sprache, in der Regel Deutsch: Storys, Kanon,
   Coaching-Material, Bazaarat-Texte, Notizen, Design- und Plandokumente.
 - Commit-Nachrichten dürfen deutsch bleiben.
