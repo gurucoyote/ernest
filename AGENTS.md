@@ -38,3 +38,12 @@ Skill `test-driven-development`.
 Ernest wird oft aus `/root/testbild.tv` heraus bearbeitet, weil dort Deployment und
 Betrieb liegen. Dort gilt zusätzlich: die Arbeit ist erst fertig, wenn der laufende
 Dienst antwortet.
+
+## Sprache
+
+- Diese Regel gilt für CODE: Bezeichner, Funktionsnamen, Schalter,
+  Fehlermeldungen, alles was das Programm auf stdout und stderr ausgibt, und
+  Code-Kommentare sind englisch.
+- INHALTE bleiben in ihrer Sprache, in der Regel Deutsch: Storys, Kanon,
+  Coaching-Material, Bazaarat-Texte, Notizen, Design- und Plandokumente.
+- Commit-Nachrichten dürfen deutsch bleiben.
