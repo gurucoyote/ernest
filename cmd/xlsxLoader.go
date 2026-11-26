@@ -64,13 +64,17 @@ func (l BazaaratXLSXLoader) Load(source string) ([]Card, DeckConfig, error) {
 		if i == 0 {
 			continue // skip header
 		}
-		if len(row) < 2 {
-			continue
-		}
-
 		numStr := getCol(row, "Nummer")
 		tierName := getCol(row, "Tier")
 		ohtekOrDesc := getCol(row, "Ohtek-Name")
+
+		// Group header rows carry text only in column A, so they must be
+		// recognised before the empty-row guard drops the short row:
+		// "8: Horns - Phaerian Bloodline: Unicorn - blue"
+		if strings.Contains(numStr, ":") && !isNumeric(numStr) {
+			currentGroup = numStr
+			continue
+		}
 
 		// Skip completely empty rows
 		if numStr == "" && tierName == "" {
@@ -79,12 +83,6 @@ func (l BazaaratXLSXLoader) Load(source string) ([]Card, DeckConfig, error) {
 
 		// Skip "Cover" and "Rueckseite" rows
 		if tierName == "Cover" || tierName == "Rueckseite" {
-			continue
-		}
-
-		// Group header rows: "8: Horns - Phaerian Bloodline: Unicorn - blue"
-		if strings.Contains(numStr, ":") && !isNumeric(numStr) {
-			currentGroup = numStr
 			continue
 		}
 
