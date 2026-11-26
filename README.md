@@ -97,6 +97,18 @@ docker compose build ernest
 docker compose up -d ernest
 ```
 
+The image has no HEALTHCHECK (the builder writes OCI media types, which cannot
+carry one), so put the check in the compose file where it takes effect:
+
+```yaml
+healthcheck:
+  test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+  interval: 30s
+  timeout: 5s
+  retries: 3
+  start_period: 10s
+```
+
 ## Accessing a room
 
 Navigate to `https://example.com/ernest/<deck>/<room>/`, for example:

@@ -297,10 +297,11 @@ Container: multi-stage build (golang:1.27-alpine, then alpine:3.21), user 10001,
 volume /app/.ernest, ENV ERNEST_PORT=8080, CMD ./ernest serve -p 8080.
 `--base-path /ernest` is set by the deployment, not by the image.
 
-The Dockerfile declares a HEALTHCHECK on /healthz. It only reaches the image in
-docker format (`docker buildx --output type=docker`, or `DOCKER_BUILDKIT=0`); a
-BuildKit build with OCI output drops it with a warning. The deploy path keeps
-its own check, so the guarantee does not depend on the builder.
+The image carries no HEALTHCHECK: this builder writes OCI media types, and OCI
+images cannot hold a health check (docker drops it with a warning, `--load` does
+not help, `docker inspect` has no Healthcheck field). The check therefore lives
+where it takes effect - a `healthcheck:` in the compose file and the curl on
+`/healthz` in the deploy path.
 
 Admin credentials go into `/app/.env` mounted read-only and are parsed by the
 app itself; Docker Compose `env_file` corrupts hashes containing `$`.

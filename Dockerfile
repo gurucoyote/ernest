@@ -33,12 +33,11 @@ ENV ERNEST_PORT=8080
 EXPOSE 8080
 VOLUME ["/app/.ernest"]
 
-# HEALTHCHECK is only carried into the image when it is built in docker format
-# (docker buildx --output type=docker, or DOCKER_BUILDKIT=0). A BuildKit build
-# with OCI output drops it with a warning and docker ps never shows a health
-# state. Keep the check in the deploy path as well, so the guarantee does not
-# depend on the builder (ernest-adv.5).
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-	CMD wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1
+# No HEALTHCHECK on purpose: the builder here uses the containerd image store
+# and writes OCI media types, and OCI images cannot carry a health check. Docker
+# drops the directive with a warning and `docker inspect` then has no
+# Healthcheck field at all, whether or not --load is used (ernest-adv.5).
+# The health check lives where it takes effect: compose `healthcheck:` plus the
+# curl on /healthz in the deploy path.
 
 CMD ["./ernest", "serve", "-p", "8080"]
