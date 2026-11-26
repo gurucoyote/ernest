@@ -174,6 +174,15 @@ func (s *Server) handleRoomRoot(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	roomKey := deck + "/" + room
+
+	// The word list does not depend on deck or room state, so it answers even
+	// before a room has been created. Without this the request would fall
+	// through to the index page and return HTML.
+	if strings.HasSuffix(strings.TrimSuffix(r.URL.Path, "/"), "/api/words") {
+		s.serveRoomWords(w, r, roomKey)
+		return
+	}
+
 	existentRoom := s.manager.GetRoom(roomKey)
 
 	// If room doesn't exist, serve index.html with ROOM_EXISTS=false
