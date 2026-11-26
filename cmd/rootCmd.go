@@ -114,6 +114,7 @@ func initManager() error {
 		return fmt.Errorf("failed to load deck: %v", err)
 	}
 	manager.RegisterDeck("bazaarat", cards, config)
+	warnMissingImages("static", "bazaarat", cards)
 
 	// Additional, self-contained deck: a CC0 standard playing card set used by
 	// the "Partners" tabletop game. Missing assets are not fatal, so a checkout
@@ -124,6 +125,7 @@ func initManager() error {
 			log.Printf("partners deck: %v (skipped)", perr)
 		} else {
 			manager.RegisterDeck("partners", pcards, pconfig)
+			warnMissingImages("static", "partners", pcards)
 			fmt.Printf("Partners deck loaded: %d cards\n", len(pcards))
 		}
 	}
