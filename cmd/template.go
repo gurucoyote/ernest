@@ -2,9 +2,9 @@ package cmd
 
 import (
 	"encoding/json"
-	"text/template"
 	"io/fs"
 	"net/http"
+	"text/template"
 )
 
 // PageData holds all dynamic values injected into the room index page.
@@ -18,6 +18,7 @@ type PageData struct {
 	RoomExists       string // "true" or "false" raw JS literal
 	DeckIDsJSON      string // pre-marshalled JSON array like ["bazaarat"]
 	DeckConfigJSON   string // pre-marshalled JSON object
+	DeckID           string // deck id, used for deck-specific controls
 }
 
 // roomTmpl is the parsed template, initialised once at server start.

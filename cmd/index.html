@@ -33,6 +33,16 @@ h1 {
   border: 0;
 }
 
+/* Random word shown above the controls (Partners) */
+.wordline {
+  min-height: 2.4rem;
+  padding: 0.4rem 1rem;
+  font-size: 1.5rem;
+  letter-spacing: 0.03em;
+  text-align: center;
+  color: #f5f5f5;
+}
+
 /* Sticky bottom controls */
 .controls {
   display: flex;
@@ -367,9 +377,12 @@ h1 {
 
 <div class="hand" id="hand"></div>
 
+<div class="wordline" id="wordLine" role="status" aria-live="polite"></div>
+
 <div class="controls">
   <input type="text" id="question" placeholder="Your question (optional)" />
   <button id="drawBtn" onclick="drawCard()">Draw</button>
+  {{if eq .DeckID "partners"}}<button id="wordBtn" onclick="drawWords()">Wort</button>{{end}}
   <button id="shuffleBtn" onclick="shuffleDeck()">Shuffle</button>
 </div>
 
@@ -431,6 +444,18 @@ function drawCard() {
     addCardToHand(card);
   })
   .catch(err => console.error('Error drawing:', err));
+}
+
+function drawWords() {
+  fetch(BASE_PATH + ROOM_PATH + '/api/words?count=1')
+    .then(r => r.json())
+    .then(data => {
+      const el = document.getElementById('wordLine');
+      if (!el) return;
+      const words = data.words || [];
+      el.textContent = words.join(', ');
+    })
+    .catch(err => console.error('Error fetching words:', err));
 }
 
 function shuffleDeck() {

@@ -218,6 +218,8 @@ func (s *Server) handleRoomRoot(w http.ResponseWriter, r *http.Request) {
 		s.serveRoomDraw(w, r, roomKey)
 	case strings.HasSuffix(remaining, "/api/drawn"):
 		s.serveRoomDrawn(w, r, roomKey)
+	case strings.HasSuffix(remaining, "/api/words"):
+		s.serveRoomWords(w, r, roomKey)
 	case strings.HasSuffix(remaining, "/api/shuffle"):
 		s.serveRoomShuffle(w, r, roomKey)
 	default:
@@ -268,6 +270,7 @@ func (s *Server) serveRoomIndex(w http.ResponseWriter, r *http.Request, deck, ro
 		RoomExists:       boolToJS(roomExists),
 		DeckIDsJSON:      deckIDsJSON,
 		DeckConfigJSON:   deckConfigJSON,
+		DeckID:           deck,
 	}
 
 	if err := renderRoomIndex(w, data); err != nil {

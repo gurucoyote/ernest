@@ -136,6 +136,7 @@ GET  /<base>/<deck>/<room>/api/cards  -> full deck JSON
 GET  /<base>/<deck>/<room>/api/drawn  -> current spread
 POST /<base>/<deck>/<room>/api/draw   -> draw a card
 POST /<base>/<deck>/<room>/api/shuffle -> reshuffle
+GET  /<base>/<deck>/<room>/api/words?count=N -> N random words (1..10, default 1)
 GET  /<base>/<deck>/<room>/events     -> SSE stream
 
 Admin endpoints (require admin cookie when auth is configured):

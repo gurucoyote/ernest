@@ -82,6 +82,22 @@ dieselbe Datei.
 - Die Liste ersetzt kein Wörterbuch für Spezialfälle. Wer ein bestimmtes Wort
   braucht, nimmt es direkt.
 
+## Anschluss an Ernest
+
+Die Liste ist eingebettet (`data/words.go`, `//go:embed words_de.txt`) und über
+eine Route erreichbar:
+
+    GET /<base>/<deck>/<room>/api/words?count=3
+    -> {"words":["Kissen","Gedanke","Überfluss"],"count":3}
+
+`count` ist auf 1 bis 10 begrenzt, ohne Angabe wird ein Wort geliefert. Wörter
+dürfen sich wiederholen, das entspricht dem Ziehen mit Zurücklegen beim Kartendeck.
+
+In der Oberfläche erscheint bei Deck `partners` ein Knopf "Wort" neben "Draw".
+Er holt ein Wort und schreibt es in eine Zeile über der Bedienleiste; die Zeile
+ist eine Live-Region (`role="status"`, `aria-live="polite"`), der Screenreader
+liest das neue Wort also von selbst vor. Bei anderen Decks bleibt der Knopf weg.
+
 ## Lizenz
 
 Die Quelltexte sind gemeinfrei. Die daraus abgeleitete Wortliste enthält keine
