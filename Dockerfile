@@ -29,6 +29,10 @@ RUN mkdir -p /app/.ernest \
 USER ernest
 
 ENV ERNEST_PORT=8080
+# Pin the room database to the volume. Without this the code would use
+# $HOME/.local/share/ernest, which is not writable for uid 10001, and the
+# service would silently run without persistence.
+ENV ERNEST_DB_PATH=/app/.ernest/ernest.sqlite
 
 EXPOSE 8080
 VOLUME ["/app/.ernest"]
