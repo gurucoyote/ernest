@@ -356,18 +356,6 @@ func (m *RoomManager) DrawCard(roomName, userName, question string) (DrawnCard, 
 	}
 	room.clientsMu.Unlock()
 
-	side := "Bright"
-	if orientation == "reversed" {
-		side = "Dark"
-	}
-	fmt.Printf("Drawn: %s (%s) - %s\n", card.Name, card.Number, side)
-	if userName != "" {
-		fmt.Printf("  Player: %s\n", userName)
-	}
-	if question != "" {
-		fmt.Printf("  Question: %s\n", question)
-	}
-
 	return drawn, nil
 }
 

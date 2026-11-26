@@ -19,6 +19,12 @@ type wordsResponse struct {
 	Count int      `json:"count"`
 }
 
+// pickWords returns n random words, clamped to the bounds the API enforces.
+// Both the HTTP handler and the CLI call it, so the bounds cannot drift apart.
+func pickWords(n int) []string {
+	return wordlist.Pick(clampWordCount(n))
+}
+
 // serveRoomWords returns random words from the embedded German list. It is the
 // server side of the "Wort" button used when playing Partners.
 func (s *Server) serveRoomWords(w http.ResponseWriter, r *http.Request, _ string) {

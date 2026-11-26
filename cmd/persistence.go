@@ -33,7 +33,7 @@ func NewRoomPersistence() *RoomPersistence {
 // Init initializes the database connection and creates tables if needed.
 func (rp *RoomPersistence) Init(ctx context.Context, dbPath string) error {
 	if dbPath == "" {
-		dbPath = "/app/.ernest/ernest.sqlite"
+		dbPath = defaultDBPath()
 	}
 
 	// Ensure directory exists

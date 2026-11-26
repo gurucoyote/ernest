@@ -132,19 +132,13 @@ func TestCLIInitManager(t *testing.T) {
 
 	xlsxFile = tmpPath
 
-	t.Run("drawCardCmd initializes manager", func(t *testing.T) {
+	t.Run("initManager loads the deck", func(t *testing.T) {
 		manager = nil
-		drawCardCmd.Run(drawCardCmd, []string{"test question"})
-		if manager == nil {
-			t.Fatal("drawCardCmd.Run did not initialize manager")
+		if err := initManager(); err != nil {
+			t.Fatalf("initManager: %v", err)
 		}
-	})
-
-	t.Run("listDrawnCards initializes manager", func(t *testing.T) {
-		manager = nil
-		listDrawnCards()
 		if manager == nil {
-			t.Fatal("listDrawnCards did not initialize manager")
+			t.Fatal("initManager did not set the manager")
 		}
 	})
 }

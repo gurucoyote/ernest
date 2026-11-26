@@ -49,15 +49,17 @@ und JSON, und die Auth (Admin-Passwort, Raum-Secret, Cookies).
 
 ## Bauform
 
-Eine Wurzel `cmd/` bleibt fuer die Cobra-Kommandos. Die Logik, die heute in den
-HTTP-Handlern steckt, wandert in eine Paketschicht ohne `net/http`:
+Eine Wurzel `cmd/` bleibt fuer die Cobra-Kommandos. Ein eigenes Paket
+`internal/core` wird es nicht geben: `RoomManager` ist die Schicht. Er haelt
+Deck, Raeume, Ziehungen, Persistenz - und genau ihn rufen heute schon die
+HTTP-Handler. Zwei Stellen stecken noch im Handler und wandern in eigene
+Funktionen, die beide Wege benutzen:
 
-    internal/core    Decks laden, Raum anlegen, ziehen, mischen, Woerter ziehen
-    cmd/             Cobra: serve (heute), room, cards, draw, drawn, shuffle, words
+    cmd/words.go      die Wortauswahl (randomWords) ohne net/http
+    cmd/path.go       das Zerlegen von "deck/room" aus einem Raumschluessel
 
-Der Dienst wird zum duennen Adapter: HTTP-Handler lesen Parameter, rufen
-`core`, schreiben JSON. Die CLI liest Flags, ruft `core`, schreibt JSON oder
-Text. Damit gibt es genau einen Codepfad fuer Regeln und Persistenz.
+Damit gibt es genau einen Codepfad fuer Regeln und Persistenz, ohne dass
+produktiver Code umziehen muss.
 
 Kommandos (Vorschlag, Namen beim Bauen pruefen):
 
@@ -72,9 +74,17 @@ Kommandos (Vorschlag, Namen beim Bauen pruefen):
 
 Regeln:
 
-- `--db` zeigt auf die Persistenz-Datei. Ohne Angabe gilt derselbe Standard wie
-  im Dienst, damit eine lokale Sitzung nicht versehentlich die Live-Daten
-  anfasst, wenn sie es nicht soll.
+- `--db` zeigt auf die Persistenz-Datei. Standard ist der Ort im
+  Benutzerprofil: `$ERNEST_DB_PATH`, sonst `$HOME/.local/share/ernest/ernest.sqlite`.
+  Damit schreibt ein Aufruf auf dem Laptop in eine eigene Datei und nicht
+  stillschweigend in den reinen Speicher. Der Dienst benutzt denselben Standard;
+  im Container setzt das Dockerfile `ERNEST_DB_PATH=/app/.ernest/ernest.sqlite`,
+  und genau dieser Pfad ist das Volume. Ein Standard im Code, ein Mount im
+  Betrieb.
+- Die Ziehungshistorie gehoert zum Raum, wie heute im Dienst. Ob eine gezogene
+  Karte zurueckkommt, entscheidet das Deck: `draw_with_replacement` im
+  Deckconfig (Partners zieht immer vom gemischten Stapel, Bazaarat ohne
+  Zuruecklegen). Ein Aufruf setzt die Historie fort statt sie zu vergessen.
 - `--json` gibt genau die Struktur aus, die die API liefert. Ohne `--json` eine
   Zeile pro Karte beziehungsweise ein kurzer Satz.
 - Exitcode 0 bei Erfolg, 1 bei Fehler mit Meldung auf stderr.
@@ -82,6 +92,10 @@ Regeln:
   gebunden. Stattdessen `ernest drawn` zum Nachlesen.
 - Auth: die CLI arbeitet lokal am Datentraeger und braucht kein Passwort. Wo ein
   Secret gesetzt wird, ist es ein Flag.
+- Das Deck kommt ueber `--deck`; ohne Angabe wird `cards.xlsx` im
+  Arbeitsverzeichnis versucht, dann `static/partners_cards.json`. Fuer die
+  Bazaarat-Karten liegt die Datei lokal unter `/root/bzcsimple/cards.xlsx`
+  (Stand 26.11.; die Datei ist nicht versioniert).
 
 ## Risiken
 
