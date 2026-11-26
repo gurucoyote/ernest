@@ -54,6 +54,9 @@ type DeckConfig struct {
     HasOrientations bool              `json:"has_orientations"`
     OrientationLabels map[string]string `json:"orientation_labels"` // {"upright": "Bright", "reversed": "Dark"}
     Fields          []FieldConfig     `json:"fields"`
+    // New 2026-11: drawn cards stay in the pile, which is reshuffled after
+    // every draw. Used by the "partners" playing card deck.
+    DrawWithReplacement bool          `json:"draw_with_replacement"`
 }
 
 type FieldConfig struct {
@@ -90,6 +93,22 @@ type SSEEvent struct {
     Type    string      `json:"type"`
     Payload interface{} `json:"payload"`
 }
+
+
+2.6 Draw semantics
+------------------
+Default: the room's available pile is consumed. A drawn card leaves the pile and
+is only returned when the pile is empty and gets reshuffled.
+
+If a deck sets `draw_with_replacement: true`, every draw puts the card back:
+after appending the drawn card to the spread, the pile is replaced by a fresh
+shuffle of all deck cards. Consequence: the pile never shrinks, and the same card
+can be drawn twice in a row. This is required by the "partners" deck (see
+docs/partners-deck.md).
+
+Note: the structs above describe the intended shape, not the exact current code
+(Labels vs OrientationLabels, Fields vs FieldConfig). See docs/handoff.md for the
+known drift.
 
 
 3. URL Routing

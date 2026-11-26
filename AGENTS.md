@@ -12,6 +12,8 @@ Go-Modul `ernest`. Tarot-Lesegerät im Bazaarat-Universum, läuft als Dienst.
 
 - `TASKS.md` und `TODO.md` sind die Aufgabenlisten, `SPEC.md` und `tech_spec.md` die
   Beschreibung des Verhaltens.
+- `docs/handoff.md` ist der Übergabestand: was zuletzt geändert wurde, welche
+  Mängel bekannt sind und in welcher Reihenfolge die Fertigstellung sinnvoll ist.
 - Aufgaben, die dort stehen, sind die Wahrheit; neue Arbeit wird dort eingetragen,
   nicht nur im Chat besprochen.
 

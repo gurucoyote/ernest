@@ -46,6 +46,10 @@ type DeckConfig struct {
 	Fields           []string          `json:"fields"`
 	OrientationRules string            `json:"orientation_rules"`
 	HasOrientations  bool              `json:"has_orientations"`
+	// DrawWithReplacement keeps every drawn card in the pile: the pile is
+	// reshuffled after each draw. Needed for games like Partners, where the
+	// same card may come up again immediately.
+	DrawWithReplacement bool `json:"draw_with_replacement"`
 }
 
 // Deck holds read-only cards and their configuration
@@ -63,13 +67,13 @@ type AvailableSlot struct {
 
 // Room holds the state for a single game room
 type Room struct {
-	spread        []DrawnCard
+	spread         []DrawnCard
 	availableSlots []AvailableSlot
-	clients       map[chan DrawnCard]bool
-	deckName      string
-	Secret        string // empty = open room, non-empty = requires secret to enter
-	mu            sync.Mutex
-	clientsMu     sync.Mutex
+	clients        map[chan DrawnCard]bool
+	deckName       string
+	Secret         string // empty = open room, non-empty = requires secret to enter
+	mu             sync.Mutex
+	clientsMu      sync.Mutex
 }
 
 // RoomManager manages multiple rooms and decks
@@ -311,7 +315,12 @@ func (m *RoomManager) DrawCard(roomName, userName, question string) (DrawnCard, 
 		return DrawnCard{}, fmt.Errorf("card %q not found in deck %q", slot.CardID, deck.Config.ID)
 	}
 
-	room.availableSlots = room.availableSlots[1:]
+	if deck.Config.DrawWithReplacement {
+		// Card goes back into the pile and the whole pile is reshuffled.
+		room.availableSlots = shuffleCardsToSlots(deck.Cards)
+	} else {
+		room.availableSlots = room.availableSlots[1:]
+	}
 
 	// Use pre-assigned orientation from the slot
 	orientation := slot.Orientation

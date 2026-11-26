@@ -94,6 +94,8 @@ var (
 	manager     *RoomManager
 	persistence *RoomPersistence
 	xlsxFile    = "cards.xlsx"
+	// partnersDeckFile holds the JSON deck definition for the CC0 playing card set.
+	partnersDeckFile = "static/partners_cards.json"
 )
 
 func init() {
@@ -112,6 +114,19 @@ func initManager() error {
 		return fmt.Errorf("failed to load deck: %v", err)
 	}
 	manager.RegisterDeck("bazaarat", cards, config)
+
+	// Additional, self-contained deck: a CC0 standard playing card set used by
+	// the "Partners" tabletop game. Missing assets are not fatal, so a checkout
+	// without the (gitignored) card images still starts.
+	if _, statErr := os.Stat(partnersDeckFile); statErr == nil {
+		pcards, pconfig, perr := GenericJSONDeckLoader{}.Load(partnersDeckFile)
+		if perr != nil {
+			log.Printf("partners deck: %v (skipped)", perr)
+		} else {
+			manager.RegisterDeck("partners", pcards, pconfig)
+			fmt.Printf("Partners deck loaded: %d cards\n", len(pcards))
+		}
+	}
 
 	// Initialize persistence and load existing rooms
 	// Use ERNEST_DB_PATH env var if available, otherwise default

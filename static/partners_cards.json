@@ -1,0 +1,906 @@
+{
+ "config": {
+  "id": "partners",
+  "name": "Partners – Standardblatt",
+  "description": "Französisches Standardblatt mit 52 Karten, CC0. Für das Spiel Partners (Tin Star Games): ohne Joker, nach jedem Zug wird neu gemischt und die gezogene Karte kommt zurück ins Blatt.",
+  "labels": {
+   "upright": "Offen",
+   "reversed": "Umgekehrt"
+  },
+  "fields": [
+   "name",
+   "number",
+   "suit",
+   "rank"
+  ],
+  "orientation_rules": "none",
+  "has_orientations": false,
+  "draw_with_replacement": true
+ },
+ "cards": [
+  {
+   "id": "spades_ace",
+   "name": "Pik Ass",
+   "number": "A",
+   "image": "/cards/partners/ace_of_spades.png",
+   "group": "Pik",
+   "keywords": [
+    "pik",
+    "ass"
+   ],
+   "meta": {
+    "suit": "Pik",
+    "rank": "Ass",
+    "color": "schwarz",
+    "value": 14
+   }
+  },
+  {
+   "id": "spades_2",
+   "name": "Pik 2",
+   "number": "2",
+   "image": "/cards/partners/2_of_spades.png",
+   "group": "Pik",
+   "keywords": [
+    "pik",
+    "2"
+   ],
+   "meta": {
+    "suit": "Pik",
+    "rank": "2",
+    "color": "schwarz",
+    "value": 2
+   }
+  },
+  {
+   "id": "spades_3",
+   "name": "Pik 3",
+   "number": "3",
+   "image": "/cards/partners/3_of_spades.png",
+   "group": "Pik",
+   "keywords": [
+    "pik",
+    "3"
+   ],
+   "meta": {
+    "suit": "Pik",
+    "rank": "3",
+    "color": "schwarz",
+    "value": 3
+   }
+  },
+  {
+   "id": "spades_4",
+   "name": "Pik 4",
+   "number": "4",
+   "image": "/cards/partners/4_of_spades.png",
+   "group": "Pik",
+   "keywords": [
+    "pik",
+    "4"
+   ],
+   "meta": {
+    "suit": "Pik",
+    "rank": "4",
+    "color": "schwarz",
+    "value": 4
+   }
+  },
+  {
+   "id": "spades_5",
+   "name": "Pik 5",
+   "number": "5",
+   "image": "/cards/partners/5_of_spades.png",
+   "group": "Pik",
+   "keywords": [
+    "pik",
+    "5"
+   ],
+   "meta": {
+    "suit": "Pik",
+    "rank": "5",
+    "color": "schwarz",
+    "value": 5
+   }
+  },
+  {
+   "id": "spades_6",
+   "name": "Pik 6",
+   "number": "6",
+   "image": "/cards/partners/6_of_spades.png",
+   "group": "Pik",
+   "keywords": [
+    "pik",
+    "6"
+   ],
+   "meta": {
+    "suit": "Pik",
+    "rank": "6",
+    "color": "schwarz",
+    "value": 6
+   }
+  },
+  {
+   "id": "spades_7",
+   "name": "Pik 7",
+   "number": "7",
+   "image": "/cards/partners/7_of_spades.png",
+   "group": "Pik",
+   "keywords": [
+    "pik",
+    "7"
+   ],
+   "meta": {
+    "suit": "Pik",
+    "rank": "7",
+    "color": "schwarz",
+    "value": 7
+   }
+  },
+  {
+   "id": "spades_8",
+   "name": "Pik 8",
+   "number": "8",
+   "image": "/cards/partners/8_of_spades.png",
+   "group": "Pik",
+   "keywords": [
+    "pik",
+    "8"
+   ],
+   "meta": {
+    "suit": "Pik",
+    "rank": "8",
+    "color": "schwarz",
+    "value": 8
+   }
+  },
+  {
+   "id": "spades_9",
+   "name": "Pik 9",
+   "number": "9",
+   "image": "/cards/partners/9_of_spades.png",
+   "group": "Pik",
+   "keywords": [
+    "pik",
+    "9"
+   ],
+   "meta": {
+    "suit": "Pik",
+    "rank": "9",
+    "color": "schwarz",
+    "value": 9
+   }
+  },
+  {
+   "id": "spades_10",
+   "name": "Pik 10",
+   "number": "10",
+   "image": "/cards/partners/10_of_spades.png",
+   "group": "Pik",
+   "keywords": [
+    "pik",
+    "10"
+   ],
+   "meta": {
+    "suit": "Pik",
+    "rank": "10",
+    "color": "schwarz",
+    "value": 10
+   }
+  },
+  {
+   "id": "spades_jack",
+   "name": "Pik Bube",
+   "number": "B",
+   "image": "/cards/partners/jack_of_spades.png",
+   "group": "Pik",
+   "keywords": [
+    "pik",
+    "bube"
+   ],
+   "meta": {
+    "suit": "Pik",
+    "rank": "Bube",
+    "color": "schwarz",
+    "value": 11
+   }
+  },
+  {
+   "id": "spades_queen",
+   "name": "Pik Dame",
+   "number": "D",
+   "image": "/cards/partners/queen_of_spades.png",
+   "group": "Pik",
+   "keywords": [
+    "pik",
+    "dame"
+   ],
+   "meta": {
+    "suit": "Pik",
+    "rank": "Dame",
+    "color": "schwarz",
+    "value": 12
+   }
+  },
+  {
+   "id": "spades_king",
+   "name": "Pik König",
+   "number": "K",
+   "image": "/cards/partners/king_of_spades.png",
+   "group": "Pik",
+   "keywords": [
+    "pik",
+    "könig"
+   ],
+   "meta": {
+    "suit": "Pik",
+    "rank": "König",
+    "color": "schwarz",
+    "value": 13
+   }
+  },
+  {
+   "id": "hearts_ace",
+   "name": "Herz Ass",
+   "number": "A",
+   "image": "/cards/partners/ace_of_hearts.png",
+   "group": "Herz",
+   "keywords": [
+    "herz",
+    "ass"
+   ],
+   "meta": {
+    "suit": "Herz",
+    "rank": "Ass",
+    "color": "rot",
+    "value": 14
+   }
+  },
+  {
+   "id": "hearts_2",
+   "name": "Herz 2",
+   "number": "2",
+   "image": "/cards/partners/2_of_hearts.png",
+   "group": "Herz",
+   "keywords": [
+    "herz",
+    "2"
+   ],
+   "meta": {
+    "suit": "Herz",
+    "rank": "2",
+    "color": "rot",
+    "value": 2
+   }
+  },
+  {
+   "id": "hearts_3",
+   "name": "Herz 3",
+   "number": "3",
+   "image": "/cards/partners/3_of_hearts.png",
+   "group": "Herz",
+   "keywords": [
+    "herz",
+    "3"
+   ],
+   "meta": {
+    "suit": "Herz",
+    "rank": "3",
+    "color": "rot",
+    "value": 3
+   }
+  },
+  {
+   "id": "hearts_4",
+   "name": "Herz 4",
+   "number": "4",
+   "image": "/cards/partners/4_of_hearts.png",
+   "group": "Herz",
+   "keywords": [
+    "herz",
+    "4"
+   ],
+   "meta": {
+    "suit": "Herz",
+    "rank": "4",
+    "color": "rot",
+    "value": 4
+   }
+  },
+  {
+   "id": "hearts_5",
+   "name": "Herz 5",
+   "number": "5",
+   "image": "/cards/partners/5_of_hearts.png",
+   "group": "Herz",
+   "keywords": [
+    "herz",
+    "5"
+   ],
+   "meta": {
+    "suit": "Herz",
+    "rank": "5",
+    "color": "rot",
+    "value": 5
+   }
+  },
+  {
+   "id": "hearts_6",
+   "name": "Herz 6",
+   "number": "6",
+   "image": "/cards/partners/6_of_hearts.png",
+   "group": "Herz",
+   "keywords": [
+    "herz",
+    "6"
+   ],
+   "meta": {
+    "suit": "Herz",
+    "rank": "6",
+    "color": "rot",
+    "value": 6
+   }
+  },
+  {
+   "id": "hearts_7",
+   "name": "Herz 7",
+   "number": "7",
+   "image": "/cards/partners/7_of_hearts.png",
+   "group": "Herz",
+   "keywords": [
+    "herz",
+    "7"
+   ],
+   "meta": {
+    "suit": "Herz",
+    "rank": "7",
+    "color": "rot",
+    "value": 7
+   }
+  },
+  {
+   "id": "hearts_8",
+   "name": "Herz 8",
+   "number": "8",
+   "image": "/cards/partners/8_of_hearts.png",
+   "group": "Herz",
+   "keywords": [
+    "herz",
+    "8"
+   ],
+   "meta": {
+    "suit": "Herz",
+    "rank": "8",
+    "color": "rot",
+    "value": 8
+   }
+  },
+  {
+   "id": "hearts_9",
+   "name": "Herz 9",
+   "number": "9",
+   "image": "/cards/partners/9_of_hearts.png",
+   "group": "Herz",
+   "keywords": [
+    "herz",
+    "9"
+   ],
+   "meta": {
+    "suit": "Herz",
+    "rank": "9",
+    "color": "rot",
+    "value": 9
+   }
+  },
+  {
+   "id": "hearts_10",
+   "name": "Herz 10",
+   "number": "10",
+   "image": "/cards/partners/10_of_hearts.png",
+   "group": "Herz",
+   "keywords": [
+    "herz",
+    "10"
+   ],
+   "meta": {
+    "suit": "Herz",
+    "rank": "10",
+    "color": "rot",
+    "value": 10
+   }
+  },
+  {
+   "id": "hearts_jack",
+   "name": "Herz Bube",
+   "number": "B",
+   "image": "/cards/partners/jack_of_hearts.png",
+   "group": "Herz",
+   "keywords": [
+    "herz",
+    "bube"
+   ],
+   "meta": {
+    "suit": "Herz",
+    "rank": "Bube",
+    "color": "rot",
+    "value": 11
+   }
+  },
+  {
+   "id": "hearts_queen",
+   "name": "Herz Dame",
+   "number": "D",
+   "image": "/cards/partners/queen_of_hearts.png",
+   "group": "Herz",
+   "keywords": [
+    "herz",
+    "dame"
+   ],
+   "meta": {
+    "suit": "Herz",
+    "rank": "Dame",
+    "color": "rot",
+    "value": 12
+   }
+  },
+  {
+   "id": "hearts_king",
+   "name": "Herz König",
+   "number": "K",
+   "image": "/cards/partners/king_of_hearts.png",
+   "group": "Herz",
+   "keywords": [
+    "herz",
+    "könig"
+   ],
+   "meta": {
+    "suit": "Herz",
+    "rank": "König",
+    "color": "rot",
+    "value": 13
+   }
+  },
+  {
+   "id": "diamonds_ace",
+   "name": "Karo Ass",
+   "number": "A",
+   "image": "/cards/partners/ace_of_diamonds.png",
+   "group": "Karo",
+   "keywords": [
+    "karo",
+    "ass"
+   ],
+   "meta": {
+    "suit": "Karo",
+    "rank": "Ass",
+    "color": "rot",
+    "value": 14
+   }
+  },
+  {
+   "id": "diamonds_2",
+   "name": "Karo 2",
+   "number": "2",
+   "image": "/cards/partners/2_of_diamonds.png",
+   "group": "Karo",
+   "keywords": [
+    "karo",
+    "2"
+   ],
+   "meta": {
+    "suit": "Karo",
+    "rank": "2",
+    "color": "rot",
+    "value": 2
+   }
+  },
+  {
+   "id": "diamonds_3",
+   "name": "Karo 3",
+   "number": "3",
+   "image": "/cards/partners/3_of_diamonds.png",
+   "group": "Karo",
+   "keywords": [
+    "karo",
+    "3"
+   ],
+   "meta": {
+    "suit": "Karo",
+    "rank": "3",
+    "color": "rot",
+    "value": 3
+   }
+  },
+  {
+   "id": "diamonds_4",
+   "name": "Karo 4",
+   "number": "4",
+   "image": "/cards/partners/4_of_diamonds.png",
+   "group": "Karo",
+   "keywords": [
+    "karo",
+    "4"
+   ],
+   "meta": {
+    "suit": "Karo",
+    "rank": "4",
+    "color": "rot",
+    "value": 4
+   }
+  },
+  {
+   "id": "diamonds_5",
+   "name": "Karo 5",
+   "number": "5",
+   "image": "/cards/partners/5_of_diamonds.png",
+   "group": "Karo",
+   "keywords": [
+    "karo",
+    "5"
+   ],
+   "meta": {
+    "suit": "Karo",
+    "rank": "5",
+    "color": "rot",
+    "value": 5
+   }
+  },
+  {
+   "id": "diamonds_6",
+   "name": "Karo 6",
+   "number": "6",
+   "image": "/cards/partners/6_of_diamonds.png",
+   "group": "Karo",
+   "keywords": [
+    "karo",
+    "6"
+   ],
+   "meta": {
+    "suit": "Karo",
+    "rank": "6",
+    "color": "rot",
+    "value": 6
+   }
+  },
+  {
+   "id": "diamonds_7",
+   "name": "Karo 7",
+   "number": "7",
+   "image": "/cards/partners/7_of_diamonds.png",
+   "group": "Karo",
+   "keywords": [
+    "karo",
+    "7"
+   ],
+   "meta": {
+    "suit": "Karo",
+    "rank": "7",
+    "color": "rot",
+    "value": 7
+   }
+  },
+  {
+   "id": "diamonds_8",
+   "name": "Karo 8",
+   "number": "8",
+   "image": "/cards/partners/8_of_diamonds.png",
+   "group": "Karo",
+   "keywords": [
+    "karo",
+    "8"
+   ],
+   "meta": {
+    "suit": "Karo",
+    "rank": "8",
+    "color": "rot",
+    "value": 8
+   }
+  },
+  {
+   "id": "diamonds_9",
+   "name": "Karo 9",
+   "number": "9",
+   "image": "/cards/partners/9_of_diamonds.png",
+   "group": "Karo",
+   "keywords": [
+    "karo",
+    "9"
+   ],
+   "meta": {
+    "suit": "Karo",
+    "rank": "9",
+    "color": "rot",
+    "value": 9
+   }
+  },
+  {
+   "id": "diamonds_10",
+   "name": "Karo 10",
+   "number": "10",
+   "image": "/cards/partners/10_of_diamonds.png",
+   "group": "Karo",
+   "keywords": [
+    "karo",
+    "10"
+   ],
+   "meta": {
+    "suit": "Karo",
+    "rank": "10",
+    "color": "rot",
+    "value": 10
+   }
+  },
+  {
+   "id": "diamonds_jack",
+   "name": "Karo Bube",
+   "number": "B",
+   "image": "/cards/partners/jack_of_diamonds.png",
+   "group": "Karo",
+   "keywords": [
+    "karo",
+    "bube"
+   ],
+   "meta": {
+    "suit": "Karo",
+    "rank": "Bube",
+    "color": "rot",
+    "value": 11
+   }
+  },
+  {
+   "id": "diamonds_queen",
+   "name": "Karo Dame",
+   "number": "D",
+   "image": "/cards/partners/queen_of_diamonds.png",
+   "group": "Karo",
+   "keywords": [
+    "karo",
+    "dame"
+   ],
+   "meta": {
+    "suit": "Karo",
+    "rank": "Dame",
+    "color": "rot",
+    "value": 12
+   }
+  },
+  {
+   "id": "diamonds_king",
+   "name": "Karo König",
+   "number": "K",
+   "image": "/cards/partners/king_of_diamonds.png",
+   "group": "Karo",
+   "keywords": [
+    "karo",
+    "könig"
+   ],
+   "meta": {
+    "suit": "Karo",
+    "rank": "König",
+    "color": "rot",
+    "value": 13
+   }
+  },
+  {
+   "id": "clubs_ace",
+   "name": "Kreuz Ass",
+   "number": "A",
+   "image": "/cards/partners/ace_of_clubs.png",
+   "group": "Kreuz",
+   "keywords": [
+    "kreuz",
+    "ass"
+   ],
+   "meta": {
+    "suit": "Kreuz",
+    "rank": "Ass",
+    "color": "schwarz",
+    "value": 14
+   }
+  },
+  {
+   "id": "clubs_2",
+   "name": "Kreuz 2",
+   "number": "2",
+   "image": "/cards/partners/2_of_clubs.png",
+   "group": "Kreuz",
+   "keywords": [
+    "kreuz",
+    "2"
+   ],
+   "meta": {
+    "suit": "Kreuz",
+    "rank": "2",
+    "color": "schwarz",
+    "value": 2
+   }
+  },
+  {
+   "id": "clubs_3",
+   "name": "Kreuz 3",
+   "number": "3",
+   "image": "/cards/partners/3_of_clubs.png",
+   "group": "Kreuz",
+   "keywords": [
+    "kreuz",
+    "3"
+   ],
+   "meta": {
+    "suit": "Kreuz",
+    "rank": "3",
+    "color": "schwarz",
+    "value": 3
+   }
+  },
+  {
+   "id": "clubs_4",
+   "name": "Kreuz 4",
+   "number": "4",
+   "image": "/cards/partners/4_of_clubs.png",
+   "group": "Kreuz",
+   "keywords": [
+    "kreuz",
+    "4"
+   ],
+   "meta": {
+    "suit": "Kreuz",
+    "rank": "4",
+    "color": "schwarz",
+    "value": 4
+   }
+  },
+  {
+   "id": "clubs_5",
+   "name": "Kreuz 5",
+   "number": "5",
+   "image": "/cards/partners/5_of_clubs.png",
+   "group": "Kreuz",
+   "keywords": [
+    "kreuz",
+    "5"
+   ],
+   "meta": {
+    "suit": "Kreuz",
+    "rank": "5",
+    "color": "schwarz",
+    "value": 5
+   }
+  },
+  {
+   "id": "clubs_6",
+   "name": "Kreuz 6",
+   "number": "6",
+   "image": "/cards/partners/6_of_clubs.png",
+   "group": "Kreuz",
+   "keywords": [
+    "kreuz",
+    "6"
+   ],
+   "meta": {
+    "suit": "Kreuz",
+    "rank": "6",
+    "color": "schwarz",
+    "value": 6
+   }
+  },
+  {
+   "id": "clubs_7",
+   "name": "Kreuz 7",
+   "number": "7",
+   "image": "/cards/partners/7_of_clubs.png",
+   "group": "Kreuz",
+   "keywords": [
+    "kreuz",
+    "7"
+   ],
+   "meta": {
+    "suit": "Kreuz",
+    "rank": "7",
+    "color": "schwarz",
+    "value": 7
+   }
+  },
+  {
+   "id": "clubs_8",
+   "name": "Kreuz 8",
+   "number": "8",
+   "image": "/cards/partners/8_of_clubs.png",
+   "group": "Kreuz",
+   "keywords": [
+    "kreuz",
+    "8"
+   ],
+   "meta": {
+    "suit": "Kreuz",
+    "rank": "8",
+    "color": "schwarz",
+    "value": 8
+   }
+  },
+  {
+   "id": "clubs_9",
+   "name": "Kreuz 9",
+   "number": "9",
+   "image": "/cards/partners/9_of_clubs.png",
+   "group": "Kreuz",
+   "keywords": [
+    "kreuz",
+    "9"
+   ],
+   "meta": {
+    "suit": "Kreuz",
+    "rank": "9",
+    "color": "schwarz",
+    "value": 9
+   }
+  },
+  {
+   "id": "clubs_10",
+   "name": "Kreuz 10",
+   "number": "10",
+   "image": "/cards/partners/10_of_clubs.png",
+   "group": "Kreuz",
+   "keywords": [
+    "kreuz",
+    "10"
+   ],
+   "meta": {
+    "suit": "Kreuz",
+    "rank": "10",
+    "color": "schwarz",
+    "value": 10
+   }
+  },
+  {
+   "id": "clubs_jack",
+   "name": "Kreuz Bube",
+   "number": "B",
+   "image": "/cards/partners/jack_of_clubs.png",
+   "group": "Kreuz",
+   "keywords": [
+    "kreuz",
+    "bube"
+   ],
+   "meta": {
+    "suit": "Kreuz",
+    "rank": "Bube",
+    "color": "schwarz",
+    "value": 11
+   }
+  },
+  {
+   "id": "clubs_queen",
+   "name": "Kreuz Dame",
+   "number": "D",
+   "image": "/cards/partners/queen_of_clubs.png",
+   "group": "Kreuz",
+   "keywords": [
+    "kreuz",
+    "dame"
+   ],
+   "meta": {
+    "suit": "Kreuz",
+    "rank": "Dame",
+    "color": "schwarz",
+    "value": 12
+   }
+  },
+  {
+   "id": "clubs_king",
+   "name": "Kreuz König",
+   "number": "K",
+   "image": "/cards/partners/king_of_clubs.png",
+   "group": "Kreuz",
+   "keywords": [
+    "kreuz",
+    "könig"
+   ],
+   "meta": {
+    "suit": "Kreuz",
+    "rank": "König",
+    "color": "schwarz",
+    "value": 13
+   }
+  }
+ ]
+}

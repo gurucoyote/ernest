@@ -29,9 +29,10 @@ Ernest is a lightweight, generic web application for drawing cards from any deck
 
 - **Backend:** Go, Cobra CLI framework
 - **Frontend:** Single embedded HTML file (`cmd/index.html` via `go:embed`), no build step
-- **State:** In-memory deck and spread per room; no database required
+- **State:** In-memory deck and spread per room, with optional SQLite persistence (`ERNEST_DB_PATH`)
 - **Real-time:** SSE channel broadcasts drawn cards to all connected clients per room
-- **Data source:** Pluggable `DeckLoader` interface. Ships with `BazaaratXLSXLoader` (Excel) and `JSONDeckLoader` (JSON)
+- **Data source:** Pluggable `DeckLoader` interface. Ships with `BazaaratXLSXLoader` (Excel), `JSONDeckLoader` (tarot) and `GenericJSONDeckLoader` (self-contained deck JSON)
+- **Decks:** `bazaarat` (proprietary) and `partners` (CC0 playing cards, 52 cards, draw with replacement). See `docs/partners-deck.md`
 - **Multi-room:** Rooms are isolated by URL path (`/<deck>/<room>/`), each with independent spread and SSE
 - **Auth:** KleinKai-style HMAC-SHA256 signed cookies, bcrypt for admin password hashes, per-room secret validation for visitors
 - **Deployment:** Docker multi-stage build, supports `--base-path` for reverse-proxy setups
@@ -102,6 +103,32 @@ Navigate to `https://example.com/ernest/<deck>/<room>/`, for example:
 
 If the room has a secret set, you will be prompted to enter it. Once validated, your browser remembers the session via a signed cookie.
 
+## Decks
+
+A deck is registered at startup. Two are built in:
+
+| ID | Source | Notes |
+|---|---|---|
+| `bazaarat` | `cards.xlsx` via `--deck` | Proprietary content |
+| `partners` | `static/partners_cards.json` | CC0 standard playing cards, 52 cards, no jokers |
+
+The `partners` deck sets `draw_with_replacement: true` in its config: the pile is
+reshuffled after every draw, so a card can come up again immediately (this is how
+the tabletop game of the same name works). Decks without that flag consume the
+pile and reshuffle only when it is empty.
+
+Self-contained deck file format (`GenericJSONDeckLoader`):
+
+```json
+{
+  "config": {"id": "...", "name": "...", "has_orientations": false, "draw_with_replacement": true},
+  "cards": [{"id": "...", "name": "...", "number": "...", "image": "/cards/<deck>/<file>.png", "group": "...", "meta": {}}]
+}
+```
+
+Card images are served from `static/cards/<deck>/` and are excluded from Git.
+See `docs/partners-deck.md` for the full rationale of the playing card deck.
+
 ## Room lifecycle (admin)
 
 ```bash
@@ -136,3 +163,5 @@ Built with screen-reader users in mind from day one:
 ## License
 
 Code: feel free to borrow patterns, but the Bazaarat card data and images are proprietary and must not be redistributed.
+
+The `partners` deck (52 playing cards in `static/cards/partners/`, plus `static/partners_cards.json`) is CC0 / public domain and free to redistribute; see `static/cards/partners/LICENSE.txt`.
