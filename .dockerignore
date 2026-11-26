@@ -5,9 +5,6 @@
 # Compiled binary (built in container)
 ernest
 
-# Aider cache
-.aider*
-
 # Source images (already extracted to static/cards/)
 card_image_mapping.json
 card_images_source/

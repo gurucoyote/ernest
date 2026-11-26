@@ -31,7 +31,7 @@ Ernest is a lightweight, generic web application for drawing cards from any deck
 - **Frontend:** Single embedded HTML file (`cmd/index.html` via `go:embed`), no build step
 - **State:** Deck and spread live in memory per room. SQLite persistence is always initialised (`ERNEST_DB_PATH`, default `/app/.ernest/ernest.sqlite`); if it cannot start, the service logs it and keeps running in memory only
 - **Real-time:** SSE channel broadcasts drawn cards to all connected clients per room
-- **Data source:** Pluggable `DeckLoader` interface. `BazaaratXLSXLoader` (Excel) and `GenericJSONDeckLoader` (self-contained deck JSON) are registered at startup; `JSONDeckLoader` (tarot) is legacy and unused
+- **Data source:** Pluggable `DeckLoader` interface. `BazaaratXLSXLoader` (Excel) and `GenericJSONDeckLoader` (self-contained deck JSON) are registered at startup
 - **Decks:** `bazaarat` (proprietary) and `partners` (CC0 playing cards, 52 cards, draw with replacement). See `docs/partners-deck.md`
 - **Multi-room:** Rooms are isolated by URL path (`/<deck>/<room>/`), each with independent spread and SSE
 - **Auth:** KleinKai-style HMAC-SHA256 signed cookies, bcrypt for admin password hashes, per-room secret validation for visitors

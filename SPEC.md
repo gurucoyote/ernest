@@ -239,9 +239,6 @@ Used:
 - GenericJSONDeckLoader -- self-contained deck JSON
   ({"config":{...},"cards":[...]}), used by `partners`.
 
-Present but not registered: JSONDeckLoader (tarot.json). It is legacy, see the
-cleanup ticket.
-
 There is no loader registry map; `initManager` (cmd/rootCmd.go) calls the
 loaders directly and registers the decks. A missing partners deck file is not
 fatal; a missing Excel deck is.

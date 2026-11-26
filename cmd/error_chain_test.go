@@ -33,7 +33,7 @@ func TestLoadErrorsKeepCause(t *testing.T) {
 	}
 
 	missingJSON := filepath.Join(t.TempDir(), "nope.json")
-	if _, _, err := (JSONDeckLoader{}).Load(missingJSON); !errors.Is(err, os.ErrNotExist) {
+	if _, _, err := (GenericJSONDeckLoader{}).Load(missingJSON); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("json loader error %v does not wrap the missing-file cause", err)
 	}
 }

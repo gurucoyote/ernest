@@ -124,8 +124,8 @@ Eigene Felder:
    anderen Decks bleibt das Verhalten unverändert.
 
 3. `GenericJSONDeckLoader` in `cmd/genericJSONLoader.go` liest eine Deckdatei der
-   obigen Form. Der bisherige `JSONDeckLoader` ist auf Tarot festgenagelt
-   (feste IDs, feste Feldnamen) und bleibt für `tarot.json` bestehen.
+   obigen Form. Der frühere, auf Tarot festgenagelte `JSONDeckLoader` ist
+   entfernt (siehe `ernest-8a2.3`).
 
 4. `initManager` in `cmd/rootCmd.go` registriert `partners`, wenn
    `static/partners_cards.json` existiert. Fehlt die Datei, startet der Dienst
