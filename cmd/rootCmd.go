@@ -51,6 +51,9 @@ var (
 	xlsxFile    = "cards.xlsx"
 	// partnersDeckFile holds the JSON deck definition for the CC0 playing card set.
 	partnersDeckFile = "static/partners_cards.json"
+	// tarotDeckFile is the default deck: public domain, ships with the repo, so
+	// Ernest works without the private Bazaarat deck.
+	tarotDeckFile = "static/tarot_cards.json"
 )
 
 func init() {
@@ -63,26 +66,39 @@ func initManager() error {
 	}
 
 	manager = NewRoomManager()
-	loader := BazaaratXLSXLoader{}
-	cards, config, err := loader.Load(xlsxFile)
+
+	// The primary deck is the private Bazaarat Excel when it is there; a clone
+	// without it falls back to the tarot deck, so the service always has content.
+	primary := xlsxFile
+	if _, statErr := os.Stat(primary); statErr != nil {
+		log.Printf("deck %s not found; using %s", primary, tarotDeckFile)
+		primary = tarotDeckFile
+	}
+	cards, config, err := loadDeck(primary)
 	if err != nil {
 		return fmt.Errorf("failed to load deck: %w", err)
 	}
-	manager.RegisterDeck("bazaarat", cards, config)
-	warnMissingImages("static", "bazaarat", cards)
+	primaryID := deckIDFor(primary, config)
+	manager.RegisterDeck(primaryID, cards, config)
+	warnMissingImages("static", primaryID, cards)
 
-	// Additional, self-contained deck: a CC0 standard playing card set used by
-	// the "Partners" tabletop game. Missing assets are not fatal, so a checkout
-	// without the (gitignored) card images still starts.
-	if _, statErr := os.Stat(partnersDeckFile); statErr == nil {
-		pcards, pconfig, perr := GenericJSONDeckLoader{}.Load(partnersDeckFile)
-		if perr != nil {
-			log.Printf("partners deck: %v (skipped)", perr)
-		} else {
-			manager.RegisterDeck("partners", pcards, pconfig)
-			warnMissingImages("static", "partners", pcards)
-			fmt.Printf("Partners deck loaded: %d cards\n", len(pcards))
+	// Additional, self-contained decks. Missing assets are not fatal, so a
+	// checkout without the (gitignored) card images still starts.
+	for _, extra := range []string{tarotDeckFile, partnersDeckFile} {
+		if extra == primary {
+			continue
 		}
+		if _, statErr := os.Stat(extra); statErr != nil {
+			continue
+		}
+		extraCards, extraConfig, extraErr := GenericJSONDeckLoader{}.Load(extra)
+		if extraErr != nil {
+			log.Printf("deck %s: %v (skipped)", extra, extraErr)
+			continue
+		}
+		extraID := deckIDFor(extra, extraConfig)
+		manager.RegisterDeck(extraID, extraCards, extraConfig)
+		warnMissingImages("static", extraID, extraCards)
 	}
 
 	// Initialize persistence and load existing rooms
@@ -109,12 +125,12 @@ func initManager() error {
 		}
 	}
 
-	// Create default room only if it doesn't already exist from persistence
-	if manager.GetRoom("bazaarat/default") == nil {
-		if err := manager.CreateRoom("default", "bazaarat"); err != nil {
+	// Create the default room of the primary deck if it is not there yet
+	if manager.GetRoom(primaryID+"/default") == nil {
+		if err := manager.CreateRoom("default", primaryID); err != nil {
 			return fmt.Errorf("failed to create default room: %w", err)
 		}
 	}
-	fmt.Printf("Deck loaded: %d cards\n", len(cards))
+	log.Printf("deck loaded: %d cards from %s", len(cards), primary)
 	return nil
 }

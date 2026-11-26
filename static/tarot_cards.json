@@ -1,0 +1,1438 @@
+{
+ "config": {
+  "id": "tarot",
+  "name": "Tarot – Rider-Waite",
+  "description": "78 Karten nach dem Rider-Waite-Smith-Deck von 1909 (gemeinfrei). Jede Karte hat eine aufrechte und eine umgekehrte Seite; die Stichworte hier sind eigene Kurztexte, keine Übernahme aus einem Buch.",
+  "labels": {
+   "upright": "Aufrecht",
+   "reversed": "Umgekehrt"
+  },
+  "fields": [
+   "name",
+   "number",
+   "group",
+   "keywords"
+  ],
+  "orientation_rules": "both_sides",
+  "has_orientations": true,
+  "draw_with_replacement": false
+ },
+ "cards": [
+  {
+   "id": "major_00",
+   "name": "Der Narr",
+   "number": "00",
+   "image": "/cards/tarot/major_00.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "aufbrechen, unbeschwert",
+    "leichtsinnig, planlos"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "aufbrechen, unbeschwert",
+    "reversed": "leichtsinnig, planlos"
+   }
+  },
+  {
+   "id": "major_01",
+   "name": "Der Magier",
+   "number": "01",
+   "image": "/cards/tarot/major_01.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Können, Anfang",
+    "Blendwerk, Manipulation"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Können, Anfang",
+    "reversed": "Blendwerk, Manipulation"
+   }
+  },
+  {
+   "id": "major_02",
+   "name": "Die Hohepriesterin",
+   "number": "02",
+   "image": "/cards/tarot/major_02.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Intuition, Geheimnis",
+    "Verschlossenheit, Zweifel"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Intuition, Geheimnis",
+    "reversed": "Verschlossenheit, Zweifel"
+   }
+  },
+  {
+   "id": "major_03",
+   "name": "Die Herrscherin",
+   "number": "03",
+   "image": "/cards/tarot/major_03.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Fülle, Fürsorge",
+    "Überfürsorge, Erstarrung"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Fülle, Fürsorge",
+    "reversed": "Überfürsorge, Erstarrung"
+   }
+  },
+  {
+   "id": "major_04",
+   "name": "Der Herrscher",
+   "number": "04",
+   "image": "/cards/tarot/major_04.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Ordnung, Verantwortung",
+    "Starrheit, Kontrolle"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Ordnung, Verantwortung",
+    "reversed": "Starrheit, Kontrolle"
+   }
+  },
+  {
+   "id": "major_05",
+   "name": "Der Hierophant",
+   "number": "05",
+   "image": "/cards/tarot/major_05.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Lehre, Tradition",
+    "Dogma, Engstirnigkeit"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Lehre, Tradition",
+    "reversed": "Dogma, Engstirnigkeit"
+   }
+  },
+  {
+   "id": "major_06",
+   "name": "Die Liebenden",
+   "number": "06",
+   "image": "/cards/tarot/major_06.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Bindung, Entscheidung",
+    "Zwiespalt, Trennung"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Bindung, Entscheidung",
+    "reversed": "Zwiespalt, Trennung"
+   }
+  },
+  {
+   "id": "major_07",
+   "name": "Der Wagen",
+   "number": "07",
+   "image": "/cards/tarot/major_07.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Aufbruch, Wille",
+    "Rückschritt, Umweg"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Aufbruch, Wille",
+    "reversed": "Rückschritt, Umweg"
+   }
+  },
+  {
+   "id": "major_08",
+   "name": "Die Kraft",
+   "number": "08",
+   "image": "/cards/tarot/major_08.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Mut, Geduld",
+    "Überforderung, Zorn"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Mut, Geduld",
+    "reversed": "Überforderung, Zorn"
+   }
+  },
+  {
+   "id": "major_09",
+   "name": "Der Eremit",
+   "number": "09",
+   "image": "/cards/tarot/major_09.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Rückzug, Klarheit",
+    "Einsamkeit, Abschottung"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Rückzug, Klarheit",
+    "reversed": "Einsamkeit, Abschottung"
+   }
+  },
+  {
+   "id": "major_10",
+   "name": "Das Rad des Schicksals",
+   "number": "10",
+   "image": "/cards/tarot/major_10.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Wende, Glück",
+    "Stillstand, Widerstand"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Wende, Glück",
+    "reversed": "Stillstand, Widerstand"
+   }
+  },
+  {
+   "id": "major_11",
+   "name": "Die Gerechtigkeit",
+   "number": "11",
+   "image": "/cards/tarot/major_11.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Ausgleich, Wahrheit",
+    "Ungerechtigkeit, Vermeidung"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Ausgleich, Wahrheit",
+    "reversed": "Ungerechtigkeit, Vermeidung"
+   }
+  },
+  {
+   "id": "major_12",
+   "name": "Der Gehängte",
+   "number": "12",
+   "image": "/cards/tarot/major_12.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Perspektivwechsel, Hingabe",
+    "Zögern, Selbstaufgabe"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Perspektivwechsel, Hingabe",
+    "reversed": "Zögern, Selbstaufgabe"
+   }
+  },
+  {
+   "id": "major_13",
+   "name": "Der Tod",
+   "number": "13",
+   "image": "/cards/tarot/major_13.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Abschied, Wandel",
+    "Festhalten, Stillstand"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Abschied, Wandel",
+    "reversed": "Festhalten, Stillstand"
+   }
+  },
+  {
+   "id": "major_14",
+   "name": "Die Mäßigkeit",
+   "number": "14",
+   "image": "/cards/tarot/major_14.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Maß, Ausgleich",
+    "Maßlosigkeit, Ungeduld"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Maß, Ausgleich",
+    "reversed": "Maßlosigkeit, Ungeduld"
+   }
+  },
+  {
+   "id": "major_15",
+   "name": "Der Teufel",
+   "number": "15",
+   "image": "/cards/tarot/major_15.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Versuchung, Bindung",
+    "Lösung, Befreiung"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Versuchung, Bindung",
+    "reversed": "Lösung, Befreiung"
+   }
+  },
+  {
+   "id": "major_16",
+   "name": "Der Turm",
+   "number": "16",
+   "image": "/cards/tarot/major_16.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Umsturz, Klärung",
+    "Aufschub, innerer Riss"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Umsturz, Klärung",
+    "reversed": "Aufschub, innerer Riss"
+   }
+  },
+  {
+   "id": "major_17",
+   "name": "Der Stern",
+   "number": "17",
+   "image": "/cards/tarot/major_17.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Hoffnung, Heilung",
+    "Mutlosigkeit, Zweifel"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Hoffnung, Heilung",
+    "reversed": "Mutlosigkeit, Zweifel"
+   }
+  },
+  {
+   "id": "major_18",
+   "name": "Der Mond",
+   "number": "18",
+   "image": "/cards/tarot/major_18.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Ahnung, Traum",
+    "Verwirrung, Angst"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Ahnung, Traum",
+    "reversed": "Verwirrung, Angst"
+   }
+  },
+  {
+   "id": "major_19",
+   "name": "Die Sonne",
+   "number": "19",
+   "image": "/cards/tarot/major_19.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Freude, Erfolg",
+    "Trübung, Aufschub"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Freude, Erfolg",
+    "reversed": "Trübung, Aufschub"
+   }
+  },
+  {
+   "id": "major_20",
+   "name": "Das Gericht",
+   "number": "20",
+   "image": "/cards/tarot/major_20.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Erwachen, Ruf",
+    "Zweifel, Zögern"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Erwachen, Ruf",
+    "reversed": "Zweifel, Zögern"
+   }
+  },
+  {
+   "id": "major_21",
+   "name": "Die Welt",
+   "number": "21",
+   "image": "/cards/tarot/major_21.jpg",
+   "group": "Große Arkana",
+   "keywords": [
+    "Vollendung, Abschluss",
+    "Unabgeschlossenheit, Neubeginn"
+   ],
+   "meta": {
+    "arcana": "major",
+    "upright": "Vollendung, Abschluss",
+    "reversed": "Unabgeschlossenheit, Neubeginn"
+   }
+  },
+  {
+   "id": "wands_ass",
+   "name": "Stäbe Ass",
+   "number": "Stäbe-A",
+   "image": "/cards/tarot/wands_ass.jpg",
+   "group": "Stäbe",
+   "keywords": [
+    "ein Funke springt über",
+    "Anlauf ohne Ziel"
+   ],
+   "meta": {
+    "suit": "Stäbe",
+    "element": "Feuer",
+    "domain": "Tat und Wille",
+    "rank": "Ass",
+    "upright": "ein Funke springt über",
+    "reversed": "Anlauf ohne Ziel"
+   }
+  },
+  {
+   "id": "wands_2",
+   "name": "Stäbe 2",
+   "number": "Stäbe-2",
+   "image": "/cards/tarot/wands_2.jpg",
+   "group": "Stäbe",
+   "keywords": [
+    "zwei Wege, einer wird gewählt",
+    "Unentschlossenheit"
+   ],
+   "meta": {
+    "suit": "Stäbe",
+    "element": "Feuer",
+    "domain": "Tat und Wille",
+    "rank": "2",
+    "upright": "zwei Wege, einer wird gewählt",
+    "reversed": "Unentschlossenheit"
+   }
+  },
+  {
+   "id": "wands_3",
+   "name": "Stäbe 3",
+   "number": "Stäbe-3",
+   "image": "/cards/tarot/wands_3.jpg",
+   "group": "Stäbe",
+   "keywords": [
+    "Aussicht auf Erfolg",
+    "verzögerter Anfang"
+   ],
+   "meta": {
+    "suit": "Stäbe",
+    "element": "Feuer",
+    "domain": "Tat und Wille",
+    "rank": "3",
+    "upright": "Aussicht auf Erfolg",
+    "reversed": "verzögerter Anfang"
+   }
+  },
+  {
+   "id": "wands_4",
+   "name": "Stäbe 4",
+   "number": "Stäbe-4",
+   "image": "/cards/tarot/wands_4.jpg",
+   "group": "Stäbe",
+   "keywords": [
+    "festliches Zuhause",
+    "Aufbruch aus dem Nest"
+   ],
+   "meta": {
+    "suit": "Stäbe",
+    "element": "Feuer",
+    "domain": "Tat und Wille",
+    "rank": "4",
+    "upright": "festliches Zuhause",
+    "reversed": "Aufbruch aus dem Nest"
+   }
+  },
+  {
+   "id": "wands_5",
+   "name": "Stäbe 5",
+   "number": "Stäbe-5",
+   "image": "/cards/tarot/wands_5.jpg",
+   "group": "Stäbe",
+   "keywords": [
+    "Wettstreit unter Gleichen",
+    "Streit ohne Gewinn"
+   ],
+   "meta": {
+    "suit": "Stäbe",
+    "element": "Feuer",
+    "domain": "Tat und Wille",
+    "rank": "5",
+    "upright": "Wettstreit unter Gleichen",
+    "reversed": "Streit ohne Gewinn"
+   }
+  },
+  {
+   "id": "wands_6",
+   "name": "Stäbe 6",
+   "number": "Stäbe-6",
+   "image": "/cards/tarot/wands_6.jpg",
+   "group": "Stäbe",
+   "keywords": [
+    "öffentlicher Erfolg",
+    "Anerkennung bleibt aus"
+   ],
+   "meta": {
+    "suit": "Stäbe",
+    "element": "Feuer",
+    "domain": "Tat und Wille",
+    "rank": "6",
+    "upright": "öffentlicher Erfolg",
+    "reversed": "Anerkennung bleibt aus"
+   }
+  },
+  {
+   "id": "wands_7",
+   "name": "Stäbe 7",
+   "number": "Stäbe-7",
+   "image": "/cards/tarot/wands_7.jpg",
+   "group": "Stäbe",
+   "keywords": [
+    "Verteidigung des Erreichten",
+    "Überforderung mit dem Erreichten"
+   ],
+   "meta": {
+    "suit": "Stäbe",
+    "element": "Feuer",
+    "domain": "Tat und Wille",
+    "rank": "7",
+    "upright": "Verteidigung des Erreichten",
+    "reversed": "Überforderung mit dem Erreichten"
+   }
+  },
+  {
+   "id": "wands_8",
+   "name": "Stäbe 8",
+   "number": "Stäbe-8",
+   "image": "/cards/tarot/wands_8.jpg",
+   "group": "Stäbe",
+   "keywords": [
+    "schneller Fortschritt",
+    "Eile ohne Richtung"
+   ],
+   "meta": {
+    "suit": "Stäbe",
+    "element": "Feuer",
+    "domain": "Tat und Wille",
+    "rank": "8",
+    "upright": "schneller Fortschritt",
+    "reversed": "Eile ohne Richtung"
+   }
+  },
+  {
+   "id": "wands_9",
+   "name": "Stäbe 9",
+   "number": "Stäbe-9",
+   "image": "/cards/tarot/wands_9.jpg",
+   "group": "Stäbe",
+   "keywords": [
+    "letzte Kraftreserve",
+    "Erschöpfung"
+   ],
+   "meta": {
+    "suit": "Stäbe",
+    "element": "Feuer",
+    "domain": "Tat und Wille",
+    "rank": "9",
+    "upright": "letzte Kraftreserve",
+    "reversed": "Erschöpfung"
+   }
+  },
+  {
+   "id": "wands_10",
+   "name": "Stäbe 10",
+   "number": "Stäbe-10",
+   "image": "/cards/tarot/wands_10.jpg",
+   "group": "Stäbe",
+   "keywords": [
+    "Last getragen",
+    "Überlast"
+   ],
+   "meta": {
+    "suit": "Stäbe",
+    "element": "Feuer",
+    "domain": "Tat und Wille",
+    "rank": "10",
+    "upright": "Last getragen",
+    "reversed": "Überlast"
+   }
+  },
+  {
+   "id": "wands_bube",
+   "name": "Stäbe Bube",
+   "number": "Stäbe-B",
+   "image": "/cards/tarot/wands_bube.jpg",
+   "group": "Stäbe",
+   "keywords": [
+    "Neugier, neue Nachricht",
+    "haltlose Ankündigung"
+   ],
+   "meta": {
+    "suit": "Stäbe",
+    "element": "Feuer",
+    "domain": "Tat und Wille",
+    "rank": "Bube",
+    "upright": "Neugier, neue Nachricht",
+    "reversed": "haltlose Ankündigung"
+   }
+  },
+  {
+   "id": "wands_ritter",
+   "name": "Stäbe Ritter",
+   "number": "Stäbe-R",
+   "image": "/cards/tarot/wands_ritter.jpg",
+   "group": "Stäbe",
+   "keywords": [
+    "Aufbruch, Abenteuer",
+    "blinder Aktionismus"
+   ],
+   "meta": {
+    "suit": "Stäbe",
+    "element": "Feuer",
+    "domain": "Tat und Wille",
+    "rank": "Ritter",
+    "upright": "Aufbruch, Abenteuer",
+    "reversed": "blinder Aktionismus"
+   }
+  },
+  {
+   "id": "wands_koenigin",
+   "name": "Stäbe Königin",
+   "number": "Stäbe-D",
+   "image": "/cards/tarot/wands_koenigin.jpg",
+   "group": "Stäbe",
+   "keywords": [
+    "Ausstrahlung, Selbstvertrauen",
+    "Eifersucht, Zaudern"
+   ],
+   "meta": {
+    "suit": "Stäbe",
+    "element": "Feuer",
+    "domain": "Tat und Wille",
+    "rank": "Königin",
+    "upright": "Ausstrahlung, Selbstvertrauen",
+    "reversed": "Eifersucht, Zaudern"
+   }
+  },
+  {
+   "id": "wands_koenig",
+   "name": "Stäbe König",
+   "number": "Stäbe-K",
+   "image": "/cards/tarot/wands_koenig.jpg",
+   "group": "Stäbe",
+   "keywords": [
+    "Führung, Weitblick",
+    "herrischer Übergriff"
+   ],
+   "meta": {
+    "suit": "Stäbe",
+    "element": "Feuer",
+    "domain": "Tat und Wille",
+    "rank": "König",
+    "upright": "Führung, Weitblick",
+    "reversed": "herrischer Übergriff"
+   }
+  },
+  {
+   "id": "cups_ass",
+   "name": "Kelche Ass",
+   "number": "Kelche-A",
+   "image": "/cards/tarot/cups_ass.jpg",
+   "group": "Kelche",
+   "keywords": [
+    "überfließendes Gefühl",
+    "Gefühl verschüttet"
+   ],
+   "meta": {
+    "suit": "Kelche",
+    "element": "Wasser",
+    "domain": "Gefühl und Beziehung",
+    "rank": "Ass",
+    "upright": "überfließendes Gefühl",
+    "reversed": "Gefühl verschüttet"
+   }
+  },
+  {
+   "id": "cups_2",
+   "name": "Kelche 2",
+   "number": "Kelche-2",
+   "image": "/cards/tarot/cups_2.jpg",
+   "group": "Kelche",
+   "keywords": [
+    "Begegnung, Bund",
+    "Entfremdung"
+   ],
+   "meta": {
+    "suit": "Kelche",
+    "element": "Wasser",
+    "domain": "Gefühl und Beziehung",
+    "rank": "2",
+    "upright": "Begegnung, Bund",
+    "reversed": "Entfremdung"
+   }
+  },
+  {
+   "id": "cups_3",
+   "name": "Kelche 3",
+   "number": "Kelche-3",
+   "image": "/cards/tarot/cups_3.jpg",
+   "group": "Kelche",
+   "keywords": [
+    "Freundschaft, Fest",
+    "Übermaß, Ausgelassenheit"
+   ],
+   "meta": {
+    "suit": "Kelche",
+    "element": "Wasser",
+    "domain": "Gefühl und Beziehung",
+    "rank": "3",
+    "upright": "Freundschaft, Fest",
+    "reversed": "Übermaß, Ausgelassenheit"
+   }
+  },
+  {
+   "id": "cups_4",
+   "name": "Kelche 4",
+   "number": "Kelche-4",
+   "image": "/cards/tarot/cups_4.jpg",
+   "group": "Kelche",
+   "keywords": [
+    "Überdruss, innerer Rückzug",
+    "neue Öffnung"
+   ],
+   "meta": {
+    "suit": "Kelche",
+    "element": "Wasser",
+    "domain": "Gefühl und Beziehung",
+    "rank": "4",
+    "upright": "Überdruss, innerer Rückzug",
+    "reversed": "neue Öffnung"
+   }
+  },
+  {
+   "id": "cups_5",
+   "name": "Kelche 5",
+   "number": "Kelche-5",
+   "image": "/cards/tarot/cups_5.jpg",
+   "group": "Kelche",
+   "keywords": [
+    "Verlust, Trauer",
+    "Annehmen des Verlusts"
+   ],
+   "meta": {
+    "suit": "Kelche",
+    "element": "Wasser",
+    "domain": "Gefühl und Beziehung",
+    "rank": "5",
+    "upright": "Verlust, Trauer",
+    "reversed": "Annehmen des Verlusts"
+   }
+  },
+  {
+   "id": "cups_6",
+   "name": "Kelche 6",
+   "number": "Kelche-6",
+   "image": "/cards/tarot/cups_6.jpg",
+   "group": "Kelche",
+   "keywords": [
+    "Erinnerung, Wiedersehen",
+    "Vergangenheit festhaltend"
+   ],
+   "meta": {
+    "suit": "Kelche",
+    "element": "Wasser",
+    "domain": "Gefühl und Beziehung",
+    "rank": "6",
+    "upright": "Erinnerung, Wiedersehen",
+    "reversed": "Vergangenheit festhaltend"
+   }
+  },
+  {
+   "id": "cups_7",
+   "name": "Kelche 7",
+   "number": "Kelche-7",
+   "image": "/cards/tarot/cups_7.jpg",
+   "group": "Kelche",
+   "keywords": [
+    "Tagtraum, viele Möglichkeiten",
+    "Illusion, Zerstreuung"
+   ],
+   "meta": {
+    "suit": "Kelche",
+    "element": "Wasser",
+    "domain": "Gefühl und Beziehung",
+    "rank": "7",
+    "upright": "Tagtraum, viele Möglichkeiten",
+    "reversed": "Illusion, Zerstreuung"
+   }
+  },
+  {
+   "id": "cups_8",
+   "name": "Kelche 8",
+   "number": "Kelche-8",
+   "image": "/cards/tarot/cups_8.jpg",
+   "group": "Kelche",
+   "keywords": [
+    "etwas zurücklassen",
+    "Rückkehr, Umkehr"
+   ],
+   "meta": {
+    "suit": "Kelche",
+    "element": "Wasser",
+    "domain": "Gefühl und Beziehung",
+    "rank": "8",
+    "upright": "etwas zurücklassen",
+    "reversed": "Rückkehr, Umkehr"
+   }
+  },
+  {
+   "id": "cups_9",
+   "name": "Kelche 9",
+   "number": "Kelche-9",
+   "image": "/cards/tarot/cups_9.jpg",
+   "group": "Kelche",
+   "keywords": [
+    "Zufriedenheit, Genuss",
+    "Völlerei, Selbstgefälligkeit"
+   ],
+   "meta": {
+    "suit": "Kelche",
+    "element": "Wasser",
+    "domain": "Gefühl und Beziehung",
+    "rank": "9",
+    "upright": "Zufriedenheit, Genuss",
+    "reversed": "Völlerei, Selbstgefälligkeit"
+   }
+  },
+  {
+   "id": "cups_10",
+   "name": "Kelche 10",
+   "number": "Kelche-10",
+   "image": "/cards/tarot/cups_10.jpg",
+   "group": "Kelche",
+   "keywords": [
+    "erfülltes Miteinander",
+    "Harmonie auf dem Papier"
+   ],
+   "meta": {
+    "suit": "Kelche",
+    "element": "Wasser",
+    "domain": "Gefühl und Beziehung",
+    "rank": "10",
+    "upright": "erfülltes Miteinander",
+    "reversed": "Harmonie auf dem Papier"
+   }
+  },
+  {
+   "id": "cups_bube",
+   "name": "Kelche Bube",
+   "number": "Kelche-B",
+   "image": "/cards/tarot/cups_bube.jpg",
+   "group": "Kelche",
+   "keywords": [
+    "zarte Botschaft",
+    "kindische Schwärmerei"
+   ],
+   "meta": {
+    "suit": "Kelche",
+    "element": "Wasser",
+    "domain": "Gefühl und Beziehung",
+    "rank": "Bube",
+    "upright": "zarte Botschaft",
+    "reversed": "kindische Schwärmerei"
+   }
+  },
+  {
+   "id": "cups_ritter",
+   "name": "Kelche Ritter",
+   "number": "Kelche-R",
+   "image": "/cards/tarot/cups_ritter.jpg",
+   "group": "Kelche",
+   "keywords": [
+    "Werbung, Angebot",
+    "leere Versprechung"
+   ],
+   "meta": {
+    "suit": "Kelche",
+    "element": "Wasser",
+    "domain": "Gefühl und Beziehung",
+    "rank": "Ritter",
+    "upright": "Werbung, Angebot",
+    "reversed": "leere Versprechung"
+   }
+  },
+  {
+   "id": "cups_koenigin",
+   "name": "Kelche Königin",
+   "number": "Kelche-D",
+   "image": "/cards/tarot/cups_koenigin.jpg",
+   "group": "Kelche",
+   "keywords": [
+    "Einfühlung, Zuwendung",
+    "Eifersucht, Vereinnahmung"
+   ],
+   "meta": {
+    "suit": "Kelche",
+    "element": "Wasser",
+    "domain": "Gefühl und Beziehung",
+    "rank": "Königin",
+    "upright": "Einfühlung, Zuwendung",
+    "reversed": "Eifersucht, Vereinnahmung"
+   }
+  },
+  {
+   "id": "cups_koenig",
+   "name": "Kelche König",
+   "number": "Kelche-K",
+   "image": "/cards/tarot/cups_koenig.jpg",
+   "group": "Kelche",
+   "keywords": [
+    "Ruhe, Güte",
+    "Stimmungsumschwung"
+   ],
+   "meta": {
+    "suit": "Kelche",
+    "element": "Wasser",
+    "domain": "Gefühl und Beziehung",
+    "rank": "König",
+    "upright": "Ruhe, Güte",
+    "reversed": "Stimmungsumschwung"
+   }
+  },
+  {
+   "id": "swords_ass",
+   "name": "Schwerter Ass",
+   "number": "Schwerter-A",
+   "image": "/cards/tarot/swords_ass.jpg",
+   "group": "Schwerter",
+   "keywords": [
+    "Klarheit, Entscheidung",
+    "Denkfehler, Gerede"
+   ],
+   "meta": {
+    "suit": "Schwerter",
+    "element": "Luft",
+    "domain": "Denken und Streit",
+    "rank": "Ass",
+    "upright": "Klarheit, Entscheidung",
+    "reversed": "Denkfehler, Gerede"
+   }
+  },
+  {
+   "id": "swords_2",
+   "name": "Schwerter 2",
+   "number": "Schwerter-2",
+   "image": "/cards/tarot/swords_2.jpg",
+   "group": "Schwerter",
+   "keywords": [
+    "Waffenstillstand, Abwägen",
+    "Blockade"
+   ],
+   "meta": {
+    "suit": "Schwerter",
+    "element": "Luft",
+    "domain": "Denken und Streit",
+    "rank": "2",
+    "upright": "Waffenstillstand, Abwägen",
+    "reversed": "Blockade"
+   }
+  },
+  {
+   "id": "swords_3",
+   "name": "Schwerter 3",
+   "number": "Schwerter-3",
+   "image": "/cards/tarot/swords_3.jpg",
+   "group": "Schwerter",
+   "keywords": [
+    "Herzschmerz, Wahrheit",
+    "Verdrängung"
+   ],
+   "meta": {
+    "suit": "Schwerter",
+    "element": "Luft",
+    "domain": "Denken und Streit",
+    "rank": "3",
+    "upright": "Herzschmerz, Wahrheit",
+    "reversed": "Verdrängung"
+   }
+  },
+  {
+   "id": "swords_4",
+   "name": "Schwerter 4",
+   "number": "Schwerter-4",
+   "image": "/cards/tarot/swords_4.jpg",
+   "group": "Schwerter",
+   "keywords": [
+    "Ruhepause, Erholung",
+    "Unrast"
+   ],
+   "meta": {
+    "suit": "Schwerter",
+    "element": "Luft",
+    "domain": "Denken und Streit",
+    "rank": "4",
+    "upright": "Ruhepause, Erholung",
+    "reversed": "Unrast"
+   }
+  },
+  {
+   "id": "swords_5",
+   "name": "Schwerter 5",
+   "number": "Schwerter-5",
+   "image": "/cards/tarot/swords_5.jpg",
+   "group": "Schwerter",
+   "keywords": [
+    "Sieg mit Beigeschmack",
+    "Niederlage eingestehen"
+   ],
+   "meta": {
+    "suit": "Schwerter",
+    "element": "Luft",
+    "domain": "Denken und Streit",
+    "rank": "5",
+    "upright": "Sieg mit Beigeschmack",
+    "reversed": "Niederlage eingestehen"
+   }
+  },
+  {
+   "id": "swords_6",
+   "name": "Schwerter 6",
+   "number": "Schwerter-6",
+   "image": "/cards/tarot/swords_6.jpg",
+   "group": "Schwerter",
+   "keywords": [
+    "Übergang, Abschied",
+    "Reise ohne Ankunft"
+   ],
+   "meta": {
+    "suit": "Schwerter",
+    "element": "Luft",
+    "domain": "Denken und Streit",
+    "rank": "6",
+    "upright": "Übergang, Abschied",
+    "reversed": "Reise ohne Ankunft"
+   }
+  },
+  {
+   "id": "swords_7",
+   "name": "Schwerter 7",
+   "number": "Schwerter-7",
+   "image": "/cards/tarot/swords_7.jpg",
+   "group": "Schwerter",
+   "keywords": [
+    "Taktik, List",
+    "Selbstbetrug, Doppelspiel"
+   ],
+   "meta": {
+    "suit": "Schwerter",
+    "element": "Luft",
+    "domain": "Denken und Streit",
+    "rank": "7",
+    "upright": "Taktik, List",
+    "reversed": "Selbstbetrug, Doppelspiel"
+   }
+  },
+  {
+   "id": "swords_8",
+   "name": "Schwerter 8",
+   "number": "Schwerter-8",
+   "image": "/cards/tarot/swords_8.jpg",
+   "group": "Schwerter",
+   "keywords": [
+    "Fesseln, Gelähmtheit",
+    "Lösung der Fesseln"
+   ],
+   "meta": {
+    "suit": "Schwerter",
+    "element": "Luft",
+    "domain": "Denken und Streit",
+    "rank": "8",
+    "upright": "Fesseln, Gelähmtheit",
+    "reversed": "Lösung der Fesseln"
+   }
+  },
+  {
+   "id": "swords_9",
+   "name": "Schwerter 9",
+   "number": "Schwerter-9",
+   "image": "/cards/tarot/swords_9.jpg",
+   "group": "Schwerter",
+   "keywords": [
+    "Sorgen, Albdruck",
+    "überwundene Angst"
+   ],
+   "meta": {
+    "suit": "Schwerter",
+    "element": "Luft",
+    "domain": "Denken und Streit",
+    "rank": "9",
+    "upright": "Sorgen, Albdruck",
+    "reversed": "überwundene Angst"
+   }
+  },
+  {
+   "id": "swords_10",
+   "name": "Schwerter 10",
+   "number": "Schwerter-10",
+   "image": "/cards/tarot/swords_10.jpg",
+   "group": "Schwerter",
+   "keywords": [
+    "bitteres Ende",
+    "Wende zum Besseren"
+   ],
+   "meta": {
+    "suit": "Schwerter",
+    "element": "Luft",
+    "domain": "Denken und Streit",
+    "rank": "10",
+    "upright": "bitteres Ende",
+    "reversed": "Wende zum Besseren"
+   }
+  },
+  {
+   "id": "swords_bube",
+   "name": "Schwerter Bube",
+   "number": "Schwerter-B",
+   "image": "/cards/tarot/swords_bube.jpg",
+   "group": "Schwerter",
+   "keywords": [
+    "Wachsamkeit, Frage",
+    "Spionage, Klatsch"
+   ],
+   "meta": {
+    "suit": "Schwerter",
+    "element": "Luft",
+    "domain": "Denken und Streit",
+    "rank": "Bube",
+    "upright": "Wachsamkeit, Frage",
+    "reversed": "Spionage, Klatsch"
+   }
+  },
+  {
+   "id": "swords_ritter",
+   "name": "Schwerter Ritter",
+   "number": "Schwerter-R",
+   "image": "/cards/tarot/swords_ritter.jpg",
+   "group": "Schwerter",
+   "keywords": [
+    "schneller Vorstoß",
+    "Überfall, Unbedacht"
+   ],
+   "meta": {
+    "suit": "Schwerter",
+    "element": "Luft",
+    "domain": "Denken und Streit",
+    "rank": "Ritter",
+    "upright": "schneller Vorstoß",
+    "reversed": "Überfall, Unbedacht"
+   }
+  },
+  {
+   "id": "swords_koenigin",
+   "name": "Schwerter Königin",
+   "number": "Schwerter-D",
+   "image": "/cards/tarot/swords_koenigin.jpg",
+   "group": "Schwerter",
+   "keywords": [
+    "klarer Kopf, Urteil",
+    "Kälte, Bitterkeit"
+   ],
+   "meta": {
+    "suit": "Schwerter",
+    "element": "Luft",
+    "domain": "Denken und Streit",
+    "rank": "Königin",
+    "upright": "klarer Kopf, Urteil",
+    "reversed": "Kälte, Bitterkeit"
+   }
+  },
+  {
+   "id": "swords_koenig",
+   "name": "Schwerter König",
+   "number": "Schwerter-K",
+   "image": "/cards/tarot/swords_koenig.jpg",
+   "group": "Schwerter",
+   "keywords": [
+    "Autorität, Recht",
+    "Machtmissbrauch"
+   ],
+   "meta": {
+    "suit": "Schwerter",
+    "element": "Luft",
+    "domain": "Denken und Streit",
+    "rank": "König",
+    "upright": "Autorität, Recht",
+    "reversed": "Machtmissbrauch"
+   }
+  },
+  {
+   "id": "pentacles_ass",
+   "name": "Münzen Ass",
+   "number": "Münzen-A",
+   "image": "/cards/tarot/pentacles_ass.jpg",
+   "group": "Münzen",
+   "keywords": [
+    "greifbare Gelegenheit",
+    "Gelegenheit verpasst"
+   ],
+   "meta": {
+    "suit": "Münzen",
+    "element": "Erde",
+    "domain": "Arbeit und Besitz",
+    "rank": "Ass",
+    "upright": "greifbare Gelegenheit",
+    "reversed": "Gelegenheit verpasst"
+   }
+  },
+  {
+   "id": "pentacles_2",
+   "name": "Münzen 2",
+   "number": "Münzen-2",
+   "image": "/cards/tarot/pentacles_2.jpg",
+   "group": "Münzen",
+   "keywords": [
+    "Jonglieren, Ausgleich",
+    "Zerfahrenheit"
+   ],
+   "meta": {
+    "suit": "Münzen",
+    "element": "Erde",
+    "domain": "Arbeit und Besitz",
+    "rank": "2",
+    "upright": "Jonglieren, Ausgleich",
+    "reversed": "Zerfahrenheit"
+   }
+  },
+  {
+   "id": "pentacles_3",
+   "name": "Münzen 3",
+   "number": "Münzen-3",
+   "image": "/cards/tarot/pentacles_3.jpg",
+   "group": "Münzen",
+   "keywords": [
+    "Handwerk, Zusammenarbeit",
+    "Pfusch, Streit ums Werk"
+   ],
+   "meta": {
+    "suit": "Münzen",
+    "element": "Erde",
+    "domain": "Arbeit und Besitz",
+    "rank": "3",
+    "upright": "Handwerk, Zusammenarbeit",
+    "reversed": "Pfusch, Streit ums Werk"
+   }
+  },
+  {
+   "id": "pentacles_4",
+   "name": "Münzen 4",
+   "number": "Münzen-4",
+   "image": "/cards/tarot/pentacles_4.jpg",
+   "group": "Münzen",
+   "keywords": [
+    "Besitz sichern",
+    "Geiz, Kontrollzwang"
+   ],
+   "meta": {
+    "suit": "Münzen",
+    "element": "Erde",
+    "domain": "Arbeit und Besitz",
+    "rank": "4",
+    "upright": "Besitz sichern",
+    "reversed": "Geiz, Kontrollzwang"
+   }
+  },
+  {
+   "id": "pentacles_5",
+   "name": "Münzen 5",
+   "number": "Münzen-5",
+   "image": "/cards/tarot/pentacles_5.jpg",
+   "group": "Münzen",
+   "keywords": [
+    "Mangel, Ausgrenzung",
+    "Hilfe wird angenommen"
+   ],
+   "meta": {
+    "suit": "Münzen",
+    "element": "Erde",
+    "domain": "Arbeit und Besitz",
+    "rank": "5",
+    "upright": "Mangel, Ausgrenzung",
+    "reversed": "Hilfe wird angenommen"
+   }
+  },
+  {
+   "id": "pentacles_6",
+   "name": "Münzen 6",
+   "number": "Münzen-6",
+   "image": "/cards/tarot/pentacles_6.jpg",
+   "group": "Münzen",
+   "keywords": [
+    "Geben und Nehmen",
+    "Abhängigkeit, Schulden"
+   ],
+   "meta": {
+    "suit": "Münzen",
+    "element": "Erde",
+    "domain": "Arbeit und Besitz",
+    "rank": "6",
+    "upright": "Geben und Nehmen",
+    "reversed": "Abhängigkeit, Schulden"
+   }
+  },
+  {
+   "id": "pentacles_7",
+   "name": "Münzen 7",
+   "number": "Münzen-7",
+   "image": "/cards/tarot/pentacles_7.jpg",
+   "group": "Münzen",
+   "keywords": [
+    "Geduld, Erntezeit",
+    "Ungeduld, Fehlinvestition"
+   ],
+   "meta": {
+    "suit": "Münzen",
+    "element": "Erde",
+    "domain": "Arbeit und Besitz",
+    "rank": "7",
+    "upright": "Geduld, Erntezeit",
+    "reversed": "Ungeduld, Fehlinvestition"
+   }
+  },
+  {
+   "id": "pentacles_8",
+   "name": "Münzen 8",
+   "number": "Münzen-8",
+   "image": "/cards/tarot/pentacles_8.jpg",
+   "group": "Münzen",
+   "keywords": [
+    "Fleiß, Übung",
+    "Stumpfsinn, Routine"
+   ],
+   "meta": {
+    "suit": "Münzen",
+    "element": "Erde",
+    "domain": "Arbeit und Besitz",
+    "rank": "8",
+    "upright": "Fleiß, Übung",
+    "reversed": "Stumpfsinn, Routine"
+   }
+  },
+  {
+   "id": "pentacles_9",
+   "name": "Münzen 9",
+   "number": "Münzen-9",
+   "image": "/cards/tarot/pentacles_9.jpg",
+   "group": "Münzen",
+   "keywords": [
+    "Ertrag, Eigenständigkeit",
+    "Scheinreichtum"
+   ],
+   "meta": {
+    "suit": "Münzen",
+    "element": "Erde",
+    "domain": "Arbeit und Besitz",
+    "rank": "9",
+    "upright": "Ertrag, Eigenständigkeit",
+    "reversed": "Scheinreichtum"
+   }
+  },
+  {
+   "id": "pentacles_10",
+   "name": "Münzen 10",
+   "number": "Münzen-10",
+   "image": "/cards/tarot/pentacles_10.jpg",
+   "group": "Münzen",
+   "keywords": [
+    "Erbe, Bestand",
+    "Streit ums Erbe"
+   ],
+   "meta": {
+    "suit": "Münzen",
+    "element": "Erde",
+    "domain": "Arbeit und Besitz",
+    "rank": "10",
+    "upright": "Erbe, Bestand",
+    "reversed": "Streit ums Erbe"
+   }
+  },
+  {
+   "id": "pentacles_bube",
+   "name": "Münzen Bube",
+   "number": "Münzen-B",
+   "image": "/cards/tarot/pentacles_bube.jpg",
+   "group": "Münzen",
+   "keywords": [
+    "Lernen, Anfang",
+    "Verschwendung"
+   ],
+   "meta": {
+    "suit": "Münzen",
+    "element": "Erde",
+    "domain": "Arbeit und Besitz",
+    "rank": "Bube",
+    "upright": "Lernen, Anfang",
+    "reversed": "Verschwendung"
+   }
+  },
+  {
+   "id": "pentacles_ritter",
+   "name": "Münzen Ritter",
+   "number": "Münzen-R",
+   "image": "/cards/tarot/pentacles_ritter.jpg",
+   "group": "Münzen",
+   "keywords": [
+    "Verlässlichkeit, Tempo",
+    "Stillstand, Trägheit"
+   ],
+   "meta": {
+    "suit": "Münzen",
+    "element": "Erde",
+    "domain": "Arbeit und Besitz",
+    "rank": "Ritter",
+    "upright": "Verlässlichkeit, Tempo",
+    "reversed": "Stillstand, Trägheit"
+   }
+  },
+  {
+   "id": "pentacles_koenigin",
+   "name": "Münzen Königin",
+   "number": "Münzen-D",
+   "image": "/cards/tarot/pentacles_koenigin.jpg",
+   "group": "Münzen",
+   "keywords": [
+    "Fürsorge, Haushalt",
+    "Vernachlässigung"
+   ],
+   "meta": {
+    "suit": "Münzen",
+    "element": "Erde",
+    "domain": "Arbeit und Besitz",
+    "rank": "Königin",
+    "upright": "Fürsorge, Haushalt",
+    "reversed": "Vernachlässigung"
+   }
+  },
+  {
+   "id": "pentacles_koenig",
+   "name": "Münzen König",
+   "number": "Münzen-K",
+   "image": "/cards/tarot/pentacles_koenig.jpg",
+   "group": "Münzen",
+   "keywords": [
+    "Wohlstand, Verantwortung",
+    "Habgier, Erstarrung"
+   ],
+   "meta": {
+    "suit": "Münzen",
+    "element": "Erde",
+    "domain": "Arbeit und Besitz",
+    "rank": "König",
+    "upright": "Wohlstand, Verantwortung",
+    "reversed": "Habgier, Erstarrung"
+   }
+  }
+ ]
+}

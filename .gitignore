@@ -7,8 +7,10 @@ card_images_source/
 # Old tarot data (superseded by Bazaarat cards)
 tarot.json
 
-# Card images (large binary assets)
-static/cards/
+# Card images: private and third-party sets stay local; the public domain tarot
+# deck ships with the repo so a fresh clone works out of the box.
+static/cards/*
+!static/cards/tarot/
 
 # Print layout, kept locally only (not deployed, not in Git)
 docs/partners_kartensatz_druck.pdf

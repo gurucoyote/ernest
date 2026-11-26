@@ -40,7 +40,8 @@ func loadDeck(source string) ([]Card, DeckConfig, error) {
 }
 
 // resolveDeckPath picks the deck file: the flag, then cards.xlsx in the working
-// directory, then the Partners deck that ships with the repo.
+// directory (private content, gitignored), then the tarot deck that ships with
+// the repo, so a fresh clone always has a working deck.
 func resolveDeckPath(flag string) (string, error) {
 	if flag != "" {
 		if _, err := os.Stat(flag); err != nil {
@@ -48,7 +49,7 @@ func resolveDeckPath(flag string) (string, error) {
 		}
 		return flag, nil
 	}
-	for _, candidate := range []string{"cards.xlsx", partnersDeckFile} {
+	for _, candidate := range []string{"cards.xlsx", tarotDeckFile} {
 		if _, err := os.Stat(candidate); err == nil {
 			return candidate, nil
 		}
@@ -183,6 +184,22 @@ func printJSON(v any) error {
 	return enc.Encode(v)
 }
 
+// cardMeaning returns the text for the side the card was drawn with. Decks
+// carry it in meta (upright/reversed) or, failing that, in keywords[0]/[1], so
+// one helper covers tarot and the JSON decks.
+func cardMeaning(c DrawnCard) string {
+	if side, ok := c.Meta[c.Orientation].(string); ok && side != "" {
+		return side
+	}
+	if len(c.Keywords) >= 2 {
+		if c.Orientation == "reversed" {
+			return c.Keywords[1]
+		}
+		return c.Keywords[0]
+	}
+	return ""
+}
+
 // orientationLabel turns the stored orientation into the word a reader expects.
 func orientationLabel(o string) string {
 	if o == "reversed" {
@@ -216,7 +233,7 @@ var (
 )
 
 func addDeckFlags(cmd *cobra.Command) {
-	cmd.Flags().StringVar(&cliDeck, "deck", "", "Deck file (.xlsx or .json); default cards.xlsx, then the Partners deck")
+	cmd.Flags().StringVar(&cliDeck, "deck", "", "Deck file (.xlsx or .json); default cards.xlsx, then the tarot deck")
 	cmd.Flags().StringVar(&cliDB, "db", "", "Room database; default $ERNEST_DB_PATH, then ~/.local/share/ernest/ernest.sqlite")
 }
 
@@ -281,7 +298,11 @@ var drawCmd = &cobra.Command{
 		if o.jsonOut {
 			return printJSON(card)
 		}
-		fmt.Printf("%s (%s) - %s\n", card.Name, card.Number, orientationLabel(card.Orientation))
+		line := fmt.Sprintf("%s (%s) - %s", card.Name, card.Number, orientationLabel(card.Orientation))
+		if meaning := cardMeaning(card); meaning != "" {
+			line += ": " + meaning
+		}
+		fmt.Println(line)
 		return nil
 	},
 }

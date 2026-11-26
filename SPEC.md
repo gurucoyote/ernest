@@ -237,11 +237,14 @@ Used:
   for the rows below. A row without a number and with a name is a dragon card:
   it has no dark side.
 - GenericJSONDeckLoader -- self-contained deck JSON
-  ({"config":{...},"cards":[...]}), used by `partners`.
+  ({"config":{...},"cards":[...]}), used by `tarot` (default) and `partners`.
 
 There is no loader registry map; `initManager` (cmd/rootCmd.go) calls the
-loaders directly and registers the decks. A missing partners deck file is not
-fatal; a missing Excel deck is.
+loaders directly and registers the decks. `cards.xlsx` is private content and
+gitignored; when it is missing, the tarot deck in `static/tarot_cards.json`
+becomes the primary deck, so the service and the CLI always have content. The
+tarot images live under `static/cards/tarot/` and are tracked (public domain,
+Rider-Waite-Smith 1909); every other set under `static/cards/` stays local.
 
 
 8. RoomManager

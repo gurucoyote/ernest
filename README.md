@@ -137,19 +137,24 @@ ernest room list
 - The drawn cards stay in the room between calls. Whether a card comes back is
   the deck's rule (`draw_with_replacement`).
 - `--deck` takes a `.json` or `.xlsx` deck. Without it, `cards.xlsx` in the
-  working directory, then the Partners deck.
+  working directory, then the tarot deck.
 - `--db` picks the database. Default: `$ERNEST_DB_PATH`, otherwise
   `$HOME/.local/share/ernest/ernest.sqlite`.
 - `./scripts/cli-probe.sh` runs the whole loop against a temporary database.
 
 ## Decks
 
-A deck is registered at startup. Two are built in:
+A deck is registered at startup. Three are built in:
 
 | ID | Source | Notes |
 |---|---|---|
-| `bazaarat` | `cards.xlsx` via `--deck` | Proprietary content |
+| `bazaarat` | `cards.xlsx` via `--deck` | Proprietary content, gitignored, not part of the project |
+| `tarot` | `static/tarot_cards.json` | Rider-Waite-Smith 1909, public domain, 78 cards, the default |
 | `partners` | `static/partners_cards.json` | CC0 standard playing cards, 52 cards, no jokers |
+
+Without `--deck` the CLI uses `cards.xlsx` when it is in the working directory
+and falls back to the tarot deck, so a clone with no private file has content.
+The service does the same and additionally registers every deck it finds.
 
 The `partners` deck sets `draw_with_replacement: true` in its config: the pile is
 reshuffled after every draw, so a card can come up again immediately (this is how
@@ -165,7 +170,7 @@ Self-contained deck file format (`GenericJSONDeckLoader`):
 }
 ```
 
-Card images are served from `static/cards/<deck>/` and are excluded from Git.
+Card images are served from `static/cards/<deck>/`. Private and third-party sets stay out of Git; the public domain tarot images ship with the repo.
 See `docs/partners-deck.md` for the full rationale of the playing card deck.
 
 ### Checking a deck
