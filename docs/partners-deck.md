@@ -32,7 +32,7 @@ sind der eigentliche Grund für die Code-Änderungen:
 |---|---|---|
 | `static/partners_cards.json` | Deck-Definition: Metadaten plus 52 Karten | ja |
 | `static/cards/partners/*.png` | Kartenbilder, 1500 x 2100 px | nein (gitignored) |
-| `static/cards/partners/partners_kartensatz_druck.pdf` | A4-Druckvorlage, 6 Seiten, 3 x 3 Karten | nein (gitignored) |
+| `docs/partners_kartensatz_druck.pdf` | A4-Druckvorlage, 6 Seiten, 3 x 3 Karten | nein (gitignored) |
 | `static/cards/partners/LICENSE.txt` | Quelle und Lizenz | nein (gitignored) |
 | `cmd/genericJSONLoader.go` | allgemeiner JSON-Loader für Deckdateien | ja |
 | `cmd/rootCmd.go` | registriert das Deck `partners` beim Start | ja |
@@ -40,6 +40,10 @@ sind der eigentliche Grund für die Code-Änderungen:
 Die Bilder liegen bewusst unter `static/cards/`, weil dieser Ordner schon wegen
 der Bazaarat-Bilder per `.gitignore` ausgenommen ist. Beim Deploy müssen sie
 deshalb separat kopiert werden, die Deckdatei dagegen geht über Git.
+
+Das Druck-PDF liegt absichtlich nicht unter `static/`: Es ist kein Bestandteil
+der Anwendung und wird nicht ausgeliefert. Es liegt lokal in `docs/` und ist
+ebenfalls per `.gitignore` ausgenommen.
 
 ## Lizenz
 

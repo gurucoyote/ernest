@@ -10,6 +10,9 @@ tarot.json
 # Card images (large binary assets)
 static/cards/
 
+# Print layout, kept locally only (not deployed, not in Git)
+docs/partners_kartensatz_druck.pdf
+
 # Generated JSON export (not actively used)
 static/bazaarat_cards.json
 
