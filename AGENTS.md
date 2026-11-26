@@ -1,18 +1,21 @@
 # AGENTS.md — Ernest
 
-Go-Modul `ernest`. Tarot-Lesegerät im Bazaarat-Universum, läuft als Dienst.
+Go-Modul `ernest`. Kartenzieher im Bazaarat-Universum, läuft als Dienst.
 
 ## Bauen und Testen
 
-- Bauen: `go build ./...`
-- Testen: `go test ./...`
+- Ein Prüflauf für alles: `./scripts/check-all.sh` (gofmt, build, vet, test,
+  test -race, go fix -diff, staticcheck). Mit `--vuln` zusätzlich govulncheck.
+- Einzeln: `go build ./...`, `go test ./...`.
+- `progress.txt` (was wurde gemacht) und `learnings.txt` (was hat wehgetan)
+  liegen im Wurzelverzeichnis.
 - Ein Container ist im Einsatz; `Dockerfile` liegt im Wurzelverzeichnis.
 
 ## Aufgaben
 
 - Tickets liegen im Tracker (siehe unten, `bd`). `TASKS.md` und `TODO.md` bleiben als
-  kurze Notizliste, sind aber nicht mehr die fuehrende Aufgabenliste. `SPEC.md` und
-  `tech_spec.md` beschreiben das Verhalten.
+  kurze Notizliste, sind aber nicht mehr die führende Aufgabenliste. `SPEC.md`
+  beschreibt das Verhalten (Version 2.0, gegen den Code geprüft).
 - `docs/handoff.md` ist der Übergabestand: was zuletzt geändert wurde, welche
   Mängel bekannt sind und in welcher Reihenfolge die Fertigstellung sinnvoll ist.
 - Aufgaben, die dort stehen, sind die Wahrheit; neue Arbeit wird dort eingetragen,
