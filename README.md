@@ -130,6 +130,18 @@ Self-contained deck file format (`GenericJSONDeckLoader`):
 Card images are served from `static/cards/<deck>/` and are excluded from Git.
 See `docs/partners-deck.md` for the full rationale of the playing card deck.
 
+### Checking a deck
+
+```bash
+# Duplicate ids and missing card images, before a deploy
+./ernest validate-deck static/partners_cards.json
+./ernest validate-deck cards.xlsx --image-root /srv/ernest/static
+```
+
+One line per finding, exit 1 when anything is wrong, `deck ok` and exit 0
+otherwise. `.json` goes through the generic loader, `.xlsx` through the Bazaarat
+loader.
+
 ## Room lifecycle (admin)
 
 ```bash
