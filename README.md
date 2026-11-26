@@ -116,6 +116,32 @@ Navigate to `https://example.com/ernest/<deck>/<room>/`, for example:
 
 If the room has a secret set, you will be prompted to enter it. Once validated, your browser remembers the session via a signed cookie.
 
+## Command line (one call, no server)
+
+Every read and write the API offers is also a single command. Each call opens
+the room database, does its work and exits, so an agent can use Ernest without a
+running service:
+
+```bash
+ernest room create --deck static/partners_cards.json --room default
+ernest draw --deck static/partners_cards.json --room default --question "Was jetzt?" --json
+ernest drawn --deck static/partners_cards.json --room default --json
+ernest cards --deck static/partners_cards.json --json
+ernest shuffle --room default
+ernest words --count 3 --json
+ernest room list
+```
+
+- `--json` prints exactly the structure the API prints; without it one line per
+  entry. Errors go to stderr with exit status 1.
+- The drawn cards stay in the room between calls. Whether a card comes back is
+  the deck's rule (`draw_with_replacement`).
+- `--deck` takes a `.json` or `.xlsx` deck. Without it, `cards.xlsx` in the
+  working directory, then the Partners deck.
+- `--db` picks the database. Default: `$ERNEST_DB_PATH`, otherwise
+  `$HOME/.local/share/ernest/ernest.sqlite`.
+- `./scripts/cli-probe.sh` runs the whole loop against a temporary database.
+
 ## Decks
 
 A deck is registered at startup. Two are built in:

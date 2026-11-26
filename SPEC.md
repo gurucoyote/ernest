@@ -286,8 +286,39 @@ loaded at startup; an unknown card id in a persisted pile is dropped with a log
 line (self-healing).
 
 
-10. Assets and Deployment
+10. Command line
+================
+
+One command per API function, no server:
+
+| Command | Effect |
+|---|---|
+| `cards` | list the deck's cards |
+| `drawn`, alias `list` | list the cards drawn in a room |
+| `draw [question]`, alias `draw-card` | draw one card into the room |
+| `shuffle` | reshuffle the room, forget its drawn cards |
+| `words` | 1 to 10 random words from the German list |
+| `room create`, `room list`, `room clear-drawn` | room lifecycle |
+
+Flags: `--deck` (`.json` or `.xlsx`), `--db`, `--room` (default `default`),
+`--json`; plus `--user` and `--question` for `draw`, `--count` for `words`.
+
+Behaviour:
+
+- `--json` prints the API structure (array of cards, array of drawn cards,
+  `{"words":[],"count":n}`). Without it, one line per entry.
+- Errors go to stderr with exit status 1, and no usage dump follows.
+- The database is the same table format the service uses, so both read the same
+  file; they do not write at the same time.
+- Default path: `$ERNEST_DB_PATH`, else `$HOME/.local/share/ernest/ernest.sqlite`.
+  The container pins the env var to the mounted volume.
+- The interactive loop starts only for a bare `ernest`; any argument is a
+  one-shot call that exits on its own.
+- `scripts/cli-probe.sh` runs the whole loop against a temporary database.
+
+11. Assets and Deployment
 =========================
+
 
 Images: `static/cards/<deck>/<file>`, served under `<base>/cards/...`. They are
 gitignored, so a fresh clone has none; the service logs how many are missing per
@@ -307,7 +338,7 @@ Admin credentials go into `/app/.env` mounted read-only and are parsed by the
 app itself; Docker Compose `env_file` corrupts hashes containing `$`.
 
 
-11. Acceptance Criteria (v1.0 refactor, historical)
+12. Acceptance Criteria (v1.0 refactor, historical)
 ===================================================
 
 - [x] All existing tests pass with generic types
