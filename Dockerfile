@@ -33,6 +33,11 @@ ENV ERNEST_PORT=8080
 EXPOSE 8080
 VOLUME ["/app/.ernest"]
 
+# HEALTHCHECK is only carried into the image when it is built in docker format
+# (docker buildx --output type=docker, or DOCKER_BUILDKIT=0). A BuildKit build
+# with OCI output drops it with a warning and docker ps never shows a health
+# state. Keep the check in the deploy path as well, so the guarantee does not
+# depend on the builder (ernest-adv.5).
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
 	CMD wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1
 
