@@ -48,14 +48,26 @@ func startServer() {
 		log.Fatalf("Failed to parse room template: %v", err)
 	}
 
-	mux := http.NewServeMux()
-
 	// Load .env file if present (before auth setup so env vars take effect)
 	loadEnvFile("/app/.env")
 
 	srv := &Server{manager: manager, auth: authFromEnv()}
+	mux := newMux(srv, basePath)
 
-	prefix := basePath
+	addr := fmt.Sprintf(":%d", port)
+	fmt.Printf("Ernest starting on http://localhost%s (basePath=%q)\n", addr, basePath)
+	if err := http.ListenAndServe(addr, mux); err != nil {
+		log.Fatalf("Server error: %v", err)
+	}
+}
+
+// newMux registers every route on a fresh mux. The base path is an argument
+// rather than a package variable so a test can build the mux without binding a
+// port. An empty prefix registers no prefix handler: mux.HandleFunc("") panics
+// with "http: invalid pattern" under Go 1.22+.
+func newMux(srv *Server, prefix string) *http.ServeMux {
+	mux := http.NewServeMux()
+
 	register := func(pattern string, handler http.HandlerFunc) {
 		mux.HandleFunc(prefix+pattern, handler)
 	}
@@ -116,13 +128,11 @@ func startServer() {
 		http.NotFound(w, r)
 	}
 	mux.HandleFunc("/", rootHandler)
-	mux.HandleFunc(prefix, rootHandler)
-
-	addr := fmt.Sprintf(":%d", port)
-	fmt.Printf("Ernest starting on http://localhost%s (basePath=%q)\n", addr, basePath)
-	if err := http.ListenAndServe(addr, mux); err != nil {
-		log.Fatalf("Server error: %v", err)
+	if prefix != "" {
+		mux.HandleFunc(prefix, rootHandler)
 	}
+
+	return mux
 }
 
 func handleHealthz(w http.ResponseWriter, r *http.Request) {
