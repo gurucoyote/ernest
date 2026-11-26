@@ -23,9 +23,9 @@ type JSONDeckLoader struct{}
 func (l JSONDeckLoader) Load(source string) ([]Card, DeckConfig, error) {
 	var cards []Card
 	config := DeckConfig{
-		ID:               "tarot",
-		Name:             "Tarot Major Arcana",
-		Description:      "Standard tarot major arcana with upright/reversed meanings",
+		ID:          "tarot",
+		Name:        "Tarot Major Arcana",
+		Description: "Standard tarot major arcana with upright/reversed meanings",
 		Labels: map[string]string{
 			"upright":  "Upright",
 			"reversed": "Reversed",
@@ -37,12 +37,12 @@ func (l JSONDeckLoader) Load(source string) ([]Card, DeckConfig, error) {
 
 	data, err := os.ReadFile(source)
 	if err != nil {
-		return nil, config, fmt.Errorf("cannot read tarot file: %v", err)
+		return nil, config, fmt.Errorf("cannot read tarot file: %w", err)
 	}
 
 	var tarotCards []tarotJSON
 	if err := json.Unmarshal(data, &tarotCards); err != nil {
-		return nil, config, fmt.Errorf("cannot parse tarot JSON: %v", err)
+		return nil, config, fmt.Errorf("cannot parse tarot JSON: %w", err)
 	}
 
 	for _, tc := range tarotCards {

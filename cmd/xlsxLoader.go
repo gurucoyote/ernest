@@ -29,14 +29,14 @@ func (l BazaaratXLSXLoader) Load(source string) ([]Card, DeckConfig, error) {
 
 	f, err := excelize.OpenFile(source)
 	if err != nil {
-		return nil, config, fmt.Errorf("open deck file %s: %v", source, err)
+		return nil, config, fmt.Errorf("open deck file %s: %w", source, err)
 	}
 	defer f.Close()
 
 	sheet := f.GetSheetName(0)
 	rows, err := f.GetRows(sheet)
 	if err != nil {
-		return nil, config, fmt.Errorf("read worksheet rows of %s: %v", source, err)
+		return nil, config, fmt.Errorf("read worksheet rows of %s: %w", source, err)
 	}
 
 	// Column layout from the Excel:

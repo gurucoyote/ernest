@@ -111,7 +111,7 @@ func initManager() error {
 	loader := BazaaratXLSXLoader{}
 	cards, config, err := loader.Load(xlsxFile)
 	if err != nil {
-		return fmt.Errorf("failed to load deck: %v", err)
+		return fmt.Errorf("failed to load deck: %w", err)
 	}
 	manager.RegisterDeck("bazaarat", cards, config)
 	warnMissingImages("static", "bazaarat", cards)
@@ -161,7 +161,7 @@ func initManager() error {
 	// Create default room only if it doesn't already exist from persistence
 	if manager.GetRoom("bazaarat/default") == nil {
 		if err := manager.CreateRoom("default", "bazaarat"); err != nil {
-			return fmt.Errorf("failed to create default room: %v", err)
+			return fmt.Errorf("failed to create default room: %w", err)
 		}
 	}
 	fmt.Printf("Deck loaded: %d cards\n", len(cards))

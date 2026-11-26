@@ -92,7 +92,7 @@ func wrapPersistenceError(err error) error {
 	if err == nil {
 		return nil
 	}
-	return fmt.Errorf("%w: %v", errPersistenceFailure, err)
+	return fmt.Errorf("%w: %w", errPersistenceFailure, err)
 }
 
 func isPersistenceError(err error) bool {
