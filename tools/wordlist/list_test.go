@@ -24,7 +24,7 @@ func TestCommittedWordlist(t *testing.T) {
 		t.Fatalf("blocklist: %v", err)
 	}
 	blocked := map[string]bool{}
-	for _, l := range strings.Split(string(block), "\n") {
+	for l := range strings.SplitSeq(string(block), "\n") {
 		l = strings.TrimSpace(l)
 		if l != "" && !strings.HasPrefix(l, "#") {
 			blocked[strings.ToLower(l)] = true

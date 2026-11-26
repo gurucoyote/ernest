@@ -17,6 +17,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -67,9 +68,7 @@ func main() {
 	// Jahren -> Jahr, Herren -> Herr). The frequency guard stops rare junk
 	// stems like "Glock" (from "Glocken") from swallowing the real word.
 	baseCounts := make(map[string]int, len(counts))
-	for lower, n := range counts {
-		baseCounts[lower] = n
-	}
+	maps.Copy(baseCounts, counts)
 	suffixes := []string{"en", "es", "e", "s", "n"}
 	type move struct {
 		from, to string
@@ -228,7 +227,7 @@ func stripGutenbergBoilerplate(text string) string {
 var nounTriggers = map[string]bool{}
 
 func init() {
-	for _, w := range strings.Fields(`der die das den dem des ein eine einen einem einer eines
+	for w := range strings.FieldsSeq(`der die das den dem des ein eine einen einem einer eines
 		kein keine keinen keinem keiner keines mein meine meinen meinem meiner meines
 		dein deine deinen deinem deiner deines sein seine seinen seinem seiner seines
 		ihr ihre ihren ihrem ihrer ihres unser unsere unseren unserem unserer unseres

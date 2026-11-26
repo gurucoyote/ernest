@@ -57,7 +57,7 @@ func (s *Server) handleAdminLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]interface{}{
+	json.NewEncoder(w).Encode(map[string]any{
 		"authenticated": true,
 		"user":          s.auth.User,
 	})
@@ -83,14 +83,14 @@ func (s *Server) handleAdminStatus(w http.ResponseWriter, r *http.Request) {
 	if s.auth != nil && s.auth.Enabled() {
 		user := s.auth.AuthUser(r)
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"authenticated": user != "",
 			"user":          user,
 		})
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]interface{}{
+	json.NewEncoder(w).Encode(map[string]any{
 		"authenticated": false,
 		"enabled":       false,
 	})

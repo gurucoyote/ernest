@@ -108,7 +108,7 @@ func (l BazaaratXLSXLoader) Load(source string) ([]Card, DeckConfig, error) {
 			continue
 		}
 
-		meta := make(map[string]interface{})
+		meta := make(map[string]any)
 		meta["tier"] = tierName
 		meta["ohtek"] = ohtekOrDesc
 		meta["is_dragon"] = isDragon

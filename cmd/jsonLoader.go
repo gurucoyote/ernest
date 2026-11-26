@@ -54,7 +54,7 @@ func (l JSONDeckLoader) Load(source string) ([]Card, DeckConfig, error) {
 			image = fmt.Sprintf("/cards/tarot/%s.jpg", nr)
 		}
 
-		meta := make(map[string]interface{})
+		meta := make(map[string]any)
 		meta["name"] = name
 		meta["number"] = nr
 		meta["upright"] = tc.TextNormal

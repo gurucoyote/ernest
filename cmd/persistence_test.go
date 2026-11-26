@@ -79,7 +79,7 @@ func TestPersistenceInit_SchemaMatchesSpec(t *testing.T) {
 		var cid int
 		var name, colType string
 		var notNull int
-		var defaultValue interface{}
+		var defaultValue any
 		var pk int
 
 		if err := rows.Scan(&cid, &name, &colType, &notNull, &defaultValue, &pk); err != nil {

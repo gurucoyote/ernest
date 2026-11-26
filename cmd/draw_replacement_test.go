@@ -14,7 +14,7 @@ func TestDrawCard_WithReplacementKeepsPileFull(t *testing.T) {
 		t.Fatalf("CreateRoom: %v", err)
 	}
 
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		if _, err := rm.DrawCard("d/r", "u", ""); err != nil {
 			t.Fatalf("draw %d: %v", i, err)
 		}

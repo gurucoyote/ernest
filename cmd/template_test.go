@@ -148,7 +148,7 @@ func TestRenderRoomIndex_NoBasePath(t *testing.T) {
 
 func TestMarshalJSON(t *testing.T) {
 	tests := []struct {
-		input    interface{}
+		input    any
 		expected string
 	}{
 		{map[string]string{"a": "b"}, `{"a":"b"}`},
@@ -199,7 +199,7 @@ func TestRenderRoomIndex_NoStalePlaceholders(t *testing.T) {
 	}
 	for _, s := range stale {
 		if strings.Contains(body, s) {
-			for _, line := range strings.Split(body, "\n") {
+			for line := range strings.SplitSeq(body, "\n") {
 				if strings.Contains(line, s) {
 					t.Errorf("Stale pattern %q found in output: %q", s, strings.TrimSpace(line))
 				}

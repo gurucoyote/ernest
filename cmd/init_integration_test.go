@@ -286,7 +286,7 @@ func TestManagerLoadRooms_Direct(t *testing.T) {
 			RoomID:    "loaded",
 			Secret:    "secret1",
 			Slots:     []AvailableSlot{{CardID: "01", Orientation: "reversed"}, {CardID: "02", Orientation: "upright"}},
-			Spread:    []DrawnCard{{Card: Card{ID: "prev", Name: "Previous"}, Orientation: "upright", UserName: "bob", Question: "?", SequenceIndex: 1}},
+			Spread:    []DrawnCard{{ID: "prev", Name: "Previous", Orientation: "upright", UserName: "bob", Question: "?", SequenceIndex: 1}},
 			CreatedAt: "2026-01-01",
 			UpdatedAt: "2026-01-01",
 		},

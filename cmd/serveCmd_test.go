@@ -20,6 +20,7 @@ func setupTestManager() *Server {
 	srv := &Server{manager: manager}
 	return srv
 }
+
 const defaultRoomKey = "bazaarat/default"
 
 func TestServerHandleAllCards(t *testing.T) {

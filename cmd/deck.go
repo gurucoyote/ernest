@@ -13,13 +13,13 @@ import (
 
 // Card represents a generic card from any deck
 type Card struct {
-	ID       string                 `json:"id"`
-	Name     string                 `json:"name"`
-	Number   string                 `json:"number"`
-	Image    string                 `json:"image"`
-	Group    string                 `json:"group"`
-	Keywords []string               `json:"keywords"`
-	Meta     map[string]interface{} `json:"meta"`
+	ID       string         `json:"id"`
+	Name     string         `json:"name"`
+	Number   string         `json:"number"`
+	Image    string         `json:"image"`
+	Group    string         `json:"group"`
+	Keywords []string       `json:"keywords"`
+	Meta     map[string]any `json:"meta"`
 }
 
 // DrawnCard is a card that has been drawn in a session
@@ -33,8 +33,8 @@ type DrawnCard struct {
 
 // SSEEvent is the envelope sent over SSE
 type SSEEvent struct {
-	Type    string      `json:"type"`
-	Payload interface{} `json:"payload"`
+	Type    string `json:"type"`
+	Payload any    `json:"payload"`
 }
 
 // DeckConfig holds deck metadata returned by a loader
@@ -477,7 +477,7 @@ func (m *RoomManager) SetRoomSecret(roomKey, secret string) error {
 }
 
 // GetRoomDetails returns detailed info about a room.
-func (m *RoomManager) GetRoomDetails(roomKey string) map[string]interface{} {
+func (m *RoomManager) GetRoomDetails(roomKey string) map[string]any {
 	m.mu.RLock()
 	room := m.rooms[roomKey]
 	m.mu.RUnlock()
@@ -493,7 +493,7 @@ func (m *RoomManager) GetRoomDetails(roomKey string) map[string]interface{} {
 		deckID = parts[0]
 		roomID = parts[1]
 	}
-	return map[string]interface{}{
+	return map[string]any{
 		"deck_id":     deckID,
 		"room_id":     roomID,
 		"secret_set":  room.Secret != "",

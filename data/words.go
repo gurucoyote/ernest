@@ -29,7 +29,7 @@ func Pick(n int) []string {
 		return nil
 	}
 	out := make([]string, 0, n)
-	for i := 0; i < n; i++ {
+	for range n {
 		out = append(out, list[rand.Intn(len(list))])
 	}
 	return out

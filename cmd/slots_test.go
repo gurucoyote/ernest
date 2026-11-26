@@ -111,14 +111,14 @@ func TestSerializeDeserializeAvailableSlots_JSONStructure(t *testing.T) {
 func TestSerializeSpread_Roundtrip(t *testing.T) {
 	spread := []DrawnCard{
 		{
-			Card:          Card{ID: "1", Name: "Test", Number: "01"},
+			ID: "1", Name: "Test", Number: "01",
 			Orientation:   "upright",
 			UserName:      "alice",
 			Question:      "What?",
 			SequenceIndex: 1,
 		},
 		{
-			Card:          Card{ID: "2", Name: "Test2", Number: "02"},
+			ID: "2", Name: "Test2", Number: "02",
 			Orientation:   "reversed",
 			UserName:      "bob",
 			Question:      "Why?",

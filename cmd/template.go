@@ -40,7 +40,7 @@ func renderRoomIndex(w http.ResponseWriter, data PageData) error {
 
 // marshalJSON is a small helper that returns the JSON representation of v,
 // or fallback on error.
-func marshalJSON(v interface{}) string {
+func marshalJSON(v any) string {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return "{}"

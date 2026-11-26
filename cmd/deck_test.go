@@ -163,7 +163,7 @@ func TestRoomManagerShuffleRoom(t *testing.T) {
 func TestRoomManagerOrientation(t *testing.T) {
 	rm := NewRoomManager()
 	cards := []Card{
-		{ID: "1", Name: "Card 1", Number: "01", Meta: map[string]interface{}{"is_dragon": false}},
+		{ID: "1", Name: "Card 1", Number: "01", Meta: map[string]any{"is_dragon": false}},
 	}
 	rm.RegisterDeck("d", cards, DeckConfig{})
 	rm.CreateRoom("r", "d")
@@ -181,13 +181,13 @@ func TestRoomManagerOrientation(t *testing.T) {
 func TestRoomManagerDragonAlwaysUpright(t *testing.T) {
 	rm := NewRoomManager()
 	cards := []Card{
-		{ID: "1", Name: "Dragon", Number: "d", Meta: map[string]interface{}{"is_dragon": true}},
+		{ID: "1", Name: "Dragon", Number: "d", Meta: map[string]any{"is_dragon": true}},
 	}
 	rm.RegisterDeck("d", cards, DeckConfig{})
 	rm.CreateRoom("r", "d")
 
 	// Draw many times, dragon should always be upright
-	for i := 0; i < 20; i++ {
+	for i := range 20 {
 		card, err := rm.DrawCard("d/r", "u", "")
 		if err != nil {
 			t.Fatalf("draw failed: %v", err)
@@ -203,9 +203,9 @@ func TestRoomManagerDragonAlwaysUpright(t *testing.T) {
 func TestAvailableSlotOrientationAtShuffle(t *testing.T) {
 	rm := NewRoomManager()
 	cards := []Card{
-		{ID: "1", Name: "Normal1", Number: "01", Meta: map[string]interface{}{"is_dragon": false}},
-		{ID: "2", Name: "Normal2", Number: "02", Meta: map[string]interface{}{"is_dragon": false}},
-		{ID: "3", Name: "Dragon", Number: "d", Meta: map[string]interface{}{"is_dragon": true}},
+		{ID: "1", Name: "Normal1", Number: "01", Meta: map[string]any{"is_dragon": false}},
+		{ID: "2", Name: "Normal2", Number: "02", Meta: map[string]any{"is_dragon": false}},
+		{ID: "3", Name: "Dragon", Number: "d", Meta: map[string]any{"is_dragon": true}},
 	}
 	rm.RegisterDeck("d", cards, DeckConfig{})
 	rm.CreateRoom("r", "d")
@@ -270,7 +270,7 @@ func TestRoomManagerAllCards(t *testing.T) {
 
 func TestSSEEventMarshal(t *testing.T) {
 	card := DrawnCard{
-		Card:          Card{ID: "1", Name: "Test", Number: "01"},
+		ID: "1", Name: "Test", Number: "01",
 		Orientation:   "upright",
 		UserName:      "user",
 		Question:      "q",
@@ -281,14 +281,14 @@ func TestSSEEventMarshal(t *testing.T) {
 	if err != nil {
 		t.Fatalf("marshal failed: %v", err)
 	}
-	var decoded map[string]interface{}
+	var decoded map[string]any
 	if err := json.Unmarshal(data, &decoded); err != nil {
 		t.Fatalf("unmarshal failed: %v", err)
 	}
 	if decoded["type"] != "draw" {
 		t.Errorf("type = %v, want draw", decoded["type"])
 	}
-	payload, ok := decoded["payload"].(map[string]interface{})
+	payload, ok := decoded["payload"].(map[string]any)
 	if !ok {
 		t.Fatal("payload not an object")
 	}

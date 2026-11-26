@@ -375,7 +375,7 @@ func requestIsHTTPS(r *http.Request) bool {
 	if strings.EqualFold(strings.TrimSpace(r.Header.Get("X-Forwarded-Proto")), "https") {
 		return true
 	}
-	for _, part := range strings.Split(r.Header.Get("Forwarded"), ";") {
+	for part := range strings.SplitSeq(r.Header.Get("Forwarded"), ";") {
 		part = strings.TrimSpace(part)
 		if len(part) > 6 && strings.EqualFold(part[:6], "proto=") && strings.EqualFold(strings.Trim(part[6:], "\""), "https") {
 			return true
