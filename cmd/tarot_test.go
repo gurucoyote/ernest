@@ -40,6 +40,13 @@ func TestTarotDeckIsUsable(t *testing.T) {
 		if c.Keywords[0] == c.Keywords[1] {
 			t.Errorf("card %q has the same text on both sides", c.Name)
 		}
+		// The API, the CLI and the web page read the sides from meta; a deck
+		// that only fills keywords would draw blank meanings.
+		for _, side := range []string{"upright", "reversed"} {
+			if s, _ := c.Meta[side].(string); s == "" {
+				t.Errorf("card %q has no meta.%s text", c.Name, side)
+			}
+		}
 	}
 
 	want := map[string]int{"Große Arkana": 22, "Stäbe": 14, "Kelche": 14, "Schwerter": 14, "Münzen": 14}

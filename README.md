@@ -149,7 +149,7 @@ A deck is registered at startup. Three are built in:
 | ID | Source | Notes |
 |---|---|---|
 | `bazaarat` | `cards.xlsx` via `--deck` | Proprietary content, gitignored, not part of the project |
-| `tarot` | `static/tarot_cards.json` | Rider-Waite-Smith 1909, public domain, 78 cards, the default |
+| `tarot` | `static/tarot_cards.json` | Rider-Waite-Smith 1909, public domain, 78 cards, the default; meanings condensed from Waite 1911 (`docs/tarot-quelle-waite.md`) |
 | `partners` | `static/partners_cards.json` | CC0 standard playing cards, 52 cards, no jokers |
 
 Without `--deck` the CLI uses `cards.xlsx` when it is in the working directory

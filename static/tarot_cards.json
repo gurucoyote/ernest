@@ -2,7 +2,7 @@
  "config": {
   "id": "tarot",
   "name": "Tarot – Rider-Waite",
-  "description": "78 Karten nach dem Rider-Waite-Smith-Deck von 1909 (gemeinfrei). Jede Karte hat eine aufrechte und eine umgekehrte Seite; die Stichworte hier sind eigene Kurztexte, keine Übernahme aus einem Buch.",
+  "description": "78 Karten nach dem Rider-Waite-Smith-Deck von 1909 (gemeinfrei). Die Bedeutungen folgen A. E. Waite, The Pictorial Key to the Tarot (1911, gemeinfrei): aufrechte und umgekehrte Stichworte, hier als eigene deutsche Kurzfassung. Bildrechte: Zeichnungen von Pamela Colman Smith, 1909.",
   "labels": {
    "upright": "Aufrecht",
    "reversed": "Umgekehrt"
@@ -15,7 +15,13 @@
   ],
   "orientation_rules": "both_sides",
   "has_orientations": true,
-  "draw_with_replacement": false
+  "draw_with_replacement": false,
+  "source": {
+   "work": "A. E. Waite, The Pictorial Key to the Tarot",
+   "year": 1911,
+   "license": "public domain",
+   "artwork": "Pamela Colman Smith, 1909, public domain"
+  }
  },
  "cards": [
   {
@@ -25,13 +31,13 @@
    "image": "/cards/tarot/major_00.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "aufbrechen, unbeschwert",
-    "leichtsinnig, planlos"
+    "Torheit, Ausgelassenheit, Rausch, Überschwang",
+    "Nachlässigkeit, Achtlosigkeit, Gleichgültigkeit, Eitelkeit"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "aufbrechen, unbeschwert",
-    "reversed": "leichtsinnig, planlos"
+    "upright": "Torheit, Ausgelassenheit, Rausch, Überschwang",
+    "reversed": "Nachlässigkeit, Achtlosigkeit, Gleichgültigkeit, Eitelkeit"
    }
   },
   {
@@ -41,13 +47,13 @@
    "image": "/cards/tarot/major_01.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Können, Anfang",
-    "Blendwerk, Manipulation"
+    "Geschick, Diplomatie, Gewandtheit, Wille, Selbstvertrauen",
+    "Krankheit, Schande, Unruhe, Verwirrung"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Können, Anfang",
-    "reversed": "Blendwerk, Manipulation"
+    "upright": "Geschick, Diplomatie, Gewandtheit, Wille, Selbstvertrauen",
+    "reversed": "Krankheit, Schande, Unruhe, Verwirrung"
    }
   },
   {
@@ -57,13 +63,13 @@
    "image": "/cards/tarot/major_02.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Intuition, Geheimnis",
-    "Verschlossenheit, Zweifel"
+    "Geheimnis, Schweigen, Ausdauer, Weisheit, Wissen",
+    "Leidenschaft, Einbildung, Oberflächlichkeit"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Intuition, Geheimnis",
-    "reversed": "Verschlossenheit, Zweifel"
+    "upright": "Geheimnis, Schweigen, Ausdauer, Weisheit, Wissen",
+    "reversed": "Leidenschaft, Einbildung, Oberflächlichkeit"
    }
   },
   {
@@ -73,13 +79,13 @@
    "image": "/cards/tarot/major_03.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Fülle, Fürsorge",
-    "Überfürsorge, Erstarrung"
+    "Fruchtbarkeit, Tatkraft, Anfängergeist, lange Lebenszeit",
+    "Licht, Wahrheit, Klärung verworrener Dinge; auch Schwanken"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Fülle, Fürsorge",
-    "reversed": "Überfürsorge, Erstarrung"
+    "upright": "Fruchtbarkeit, Tatkraft, Anfängergeist, lange Lebenszeit",
+    "reversed": "Licht, Wahrheit, Klärung verworrener Dinge; auch Schwanken"
    }
   },
   {
@@ -89,13 +95,13 @@
    "image": "/cards/tarot/major_04.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Ordnung, Verantwortung",
-    "Starrheit, Kontrolle"
+    "Beständigkeit, Macht, Schutz, Vernunft, Wille",
+    "Güte und Milde; auch Verwirrung der Feinde, Hemmung, Unreife"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Ordnung, Verantwortung",
-    "reversed": "Starrheit, Kontrolle"
+    "upright": "Beständigkeit, Macht, Schutz, Vernunft, Wille",
+    "reversed": "Güte und Milde; auch Verwirrung der Feinde, Hemmung, Unreife"
    }
   },
   {
@@ -105,13 +111,13 @@
    "image": "/cards/tarot/major_05.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Lehre, Tradition",
-    "Dogma, Engstirnigkeit"
+    "Ehe, Bündnis, Bindung, Belehrung, Inspiration",
+    "gutes Einvernehmen, Güte, Milde, Schwäche"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Lehre, Tradition",
-    "reversed": "Dogma, Engstirnigkeit"
+    "upright": "Ehe, Bündnis, Bindung, Belehrung, Inspiration",
+    "reversed": "gutes Einvernehmen, Güte, Milde, Schwäche"
    }
   },
   {
@@ -121,13 +127,13 @@
    "image": "/cards/tarot/major_06.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Bindung, Entscheidung",
-    "Zwiespalt, Trennung"
+    "Anziehung, Liebe, Schönheit, bestandene Prüfung",
+    "Scheitern, törichte Pläne, Zwietracht"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Bindung, Entscheidung",
-    "reversed": "Zwiespalt, Trennung"
+    "upright": "Anziehung, Liebe, Schönheit, bestandene Prüfung",
+    "reversed": "Scheitern, törichte Pläne, Zwietracht"
    }
   },
   {
@@ -137,13 +143,13 @@
    "image": "/cards/tarot/major_07.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Aufbruch, Wille",
-    "Rückschritt, Umweg"
+    "Beistand, Triumph, Kühnheit; auch Streit und Unruhe",
+    "Aufruhr, Zank, Streitigkeit, Niederlage"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Aufbruch, Wille",
-    "reversed": "Rückschritt, Umweg"
+    "upright": "Beistand, Triumph, Kühnheit; auch Streit und Unruhe",
+    "reversed": "Aufruhr, Zank, Streitigkeit, Niederlage"
    }
   },
   {
@@ -153,13 +159,13 @@
    "image": "/cards/tarot/major_08.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Mut, Geduld",
-    "Überforderung, Zorn"
+    "Kraft, Energie, Mut, Großmut, Erfolg und Ehren",
+    "Willkür, Machtmissbrauch, Schwäche, Zwietracht"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Mut, Geduld",
-    "reversed": "Überforderung, Zorn"
+    "upright": "Kraft, Energie, Mut, Großmut, Erfolg und Ehren",
+    "reversed": "Willkür, Machtmissbrauch, Schwäche, Zwietracht"
    }
   },
   {
@@ -169,13 +175,13 @@
    "image": "/cards/tarot/major_09.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Rückzug, Klarheit",
-    "Einsamkeit, Abschottung"
+    "Umsicht, Vorsicht, Zurückhaltung, Klarheit",
+    "Verbergen, Verkleidung, Furcht, grundlose Vorsicht"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Rückzug, Klarheit",
-    "reversed": "Einsamkeit, Abschottung"
+    "upright": "Umsicht, Vorsicht, Zurückhaltung, Klarheit",
+    "reversed": "Verbergen, Verkleidung, Furcht, grundlose Vorsicht"
    }
   },
   {
@@ -185,13 +191,13 @@
    "image": "/cards/tarot/major_10.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Wende, Glück",
-    "Stillstand, Widerstand"
+    "Schicksal, Glück, Erfolg, Erhebung",
+    "Zunahme, Fülle, Übermaß"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Wende, Glück",
-    "reversed": "Stillstand, Widerstand"
+    "upright": "Schicksal, Glück, Erfolg, Erhebung",
+    "reversed": "Zunahme, Fülle, Übermaß"
    }
   },
   {
@@ -201,13 +207,13 @@
    "image": "/cards/tarot/major_11.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Ausgleich, Wahrheit",
-    "Ungerechtigkeit, Vermeidung"
+    "Billigkeit, Rechtschaffenheit, Recht, Ausgleich",
+    "Rechtsstreit, Voreingenommenheit, übermäßige Strenge"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Ausgleich, Wahrheit",
-    "reversed": "Ungerechtigkeit, Vermeidung"
+    "upright": "Billigkeit, Rechtschaffenheit, Recht, Ausgleich",
+    "reversed": "Rechtsstreit, Voreingenommenheit, übermäßige Strenge"
    }
   },
   {
@@ -217,13 +223,13 @@
    "image": "/cards/tarot/major_12.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Perspektivwechsel, Hingabe",
-    "Zögern, Selbstaufgabe"
+    "Weisheit, Einsicht, Prüfung, Opfer, Ahnung",
+    "Eigensucht, Haltlosigkeit, Anpassung an die Menge"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Perspektivwechsel, Hingabe",
-    "reversed": "Zögern, Selbstaufgabe"
+    "upright": "Weisheit, Einsicht, Prüfung, Opfer, Ahnung",
+    "reversed": "Eigensucht, Haltlosigkeit, Anpassung an die Menge"
    }
   },
   {
@@ -233,13 +239,13 @@
    "image": "/cards/tarot/major_13.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Abschied, Wandel",
-    "Festhalten, Stillstand"
+    "Ende, Sterblichkeit, Verfall, Umsturz",
+    "Trägheit, Erstarrung, Schlaf, zerstörte Hoffnung"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Abschied, Wandel",
-    "reversed": "Festhalten, Stillstand"
+    "upright": "Ende, Sterblichkeit, Verfall, Umsturz",
+    "reversed": "Trägheit, Erstarrung, Schlaf, zerstörte Hoffnung"
    }
   },
   {
@@ -249,13 +255,13 @@
    "image": "/cards/tarot/major_14.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Maß, Ausgleich",
-    "Maßlosigkeit, Ungeduld"
+    "Maß, Mäßigung, Sparsamkeit, Ausgleich",
+    "Zwietracht, unglückliche Verbindungen, widerstreitende Interessen"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Maß, Ausgleich",
-    "reversed": "Maßlosigkeit, Ungeduld"
+    "upright": "Maß, Mäßigung, Sparsamkeit, Ausgleich",
+    "reversed": "Zwietracht, unglückliche Verbindungen, widerstreitende Interessen"
    }
   },
   {
@@ -265,13 +271,13 @@
    "image": "/cards/tarot/major_15.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Versuchung, Bindung",
-    "Lösung, Befreiung"
+    "Gewalt, Heftigkeit, Zwang, Verhängnis",
+    "böses Verhängnis, Schwäche, Kleinlichkeit, Blindheit"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Versuchung, Bindung",
-    "reversed": "Lösung, Befreiung"
+    "upright": "Gewalt, Heftigkeit, Zwang, Verhängnis",
+    "reversed": "böses Verhängnis, Schwäche, Kleinlichkeit, Blindheit"
    }
   },
   {
@@ -281,13 +287,13 @@
    "image": "/cards/tarot/major_16.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Umsturz, Klärung",
-    "Aufschub, innerer Riss"
+    "Elend, Not, Widrigkeit, unvorhergesehene Katastrophe",
+    "dasselbe in geringerem Maß; Bedrückung, Gefangenschaft"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Umsturz, Klärung",
-    "reversed": "Aufschub, innerer Riss"
+    "upright": "Elend, Not, Widrigkeit, unvorhergesehene Katastrophe",
+    "reversed": "dasselbe in geringerem Maß; Bedrückung, Gefangenschaft"
    }
   },
   {
@@ -297,13 +303,13 @@
    "image": "/cards/tarot/major_17.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Hoffnung, Heilung",
-    "Mutlosigkeit, Zweifel"
+    "Verlust, Beraubung, Verlassenheit; auch Hoffnung und helle Aussicht",
+    "Hochmut, Überheblichkeit, Ohnmacht"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Hoffnung, Heilung",
-    "reversed": "Mutlosigkeit, Zweifel"
+    "upright": "Verlust, Beraubung, Verlassenheit; auch Hoffnung und helle Aussicht",
+    "reversed": "Hochmut, Überheblichkeit, Ohnmacht"
    }
   },
   {
@@ -313,13 +319,13 @@
    "image": "/cards/tarot/major_18.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Ahnung, Traum",
-    "Verwirrung, Angst"
+    "verborgene Feinde, Gefahr, Verleumdung, Finsternis, Täuschung, Irrtum",
+    "Unbeständigkeit, Wankelmut, Schweigen, geringere Täuschung"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Ahnung, Traum",
-    "reversed": "Verwirrung, Angst"
+    "upright": "verborgene Feinde, Gefahr, Verleumdung, Finsternis, Täuschung, Irrtum",
+    "reversed": "Unbeständigkeit, Wankelmut, Schweigen, geringere Täuschung"
    }
   },
   {
@@ -329,13 +335,13 @@
    "image": "/cards/tarot/major_19.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Freude, Erfolg",
-    "Trübung, Aufschub"
+    "irdisches Glück, glückliche Verbindung, Zufriedenheit",
+    "dasselbe in geringerem Maß"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Freude, Erfolg",
-    "reversed": "Trübung, Aufschub"
+    "upright": "irdisches Glück, glückliche Verbindung, Zufriedenheit",
+    "reversed": "dasselbe in geringerem Maß"
    }
   },
   {
@@ -345,13 +351,13 @@
    "image": "/cards/tarot/major_20.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Erwachen, Ruf",
-    "Zweifel, Zögern"
+    "Wandel der Lage, Erneuerung, Ausgang",
+    "Schwäche, Kleinmut, Einfalt; auch Beratung und Entscheidung"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Erwachen, Ruf",
-    "reversed": "Zweifel, Zögern"
+    "upright": "Wandel der Lage, Erneuerung, Ausgang",
+    "reversed": "Schwäche, Kleinmut, Einfalt; auch Beratung und Entscheidung"
    }
   },
   {
@@ -361,13 +367,13 @@
    "image": "/cards/tarot/major_21.jpg",
    "group": "Große Arkana",
    "keywords": [
-    "Vollendung, Abschluss",
-    "Unabgeschlossenheit, Neubeginn"
+    "sicherer Erfolg, Lohn, Reise, Ortswechsel",
+    "Trägheit, Starrheit, Stillstand"
    ],
    "meta": {
     "arcana": "major",
-    "upright": "Vollendung, Abschluss",
-    "reversed": "Unabgeschlossenheit, Neubeginn"
+    "upright": "sicherer Erfolg, Lohn, Reise, Ortswechsel",
+    "reversed": "Trägheit, Starrheit, Stillstand"
    }
   },
   {
@@ -377,16 +383,16 @@
    "image": "/cards/tarot/wands_ass.jpg",
    "group": "Stäbe",
    "keywords": [
-    "ein Funke springt über",
-    "Anlauf ohne Ziel"
+    "Schöpfung, Erfindung, Unternehmungslust, Anfang, Ursprung",
+    "Sturz, Verfall, Ruin, Verderben; auch getrübtes Glück"
    ],
    "meta": {
     "suit": "Stäbe",
     "element": "Feuer",
     "domain": "Tat und Wille",
     "rank": "Ass",
-    "upright": "ein Funke springt über",
-    "reversed": "Anlauf ohne Ziel"
+    "upright": "Schöpfung, Erfindung, Unternehmungslust, Anfang, Ursprung",
+    "reversed": "Sturz, Verfall, Ruin, Verderben; auch getrübtes Glück"
    }
   },
   {
@@ -396,16 +402,16 @@
    "image": "/cards/tarot/wands_2.jpg",
    "group": "Stäbe",
    "keywords": [
-    "zwei Wege, einer wird gewählt",
-    "Unentschlossenheit"
+    "Reichtum, Glück, Herrlichkeit; auch körperliches Leiden",
+    "Überraschung, Staunen, Verzauberung, Erregung, Furcht"
    ],
    "meta": {
     "suit": "Stäbe",
     "element": "Feuer",
     "domain": "Tat und Wille",
     "rank": "2",
-    "upright": "zwei Wege, einer wird gewählt",
-    "reversed": "Unentschlossenheit"
+    "upright": "Reichtum, Glück, Herrlichkeit; auch körperliches Leiden",
+    "reversed": "Überraschung, Staunen, Verzauberung, Erregung, Furcht"
    }
   },
   {
@@ -415,16 +421,16 @@
    "image": "/cards/tarot/wands_3.jpg",
    "group": "Stäbe",
    "keywords": [
-    "Aussicht auf Erfolg",
-    "verzögerter Anfang"
+    "gefestigte Kraft, Unternehmung, Handel, Entdeckung",
+    "Ende der Mühen, Aufschub, Nachlassen der Widrigkeit"
    ],
    "meta": {
     "suit": "Stäbe",
     "element": "Feuer",
     "domain": "Tat und Wille",
     "rank": "3",
-    "upright": "Aussicht auf Erfolg",
-    "reversed": "verzögerter Anfang"
+    "upright": "gefestigte Kraft, Unternehmung, Handel, Entdeckung",
+    "reversed": "Ende der Mühen, Aufschub, Nachlassen der Widrigkeit"
    }
   },
   {
@@ -434,16 +440,16 @@
    "image": "/cards/tarot/wands_4.jpg",
    "group": "Stäbe",
    "keywords": [
-    "festliches Zuhause",
-    "Aufbruch aus dem Nest"
+    "Landleben, Zuflucht, häusliche Ernte, Ruhe, Eintracht, Wohlstand",
+    "Wohlstand, Zunahme, Glück, Schönheit, Schmuck"
    ],
    "meta": {
     "suit": "Stäbe",
     "element": "Feuer",
     "domain": "Tat und Wille",
     "rank": "4",
-    "upright": "festliches Zuhause",
-    "reversed": "Aufbruch aus dem Nest"
+    "upright": "Landleben, Zuflucht, häusliche Ernte, Ruhe, Eintracht, Wohlstand",
+    "reversed": "Wohlstand, Zunahme, Glück, Schönheit, Schmuck"
    }
   },
   {
@@ -453,16 +459,16 @@
    "image": "/cards/tarot/wands_5.jpg",
    "group": "Stäbe",
    "keywords": [
-    "Wettstreit unter Gleichen",
-    "Streit ohne Gewinn"
+    "Wettstreit, Scheingefecht, Ringen um Reichtum",
+    "Rechtsstreit, Zank, Tücke, Widerspruch"
    ],
    "meta": {
     "suit": "Stäbe",
     "element": "Feuer",
     "domain": "Tat und Wille",
     "rank": "5",
-    "upright": "Wettstreit unter Gleichen",
-    "reversed": "Streit ohne Gewinn"
+    "upright": "Wettstreit, Scheingefecht, Ringen um Reichtum",
+    "reversed": "Rechtsstreit, Zank, Tücke, Widerspruch"
    }
   },
   {
@@ -472,16 +478,16 @@
    "image": "/cards/tarot/wands_6.jpg",
    "group": "Stäbe",
    "keywords": [
-    "öffentlicher Erfolg",
-    "Anerkennung bleibt aus"
+    "Sieg, Triumph, gute Nachricht, Anerkennung",
+    "Furcht vor dem Sieger, Verrat, Untreue"
    ],
    "meta": {
     "suit": "Stäbe",
     "element": "Feuer",
     "domain": "Tat und Wille",
     "rank": "6",
-    "upright": "öffentlicher Erfolg",
-    "reversed": "Anerkennung bleibt aus"
+    "upright": "Sieg, Triumph, gute Nachricht, Anerkennung",
+    "reversed": "Furcht vor dem Sieger, Verrat, Untreue"
    }
   },
   {
@@ -491,16 +497,16 @@
    "image": "/cards/tarot/wands_7.jpg",
    "group": "Stäbe",
    "keywords": [
-    "Verteidigung des Erreichten",
-    "Überforderung mit dem Erreichten"
+    "Tapferkeit, Verteidigung aus guter Stellung, Mut",
+    "Ratlosigkeit, Verlegenheit, Angst; Warnung vor Unentschiedenheit"
    ],
    "meta": {
     "suit": "Stäbe",
     "element": "Feuer",
     "domain": "Tat und Wille",
     "rank": "7",
-    "upright": "Verteidigung des Erreichten",
-    "reversed": "Überforderung mit dem Erreichten"
+    "upright": "Tapferkeit, Verteidigung aus guter Stellung, Mut",
+    "reversed": "Ratlosigkeit, Verlegenheit, Angst; Warnung vor Unentschiedenheit"
    }
   },
   {
@@ -510,16 +516,16 @@
    "image": "/cards/tarot/wands_8.jpg",
    "group": "Stäbe",
    "keywords": [
-    "schneller Fortschritt",
-    "Eile ohne Richtung"
+    "Tätigkeit, Schnelligkeit, Eile, große Hoffnung, Annäherung",
+    "Eifersucht, innerer Streit, Gewissensbisse, häuslicher Zank"
    ],
    "meta": {
     "suit": "Stäbe",
     "element": "Feuer",
     "domain": "Tat und Wille",
     "rank": "8",
-    "upright": "schneller Fortschritt",
-    "reversed": "Eile ohne Richtung"
+    "upright": "Tätigkeit, Schnelligkeit, Eile, große Hoffnung, Annäherung",
+    "reversed": "Eifersucht, innerer Streit, Gewissensbisse, häuslicher Zank"
    }
   },
   {
@@ -529,16 +535,16 @@
    "image": "/cards/tarot/wands_9.jpg",
    "group": "Stäbe",
    "keywords": [
-    "letzte Kraftreserve",
-    "Erschöpfung"
+    "Kraft im Widerstand, Ausdauer, Wachsamkeit",
+    "Hindernisse, Widrigkeit, Unheil"
    ],
    "meta": {
     "suit": "Stäbe",
     "element": "Feuer",
     "domain": "Tat und Wille",
     "rank": "9",
-    "upright": "letzte Kraftreserve",
-    "reversed": "Erschöpfung"
+    "upright": "Kraft im Widerstand, Ausdauer, Wachsamkeit",
+    "reversed": "Hindernisse, Widrigkeit, Unheil"
    }
   },
   {
@@ -548,16 +554,16 @@
    "image": "/cards/tarot/wands_10.jpg",
    "group": "Stäbe",
    "keywords": [
-    "Last getragen",
-    "Überlast"
+    "Bedrückung, Last; auch Glück, Gewinn, Erfolg",
+    "Widersprüche, Schwierigkeiten, Intrigen"
    ],
    "meta": {
     "suit": "Stäbe",
     "element": "Feuer",
     "domain": "Tat und Wille",
     "rank": "10",
-    "upright": "Last getragen",
-    "reversed": "Überlast"
+    "upright": "Bedrückung, Last; auch Glück, Gewinn, Erfolg",
+    "reversed": "Widersprüche, Schwierigkeiten, Intrigen"
    }
   },
   {
@@ -567,16 +573,16 @@
    "image": "/cards/tarot/wands_bube.jpg",
    "group": "Stäbe",
    "keywords": [
-    "Neugier, neue Nachricht",
-    "haltlose Ankündigung"
+    "Bote, Liebender, Nachricht, treuer junger Mensch",
+    "Neuigkeiten, auch schlechte; Unentschiedenheit, Unbeständigkeit"
    ],
    "meta": {
     "suit": "Stäbe",
     "element": "Feuer",
     "domain": "Tat und Wille",
     "rank": "Bube",
-    "upright": "Neugier, neue Nachricht",
-    "reversed": "haltlose Ankündigung"
+    "upright": "Bote, Liebender, Nachricht, treuer junger Mensch",
+    "reversed": "Neuigkeiten, auch schlechte; Unentschiedenheit, Unbeständigkeit"
    }
   },
   {
@@ -586,16 +592,16 @@
    "image": "/cards/tarot/wands_ritter.jpg",
    "group": "Stäbe",
    "keywords": [
-    "Aufbruch, Abenteuer",
-    "blinder Aktionismus"
+    "Aufbruch, Abwesenheit, Umsiedlung, Wanderschaft",
+    "Trennung, Zwiespalt, Unterbrechung, Zwietracht"
    ],
    "meta": {
     "suit": "Stäbe",
     "element": "Feuer",
     "domain": "Tat und Wille",
     "rank": "Ritter",
-    "upright": "Aufbruch, Abenteuer",
-    "reversed": "blinder Aktionismus"
+    "upright": "Aufbruch, Abwesenheit, Umsiedlung, Wanderschaft",
+    "reversed": "Trennung, Zwiespalt, Unterbrechung, Zwietracht"
    }
   },
   {
@@ -605,16 +611,16 @@
    "image": "/cards/tarot/wands_koenigin.jpg",
    "group": "Stäbe",
    "keywords": [
-    "Ausstrahlung, Selbstvertrauen",
-    "Eifersucht, Zaudern"
+    "freundliche, treue, ehrenhafte Frau; Zuneigung, Liebe zum Geld",
+    "gut und sparsam; auch Widerspruch, Eifersucht, Untreue"
    ],
    "meta": {
     "suit": "Stäbe",
     "element": "Feuer",
     "domain": "Tat und Wille",
     "rank": "Königin",
-    "upright": "Ausstrahlung, Selbstvertrauen",
-    "reversed": "Eifersucht, Zaudern"
+    "upright": "freundliche, treue, ehrenhafte Frau; Zuneigung, Liebe zum Geld",
+    "reversed": "gut und sparsam; auch Widerspruch, Eifersucht, Untreue"
    }
   },
   {
@@ -624,16 +630,16 @@
    "image": "/cards/tarot/wands_koenig.jpg",
    "group": "Stäbe",
    "keywords": [
-    "Führung, Weitblick",
-    "herrischer Übergriff"
+    "ehrenhafter, aufrichtiger Mann; Nachricht von einer Erbschaft",
+    "gut, aber streng; herb und doch duldsam"
    ],
    "meta": {
     "suit": "Stäbe",
     "element": "Feuer",
     "domain": "Tat und Wille",
     "rank": "König",
-    "upright": "Führung, Weitblick",
-    "reversed": "herrischer Übergriff"
+    "upright": "ehrenhafter, aufrichtiger Mann; Nachricht von einer Erbschaft",
+    "reversed": "gut, aber streng; herb und doch duldsam"
    }
   },
   {
@@ -643,16 +649,16 @@
    "image": "/cards/tarot/cups_ass.jpg",
    "group": "Kelche",
    "keywords": [
-    "überfließendes Gefühl",
-    "Gefühl verschüttet"
+    "Freude, Zufriedenheit, Fülle, Fruchtbarkeit, Wohnstatt",
+    "Wandel, Unbeständigkeit, Umsturz"
    ],
    "meta": {
     "suit": "Kelche",
     "element": "Wasser",
     "domain": "Gefühl und Beziehung",
     "rank": "Ass",
-    "upright": "überfließendes Gefühl",
-    "reversed": "Gefühl verschüttet"
+    "upright": "Freude, Zufriedenheit, Fülle, Fruchtbarkeit, Wohnstatt",
+    "reversed": "Wandel, Unbeständigkeit, Umsturz"
    }
   },
   {
@@ -662,16 +668,16 @@
    "image": "/cards/tarot/cups_2.jpg",
    "group": "Kelche",
    "keywords": [
-    "Begegnung, Bund",
-    "Entfremdung"
+    "Liebe, Leidenschaft, Freundschaft, Bund, Eintracht",
+    "Entzweiung, Übermaß (Waite nennt hier keine umgekehrte Bedeutung)"
    ],
    "meta": {
     "suit": "Kelche",
     "element": "Wasser",
     "domain": "Gefühl und Beziehung",
     "rank": "2",
-    "upright": "Begegnung, Bund",
-    "reversed": "Entfremdung"
+    "upright": "Liebe, Leidenschaft, Freundschaft, Bund, Eintracht",
+    "reversed": "Entzweiung, Übermaß (Waite nennt hier keine umgekehrte Bedeutung)"
    }
   },
   {
@@ -681,16 +687,16 @@
    "image": "/cards/tarot/cups_3.jpg",
    "group": "Kelche",
    "keywords": [
-    "Freundschaft, Fest",
-    "Übermaß, Ausgelassenheit"
+    "Fülle, Vollendung, Freude, festlicher Ausgang, Heilung",
+    "Erledigung, Abschluss; auch Übermaß im Genuss"
    ],
    "meta": {
     "suit": "Kelche",
     "element": "Wasser",
     "domain": "Gefühl und Beziehung",
     "rank": "3",
-    "upright": "Freundschaft, Fest",
-    "reversed": "Übermaß, Ausgelassenheit"
+    "upright": "Fülle, Vollendung, Freude, festlicher Ausgang, Heilung",
+    "reversed": "Erledigung, Abschluss; auch Übermaß im Genuss"
    }
   },
   {
@@ -700,16 +706,16 @@
    "image": "/cards/tarot/cups_4.jpg",
    "group": "Kelche",
    "keywords": [
-    "Überdruss, innerer Rückzug",
-    "neue Öffnung"
+    "Überdruss, Widerwille, eingebildete Kränkung, Sättigung",
+    "Neues, Ahnung, neue Beziehung, neue Lehre"
    ],
    "meta": {
     "suit": "Kelche",
     "element": "Wasser",
     "domain": "Gefühl und Beziehung",
     "rank": "4",
-    "upright": "Überdruss, innerer Rückzug",
-    "reversed": "neue Öffnung"
+    "upright": "Überdruss, Widerwille, eingebildete Kränkung, Sättigung",
+    "reversed": "Neues, Ahnung, neue Beziehung, neue Lehre"
    }
   },
   {
@@ -719,16 +725,16 @@
    "image": "/cards/tarot/cups_5.jpg",
    "group": "Kelche",
    "keywords": [
-    "Verlust, Trauer",
-    "Annehmen des Verlusts"
+    "Verlust, aber etwas bleibt; Erbschaft, Übertragung, bittere Enttäuschung",
+    "Nachricht, Bündnisse, Verwandtschaft, Rückkehr, falsche Pläne"
    ],
    "meta": {
     "suit": "Kelche",
     "element": "Wasser",
     "domain": "Gefühl und Beziehung",
     "rank": "5",
-    "upright": "Verlust, Trauer",
-    "reversed": "Annehmen des Verlusts"
+    "upright": "Verlust, aber etwas bleibt; Erbschaft, Übertragung, bittere Enttäuschung",
+    "reversed": "Nachricht, Bündnisse, Verwandtschaft, Rückkehr, falsche Pläne"
    }
   },
   {
@@ -738,16 +744,16 @@
    "image": "/cards/tarot/cups_6.jpg",
    "group": "Kelche",
    "keywords": [
-    "Erinnerung, Wiedersehen",
-    "Vergangenheit festhaltend"
+    "Vergangenheit, Erinnerung, Kindheit, Glück aus dem Gestern",
+    "Zukunft, Erneuerung, was bald kommen wird"
    ],
    "meta": {
     "suit": "Kelche",
     "element": "Wasser",
     "domain": "Gefühl und Beziehung",
     "rank": "6",
-    "upright": "Erinnerung, Wiedersehen",
-    "reversed": "Vergangenheit festhaltend"
+    "upright": "Vergangenheit, Erinnerung, Kindheit, Glück aus dem Gestern",
+    "reversed": "Zukunft, Erneuerung, was bald kommen wird"
    }
   },
   {
@@ -757,16 +763,16 @@
    "image": "/cards/tarot/cups_7.jpg",
    "group": "Kelche",
    "keywords": [
-    "Tagtraum, viele Möglichkeiten",
-    "Illusion, Zerstreuung"
+    "Träume, Bilder, Einbildungskraft, Betrachtung",
+    "Verlangen, Wille, Entschlossenheit, Vorhaben"
    ],
    "meta": {
     "suit": "Kelche",
     "element": "Wasser",
     "domain": "Gefühl und Beziehung",
     "rank": "7",
-    "upright": "Tagtraum, viele Möglichkeiten",
-    "reversed": "Illusion, Zerstreuung"
+    "upright": "Träume, Bilder, Einbildungskraft, Betrachtung",
+    "reversed": "Verlangen, Wille, Entschlossenheit, Vorhaben"
    }
   },
   {
@@ -776,16 +782,16 @@
    "image": "/cards/tarot/cups_8.jpg",
    "group": "Kelche",
    "keywords": [
-    "etwas zurücklassen",
-    "Rückkehr, Umkehr"
+    "Rückzug, Bescheidenheit, Verzicht, Ehre",
+    "große Freude, Fest, Heiterkeit"
    ],
    "meta": {
     "suit": "Kelche",
     "element": "Wasser",
     "domain": "Gefühl und Beziehung",
     "rank": "8",
-    "upright": "etwas zurücklassen",
-    "reversed": "Rückkehr, Umkehr"
+    "upright": "Rückzug, Bescheidenheit, Verzicht, Ehre",
+    "reversed": "große Freude, Fest, Heiterkeit"
    }
   },
   {
@@ -795,16 +801,16 @@
    "image": "/cards/tarot/cups_9.jpg",
    "group": "Kelche",
    "keywords": [
-    "Zufriedenheit, Genuss",
-    "Völlerei, Selbstgefälligkeit"
+    "Eintracht, Zufriedenheit, Wohlbefinden, Erfolg",
+    "Wahrheit, Treue; auch Irrtum und Unvollkommenheit"
    ],
    "meta": {
     "suit": "Kelche",
     "element": "Wasser",
     "domain": "Gefühl und Beziehung",
     "rank": "9",
-    "upright": "Zufriedenheit, Genuss",
-    "reversed": "Völlerei, Selbstgefälligkeit"
+    "upright": "Eintracht, Zufriedenheit, Wohlbefinden, Erfolg",
+    "reversed": "Wahrheit, Treue; auch Irrtum und Unvollkommenheit"
    }
   },
   {
@@ -814,16 +820,16 @@
    "image": "/cards/tarot/cups_10.jpg",
    "group": "Kelche",
    "keywords": [
-    "erfülltes Miteinander",
-    "Harmonie auf dem Papier"
+    "Zufriedenheit, Ruhe des Herzens, vollkommene Liebe und Freundschaft",
+    "Ruhe des falschen Herzens, Unwille, Gewalt"
    ],
    "meta": {
     "suit": "Kelche",
     "element": "Wasser",
     "domain": "Gefühl und Beziehung",
     "rank": "10",
-    "upright": "erfülltes Miteinander",
-    "reversed": "Harmonie auf dem Papier"
+    "upright": "Zufriedenheit, Ruhe des Herzens, vollkommene Liebe und Freundschaft",
+    "reversed": "Ruhe des falschen Herzens, Unwille, Gewalt"
    }
   },
   {
@@ -833,16 +839,16 @@
    "image": "/cards/tarot/cups_bube.jpg",
    "group": "Kelche",
    "keywords": [
-    "zarte Botschaft",
-    "kindische Schwärmerei"
+    "junge Person, Lernbegier, Botschaft, Dienstfertigkeit",
+    "Neigung, Anhänglichkeit, Verführung, Täuschung"
    ],
    "meta": {
     "suit": "Kelche",
     "element": "Wasser",
     "domain": "Gefühl und Beziehung",
     "rank": "Bube",
-    "upright": "zarte Botschaft",
-    "reversed": "kindische Schwärmerei"
+    "upright": "junge Person, Lernbegier, Botschaft, Dienstfertigkeit",
+    "reversed": "Neigung, Anhänglichkeit, Verführung, Täuschung"
    }
   },
   {
@@ -852,16 +858,16 @@
    "image": "/cards/tarot/cups_ritter.jpg",
    "group": "Kelche",
    "keywords": [
-    "Werbung, Angebot",
-    "leere Versprechung"
+    "Ankunft, Annäherung, Antrag, Einladung, Anreiz",
+    "Tücke, List, Betrug, Doppelzüngigkeit"
    ],
    "meta": {
     "suit": "Kelche",
     "element": "Wasser",
     "domain": "Gefühl und Beziehung",
     "rank": "Ritter",
-    "upright": "Werbung, Angebot",
-    "reversed": "leere Versprechung"
+    "upright": "Ankunft, Annäherung, Antrag, Einladung, Anreiz",
+    "reversed": "Tücke, List, Betrug, Doppelzüngigkeit"
    }
   },
   {
@@ -871,16 +877,16 @@
    "image": "/cards/tarot/cups_koenigin.jpg",
    "group": "Kelche",
    "keywords": [
-    "Einfühlung, Zuwendung",
-    "Eifersucht, Vereinnahmung"
+    "gute, liebevolle Frau, Hingabe, Weitblick, Erfolg",
+    "auch eine nicht zu trauende, verdrehte Frau; Laster"
    ],
    "meta": {
     "suit": "Kelche",
     "element": "Wasser",
     "domain": "Gefühl und Beziehung",
     "rank": "Königin",
-    "upright": "Einfühlung, Zuwendung",
-    "reversed": "Eifersucht, Vereinnahmung"
+    "upright": "gute, liebevolle Frau, Hingabe, Weitblick, Erfolg",
+    "reversed": "auch eine nicht zu trauende, verdrehte Frau; Laster"
    }
   },
   {
@@ -890,16 +896,16 @@
    "image": "/cards/tarot/cups_koenig.jpg",
    "group": "Kelche",
    "keywords": [
-    "Ruhe, Güte",
-    "Stimmungsumschwung"
+    "gerechter Mann aus Handel, Recht oder Geistlichkeit; Billigkeit, Kunst",
+    "unredlicher Mann; Betrug, Ungerechtigkeit, Skandal, Verlust"
    ],
    "meta": {
     "suit": "Kelche",
     "element": "Wasser",
     "domain": "Gefühl und Beziehung",
     "rank": "König",
-    "upright": "Ruhe, Güte",
-    "reversed": "Stimmungsumschwung"
+    "upright": "gerechter Mann aus Handel, Recht oder Geistlichkeit; Billigkeit, Kunst",
+    "reversed": "unredlicher Mann; Betrug, Ungerechtigkeit, Skandal, Verlust"
    }
   },
   {
@@ -909,16 +915,16 @@
    "image": "/cards/tarot/swords_ass.jpg",
    "group": "Schwerter",
    "keywords": [
-    "Klarheit, Entscheidung",
-    "Denkfehler, Gerede"
+    "Triumph, Kraft, Sieg, auch im Hass; Übermaß in allem",
+    "dasselbe mit verderblichem Ausgang"
    ],
    "meta": {
     "suit": "Schwerter",
     "element": "Luft",
     "domain": "Denken und Streit",
     "rank": "Ass",
-    "upright": "Klarheit, Entscheidung",
-    "reversed": "Denkfehler, Gerede"
+    "upright": "Triumph, Kraft, Sieg, auch im Hass; Übermaß in allem",
+    "reversed": "dasselbe mit verderblichem Ausgang"
    }
   },
   {
@@ -928,16 +934,16 @@
    "image": "/cards/tarot/swords_2.jpg",
    "group": "Schwerter",
    "keywords": [
-    "Waffenstillstand, Abwägen",
-    "Blockade"
+    "Gleichgewicht, Mut, Freundschaft, Waffenstillstand",
+    "Heuchelei, Lüge, Untreue"
    ],
    "meta": {
     "suit": "Schwerter",
     "element": "Luft",
     "domain": "Denken und Streit",
     "rank": "2",
-    "upright": "Waffenstillstand, Abwägen",
-    "reversed": "Blockade"
+    "upright": "Gleichgewicht, Mut, Freundschaft, Waffenstillstand",
+    "reversed": "Heuchelei, Lüge, Untreue"
    }
   },
   {
@@ -947,16 +953,16 @@
    "image": "/cards/tarot/swords_3.jpg",
    "group": "Schwerter",
    "keywords": [
-    "Herzschmerz, Wahrheit",
-    "Verdrängung"
+    "Trennung, Abwesenheit, Aufschub, Zerwürfnis",
+    "Verwirrung des Geistes, Irrtum, Verlust, Zerrüttung"
    ],
    "meta": {
     "suit": "Schwerter",
     "element": "Luft",
     "domain": "Denken und Streit",
     "rank": "3",
-    "upright": "Herzschmerz, Wahrheit",
-    "reversed": "Verdrängung"
+    "upright": "Trennung, Abwesenheit, Aufschub, Zerwürfnis",
+    "reversed": "Verwirrung des Geistes, Irrtum, Verlust, Zerrüttung"
    }
   },
   {
@@ -966,16 +972,16 @@
    "image": "/cards/tarot/swords_4.jpg",
    "group": "Schwerter",
    "keywords": [
-    "Ruhepause, Erholung",
-    "Unrast"
+    "Wachsamkeit, Rückzug, Einsamkeit, Grab und Sarg",
+    "kluge Verwaltung, Vorsicht, Sparsamkeit, Vorsorge"
    ],
    "meta": {
     "suit": "Schwerter",
     "element": "Luft",
     "domain": "Denken und Streit",
     "rank": "4",
-    "upright": "Ruhepause, Erholung",
-    "reversed": "Unrast"
+    "upright": "Wachsamkeit, Rückzug, Einsamkeit, Grab und Sarg",
+    "reversed": "kluge Verwaltung, Vorsicht, Sparsamkeit, Vorsorge"
    }
   },
   {
@@ -985,16 +991,16 @@
    "image": "/cards/tarot/swords_5.jpg",
    "group": "Schwerter",
    "keywords": [
-    "Sieg mit Beigeschmack",
-    "Niederlage eingestehen"
+    "Niedergang, Zerstörung, Schande, Verlust",
+    "dasselbe; Begräbnis"
    ],
    "meta": {
     "suit": "Schwerter",
     "element": "Luft",
     "domain": "Denken und Streit",
     "rank": "5",
-    "upright": "Sieg mit Beigeschmack",
-    "reversed": "Niederlage eingestehen"
+    "upright": "Niedergang, Zerstörung, Schande, Verlust",
+    "reversed": "dasselbe; Begräbnis"
    }
   },
   {
@@ -1004,16 +1010,16 @@
    "image": "/cards/tarot/swords_6.jpg",
    "group": "Schwerter",
    "keywords": [
-    "Übergang, Abschied",
-    "Reise ohne Ankunft"
+    "Reise über Wasser, Weg, Bote, Beauftragter",
+    "Erklärung, Geständnis, Öffentlichkeit; auch Liebesantrag"
    ],
    "meta": {
     "suit": "Schwerter",
     "element": "Luft",
     "domain": "Denken und Streit",
     "rank": "6",
-    "upright": "Übergang, Abschied",
-    "reversed": "Reise ohne Ankunft"
+    "upright": "Reise über Wasser, Weg, Bote, Beauftragter",
+    "reversed": "Erklärung, Geständnis, Öffentlichkeit; auch Liebesantrag"
    }
   },
   {
@@ -1023,16 +1029,16 @@
    "image": "/cards/tarot/swords_7.jpg",
    "group": "Schwerter",
    "keywords": [
-    "Taktik, List",
-    "Selbstbetrug, Doppelspiel"
+    "Vorhaben, Versuch, Wunsch, Hoffnung, Zuversicht; auch Zank",
+    "guter Rat, Belehrung; auch Verleumdung, Geschwätz"
    ],
    "meta": {
     "suit": "Schwerter",
     "element": "Luft",
     "domain": "Denken und Streit",
     "rank": "7",
-    "upright": "Taktik, List",
-    "reversed": "Selbstbetrug, Doppelspiel"
+    "upright": "Vorhaben, Versuch, Wunsch, Hoffnung, Zuversicht; auch Zank",
+    "reversed": "guter Rat, Belehrung; auch Verleumdung, Geschwätz"
    }
   },
   {
@@ -1042,16 +1048,16 @@
    "image": "/cards/tarot/swords_8.jpg",
    "group": "Schwerter",
    "keywords": [
-    "Fesseln, Gelähmtheit",
-    "Lösung der Fesseln"
+    "schlechte Nachricht, heftiger Kummer, Krise, Tadel, Streit, Krankheit",
+    "Unruhe, Schwierigkeit, Widerstand, Unfall, Verrat"
    ],
    "meta": {
     "suit": "Schwerter",
     "element": "Luft",
     "domain": "Denken und Streit",
     "rank": "8",
-    "upright": "Fesseln, Gelähmtheit",
-    "reversed": "Lösung der Fesseln"
+    "upright": "schlechte Nachricht, heftiger Kummer, Krise, Tadel, Streit, Krankheit",
+    "reversed": "Unruhe, Schwierigkeit, Widerstand, Unfall, Verrat"
    }
   },
   {
@@ -1061,16 +1067,16 @@
    "image": "/cards/tarot/swords_9.jpg",
    "group": "Schwerter",
    "keywords": [
-    "Sorgen, Albdruck",
-    "überwundene Angst"
+    "Tod, Scheitern, Fehlschlag, Aufschub, Täuschung, Verzweiflung",
+    "Gefangenschaft, Argwohn, Zweifel, begründete Furcht, Scham"
    ],
    "meta": {
     "suit": "Schwerter",
     "element": "Luft",
     "domain": "Denken und Streit",
     "rank": "9",
-    "upright": "Sorgen, Albdruck",
-    "reversed": "überwundene Angst"
+    "upright": "Tod, Scheitern, Fehlschlag, Aufschub, Täuschung, Verzweiflung",
+    "reversed": "Gefangenschaft, Argwohn, Zweifel, begründete Furcht, Scham"
    }
   },
   {
@@ -1080,16 +1086,16 @@
    "image": "/cards/tarot/swords_10.jpg",
    "group": "Schwerter",
    "keywords": [
-    "bitteres Ende",
-    "Wende zum Besseren"
+    "Schmerz, Leid, Tränen, Trauer, Verödung",
+    "Vorteil, Gewinn, Erfolg, Gunst; nichts davon bleibt"
    ],
    "meta": {
     "suit": "Schwerter",
     "element": "Luft",
     "domain": "Denken und Streit",
     "rank": "10",
-    "upright": "bitteres Ende",
-    "reversed": "Wende zum Besseren"
+    "upright": "Schmerz, Leid, Tränen, Trauer, Verödung",
+    "reversed": "Vorteil, Gewinn, Erfolg, Gunst; nichts davon bleibt"
    }
   },
   {
@@ -1099,16 +1105,16 @@
    "image": "/cards/tarot/swords_bube.jpg",
    "group": "Schwerter",
    "keywords": [
-    "Wachsamkeit, Frage",
-    "Spionage, Klatsch"
+    "Aufsicht, Wachsamkeit, Kundschaft, Prüfung, Beobachtung",
+    "die üble Seite davon; Unerwartetes, Unvorbereitetsein, Krankheit"
    ],
    "meta": {
     "suit": "Schwerter",
     "element": "Luft",
     "domain": "Denken und Streit",
     "rank": "Bube",
-    "upright": "Wachsamkeit, Frage",
-    "reversed": "Spionage, Klatsch"
+    "upright": "Aufsicht, Wachsamkeit, Kundschaft, Prüfung, Beobachtung",
+    "reversed": "die üble Seite davon; Unerwartetes, Unvorbereitetsein, Krankheit"
    }
   },
   {
@@ -1118,16 +1124,16 @@
    "image": "/cards/tarot/swords_ritter.jpg",
    "group": "Schwerter",
    "keywords": [
-    "schneller Vorstoß",
-    "Überfall, Unbedacht"
+    "Geschick, Tapferkeit, Verteidigung, Streit, Kampf, Widerstand",
+    "Unklugheit, Unfähigkeit, Verschwendung"
    ],
    "meta": {
     "suit": "Schwerter",
     "element": "Luft",
     "domain": "Denken und Streit",
     "rank": "Ritter",
-    "upright": "schneller Vorstoß",
-    "reversed": "Überfall, Unbedacht"
+    "upright": "Geschick, Tapferkeit, Verteidigung, Streit, Kampf, Widerstand",
+    "reversed": "Unklugheit, Unfähigkeit, Verschwendung"
    }
   },
   {
@@ -1137,16 +1143,16 @@
    "image": "/cards/tarot/swords_koenigin.jpg",
    "group": "Schwerter",
    "keywords": [
-    "klarer Kopf, Urteil",
-    "Kälte, Bitterkeit"
+    "Witwenschaft, Trauer, Abwesenheit, Trennung, Entbehrung",
+    "Bosheit, Borniertheit, Heuchelei, Doppelzüngigkeit"
    ],
    "meta": {
     "suit": "Schwerter",
     "element": "Luft",
     "domain": "Denken und Streit",
     "rank": "Königin",
-    "upright": "klarer Kopf, Urteil",
-    "reversed": "Kälte, Bitterkeit"
+    "upright": "Witwenschaft, Trauer, Abwesenheit, Trennung, Entbehrung",
+    "reversed": "Bosheit, Borniertheit, Heuchelei, Doppelzüngigkeit"
    }
   },
   {
@@ -1156,16 +1162,16 @@
    "image": "/cards/tarot/swords_koenig.jpg",
    "group": "Schwerter",
    "keywords": [
-    "Autorität, Recht",
-    "Machtmissbrauch"
+    "Urteil, Macht, Befehl, Recht, geistige Schärfe",
+    "Grausamkeit, Verkehrtheit, Rohheit, Tücke, böse Absicht"
    ],
    "meta": {
     "suit": "Schwerter",
     "element": "Luft",
     "domain": "Denken und Streit",
     "rank": "König",
-    "upright": "Autorität, Recht",
-    "reversed": "Machtmissbrauch"
+    "upright": "Urteil, Macht, Befehl, Recht, geistige Schärfe",
+    "reversed": "Grausamkeit, Verkehrtheit, Rohheit, Tücke, böse Absicht"
    }
   },
   {
@@ -1175,16 +1181,16 @@
    "image": "/cards/tarot/pentacles_ass.jpg",
    "group": "Münzen",
    "keywords": [
-    "greifbare Gelegenheit",
-    "Gelegenheit verpasst"
+    "vollkommene Zufriedenheit, Glück, Wonne, Gold, schnelle Kunde",
+    "die üble Seite des Reichtums; auch großes Vermögen"
    ],
    "meta": {
     "suit": "Münzen",
     "element": "Erde",
     "domain": "Arbeit und Besitz",
     "rank": "Ass",
-    "upright": "greifbare Gelegenheit",
-    "reversed": "Gelegenheit verpasst"
+    "upright": "vollkommene Zufriedenheit, Glück, Wonne, Gold, schnelle Kunde",
+    "reversed": "die üble Seite des Reichtums; auch großes Vermögen"
    }
   },
   {
@@ -1194,16 +1200,16 @@
    "image": "/cards/tarot/pentacles_2.jpg",
    "group": "Münzen",
    "keywords": [
-    "Jonglieren, Ausgleich",
-    "Zerfahrenheit"
+    "Heiterkeit, Zerstreuung, Ausgleich, Leichtigkeit",
+    "erzwungene Heiterkeit, Scheinvergnügen; auch Schriftliches"
    ],
    "meta": {
     "suit": "Münzen",
     "element": "Erde",
     "domain": "Arbeit und Besitz",
     "rank": "2",
-    "upright": "Jonglieren, Ausgleich",
-    "reversed": "Zerfahrenheit"
+    "upright": "Heiterkeit, Zerstreuung, Ausgleich, Leichtigkeit",
+    "reversed": "erzwungene Heiterkeit, Scheinvergnügen; auch Schriftliches"
    }
   },
   {
@@ -1213,16 +1219,16 @@
    "image": "/cards/tarot/pentacles_3.jpg",
    "group": "Münzen",
    "keywords": [
-    "Handwerk, Zusammenarbeit",
-    "Pfusch, Streit ums Werk"
+    "Handwerk, Gewerbe, Kunstfertigkeit; auch Adel, Ansehen, Ruhm",
+    "Mittelmäßigkeit, Kleinlichkeit, Schwäche"
    ],
    "meta": {
     "suit": "Münzen",
     "element": "Erde",
     "domain": "Arbeit und Besitz",
     "rank": "3",
-    "upright": "Handwerk, Zusammenarbeit",
-    "reversed": "Pfusch, Streit ums Werk"
+    "upright": "Handwerk, Gewerbe, Kunstfertigkeit; auch Adel, Ansehen, Ruhm",
+    "reversed": "Mittelmäßigkeit, Kleinlichkeit, Schwäche"
    }
   },
   {
@@ -1232,16 +1238,16 @@
    "image": "/cards/tarot/pentacles_4.jpg",
    "group": "Münzen",
    "keywords": [
-    "Besitz sichern",
-    "Geiz, Kontrollzwang"
+    "Sicherheit des Besitzes, Festhalten, Geschenk, Erbe",
+    "Ungewissheit, Aufschub, Widerstand"
    ],
    "meta": {
     "suit": "Münzen",
     "element": "Erde",
     "domain": "Arbeit und Besitz",
     "rank": "4",
-    "upright": "Besitz sichern",
-    "reversed": "Geiz, Kontrollzwang"
+    "upright": "Sicherheit des Besitzes, Festhalten, Geschenk, Erbe",
+    "reversed": "Ungewissheit, Aufschub, Widerstand"
    }
   },
   {
@@ -1251,16 +1257,16 @@
    "image": "/cards/tarot/pentacles_5.jpg",
    "group": "Münzen",
    "keywords": [
-    "Mangel, Ausgrenzung",
-    "Hilfe wird angenommen"
+    "materielle Not, Dürftigkeit, Entbehrung",
+    "Unordnung, Chaos, Verfall, Zwietracht, Verschwendung"
    ],
    "meta": {
     "suit": "Münzen",
     "element": "Erde",
     "domain": "Arbeit und Besitz",
     "rank": "5",
-    "upright": "Mangel, Ausgrenzung",
-    "reversed": "Hilfe wird angenommen"
+    "upright": "materielle Not, Dürftigkeit, Entbehrung",
+    "reversed": "Unordnung, Chaos, Verfall, Zwietracht, Verschwendung"
    }
   },
   {
@@ -1270,16 +1276,16 @@
    "image": "/cards/tarot/pentacles_6.jpg",
    "group": "Münzen",
    "keywords": [
-    "Geben und Nehmen",
-    "Abhängigkeit, Schulden"
+    "Geschenke, Gaben, Wohltat; auch Wachsamkeit, gegenwärtiger Wohlstand",
+    "Begehren, Habgier, Neid, Eifersucht, Täuschung"
    ],
    "meta": {
     "suit": "Münzen",
     "element": "Erde",
     "domain": "Arbeit und Besitz",
     "rank": "6",
-    "upright": "Geben und Nehmen",
-    "reversed": "Abhängigkeit, Schulden"
+    "upright": "Geschenke, Gaben, Wohltat; auch Wachsamkeit, gegenwärtiger Wohlstand",
+    "reversed": "Begehren, Habgier, Neid, Eifersucht, Täuschung"
    }
   },
   {
@@ -1289,16 +1295,16 @@
    "image": "/cards/tarot/pentacles_7.jpg",
    "group": "Münzen",
    "keywords": [
-    "Geduld, Erntezeit",
-    "Ungeduld, Fehlinvestition"
+    "Geld, Geschäft, Tausch; auch Wortwechsel und Zank",
+    "Grund zur Sorge um verliehenes Geld"
    ],
    "meta": {
     "suit": "Münzen",
     "element": "Erde",
     "domain": "Arbeit und Besitz",
     "rank": "7",
-    "upright": "Geduld, Erntezeit",
-    "reversed": "Ungeduld, Fehlinvestition"
+    "upright": "Geld, Geschäft, Tausch; auch Wortwechsel und Zank",
+    "reversed": "Grund zur Sorge um verliehenes Geld"
    }
   },
   {
@@ -1308,16 +1314,16 @@
    "image": "/cards/tarot/pentacles_8.jpg",
    "group": "Münzen",
    "keywords": [
-    "Fleiß, Übung",
-    "Stumpfsinn, Routine"
+    "Arbeit, Beschäftigung, Auftrag, Werkstatt, Kunstfertigkeit",
+    "vereitelter Ehrgeiz, Eitelkeit, Habgier, Wucher"
    ],
    "meta": {
     "suit": "Münzen",
     "element": "Erde",
     "domain": "Arbeit und Besitz",
     "rank": "8",
-    "upright": "Fleiß, Übung",
-    "reversed": "Stumpfsinn, Routine"
+    "upright": "Arbeit, Beschäftigung, Auftrag, Werkstatt, Kunstfertigkeit",
+    "reversed": "vereitelter Ehrgeiz, Eitelkeit, Habgier, Wucher"
    }
   },
   {
@@ -1327,16 +1333,16 @@
    "image": "/cards/tarot/pentacles_9.jpg",
    "group": "Münzen",
    "keywords": [
-    "Ertrag, Eigenständigkeit",
-    "Scheinreichtum"
+    "Umsicht, Sicherheit, Erfolg, Vollendung, Einsicht",
+    "Gaunerei, Täuschung, vereiteltes Vorhaben, Treulosigkeit"
    ],
    "meta": {
     "suit": "Münzen",
     "element": "Erde",
     "domain": "Arbeit und Besitz",
     "rank": "9",
-    "upright": "Ertrag, Eigenständigkeit",
-    "reversed": "Scheinreichtum"
+    "upright": "Umsicht, Sicherheit, Erfolg, Vollendung, Einsicht",
+    "reversed": "Gaunerei, Täuschung, vereiteltes Vorhaben, Treulosigkeit"
    }
   },
   {
@@ -1346,16 +1352,16 @@
    "image": "/cards/tarot/pentacles_10.jpg",
    "group": "Münzen",
    "keywords": [
-    "Erbe, Bestand",
-    "Streit ums Erbe"
+    "Gewinn, Reichtum, Familienangelegenheiten, Haus, Herkunft",
+    "Zufall, Verhängnis, Verlust, Raub, Glücksspiel"
    ],
    "meta": {
     "suit": "Münzen",
     "element": "Erde",
     "domain": "Arbeit und Besitz",
     "rank": "10",
-    "upright": "Erbe, Bestand",
-    "reversed": "Streit ums Erbe"
+    "upright": "Gewinn, Reichtum, Familienangelegenheiten, Haus, Herkunft",
+    "reversed": "Zufall, Verhängnis, Verlust, Raub, Glücksspiel"
    }
   },
   {
@@ -1365,16 +1371,16 @@
    "image": "/cards/tarot/pentacles_bube.jpg",
    "group": "Münzen",
    "keywords": [
-    "Lernen, Anfang",
-    "Verschwendung"
+    "Fleiß, Studium, Gelehrsamkeit, Nachdenken; auch Nachricht",
+    "Verschwendung, Genussucht, Luxus; ungünstige Nachricht"
    ],
    "meta": {
     "suit": "Münzen",
     "element": "Erde",
     "domain": "Arbeit und Besitz",
     "rank": "Bube",
-    "upright": "Lernen, Anfang",
-    "reversed": "Verschwendung"
+    "upright": "Fleiß, Studium, Gelehrsamkeit, Nachdenken; auch Nachricht",
+    "reversed": "Verschwendung, Genussucht, Luxus; ungünstige Nachricht"
    }
   },
   {
@@ -1384,16 +1390,16 @@
    "image": "/cards/tarot/pentacles_ritter.jpg",
    "group": "Münzen",
    "keywords": [
-    "Verlässlichkeit, Tempo",
-    "Stillstand, Trägheit"
+    "Nutzen, Verlässlichkeit, Verantwortung, Rechtschaffenheit",
+    "Trägheit, Untätigkeit, Stillstand, Mutlosigkeit"
    ],
    "meta": {
     "suit": "Münzen",
     "element": "Erde",
     "domain": "Arbeit und Besitz",
     "rank": "Ritter",
-    "upright": "Verlässlichkeit, Tempo",
-    "reversed": "Stillstand, Trägheit"
+    "upright": "Nutzen, Verlässlichkeit, Verantwortung, Rechtschaffenheit",
+    "reversed": "Trägheit, Untätigkeit, Stillstand, Mutlosigkeit"
    }
   },
   {
@@ -1403,16 +1409,16 @@
    "image": "/cards/tarot/pentacles_koenigin.jpg",
    "group": "Münzen",
    "keywords": [
-    "Fürsorge, Haushalt",
-    "Vernachlässigung"
+    "Wohlstand, Großzügigkeit, Sicherheit, Freiheit",
+    "Argwohn, Ungewissheit, Furcht, Misstrauen"
    ],
    "meta": {
     "suit": "Münzen",
     "element": "Erde",
     "domain": "Arbeit und Besitz",
     "rank": "Königin",
-    "upright": "Fürsorge, Haushalt",
-    "reversed": "Vernachlässigung"
+    "upright": "Wohlstand, Großzügigkeit, Sicherheit, Freiheit",
+    "reversed": "Argwohn, Ungewissheit, Furcht, Misstrauen"
    }
   },
   {
@@ -1422,16 +1428,16 @@
    "image": "/cards/tarot/pentacles_koenig.jpg",
    "group": "Münzen",
    "keywords": [
-    "Wohlstand, Verantwortung",
-    "Habgier, Erstarrung"
+    "Tüchtigkeit, verwirklichende Klugheit, kaufmännisches Geschick",
+    "Laster, Schwäche, Verkehrtheit, Verderbnis, Gefahr"
    ],
    "meta": {
     "suit": "Münzen",
     "element": "Erde",
     "domain": "Arbeit und Besitz",
     "rank": "König",
-    "upright": "Wohlstand, Verantwortung",
-    "reversed": "Habgier, Erstarrung"
+    "upright": "Tüchtigkeit, verwirklichende Klugheit, kaufmännisches Geschick",
+    "reversed": "Laster, Schwäche, Verkehrtheit, Verderbnis, Gefahr"
    }
   }
  ]

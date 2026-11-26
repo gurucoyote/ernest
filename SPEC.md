@@ -244,7 +244,10 @@ loaders directly and registers the decks. `cards.xlsx` is private content and
 gitignored; when it is missing, the tarot deck in `static/tarot_cards.json`
 becomes the primary deck, so the service and the CLI always have content. The
 tarot images live under `static/cards/tarot/` and are tracked (public domain,
-Rider-Waite-Smith 1909); every other set under `static/cards/` stays local.
+Rider-Waite-Smith 1909); every other set under `static/cards/` stays local. The
+card texts are a German condensation of A. E. Waite, The Pictorial Key to the
+Tarot (1911, public domain); the English source per card is kept in
+`docs/tarot-quelle-waite.md`.
 
 
 8. RoomManager
