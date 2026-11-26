@@ -16,7 +16,7 @@ func main() {
 	// enter repl loop
 	rl, err := readline.New("> ")
 	if err != nil {
-		log.Fatalf("REPL init fehlgeschlagen: %v", err)
+		log.Fatalf("repl init: %v", err)
 	}
 	defer rl.Close()
 
@@ -26,7 +26,7 @@ func main() {
 			if err == readline.ErrInterrupt {
 				continue
 			}
-			fmt.Println("Tschuess!")
+			fmt.Println("Tschüss!")
 			os.Exit(0)
 		}
 

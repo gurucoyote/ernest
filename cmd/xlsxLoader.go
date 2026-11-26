@@ -29,14 +29,14 @@ func (l BazaaratXLSXLoader) Load(source string) ([]Card, DeckConfig, error) {
 
 	f, err := excelize.OpenFile(source)
 	if err != nil {
-		return nil, config, fmt.Errorf("Excel-Datei nicht gefunden: %v", err)
+		return nil, config, fmt.Errorf("open deck file %s: %v", source, err)
 	}
 	defer f.Close()
 
 	sheet := f.GetSheetName(0)
 	rows, err := f.GetRows(sheet)
 	if err != nil {
-		return nil, config, fmt.Errorf("Fehler beim Lesen der Excel-Tabelle: %v", err)
+		return nil, config, fmt.Errorf("read worksheet rows of %s: %v", source, err)
 	}
 
 	// Column layout from the Excel:
@@ -143,9 +143,9 @@ func (l BazaaratXLSXLoader) Load(source string) ([]Card, DeckConfig, error) {
 		cards = append(cards, card)
 	}
 
-	log.Printf("Stapel geladen: %d Karten aus %s", len(cards), source)
+	log.Printf("deck loaded: %d cards from %s", len(cards), source)
 	if len(cards) == 0 {
-		return nil, config, fmt.Errorf("keine Karten aus %s geladen", source)
+		return nil, config, fmt.Errorf("no cards loaded from %s", source)
 	}
 	return cards, config, nil
 }
