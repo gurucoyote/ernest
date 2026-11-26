@@ -1,23 +1,24 @@
-Ernest Refactor Spec -- Multi-Deck, Multi-Room, Admin Auth
-===========================================================
+Ernest Spec -- Multi-Deck, Multi-Room, Admin Auth, SQLite Persistence
+=====================================================================
 
-Version: 1.0
-Date: 2026-04-28
-Scope: Refactor phase (no persistence, no multi-deck registry yet)
+Version: 2.0
+Date: 2026-11-26
+Scope: describes the current implementation. Version 1.0 (2026-04-28) was the
+refactor plan; every type and call below was checked against `cmd/` on the date
+above. When code and this file disagree, the code wins and this file is wrong.
+
+Handoff state, open defects and the completion order: `docs/handoff.md`.
 
 
 1. Goal
 =======
-Transform Ernest from a single-deck, single-room Bazaarat app into a
-generic card-drawing platform that can serve multiple decks and isolated
-rooms, with admin authentication and visitor access via room secrets.
 
-After this refactor:
-- Bazaarat still works end-to-end (draw, shuffle, SSE)
-- RWS Tarot can be added later with minimal code changes
-- Multiple rooms can coexist (each with isolated spread)
-- Admin can create rooms via authenticated API
-- Visitors enter a room secret once, then get a cookie/token
+Ernest is a generic card-drawing service. A deck is registered at startup, rooms
+are created per deck, and every room keeps its own pile, its own spread and its
+own SSE stream. Admin authentication and per-room visitor secrets are optional.
+
+Built-in decks: `bazaarat` (proprietary Excel deck) and `partners` (CC0 playing
+cards, drawn with replacement).
 
 
 2. Data Model
@@ -26,57 +27,63 @@ After this refactor:
 2.1 Card (generic core type)
 ----------------------------
 type Card struct {
-    ID       string                 `json:"id"`
-    Name     string                 `json:"name"`
-    Number   string                 `json:"number"`
-    Image    string                 `json:"image"`
-    Group    string                 `json:"group"`
-    Keywords []string               `json:"keywords"`
-    Meta     map[string]interface{} `json:"meta"`
+    ID       string         `json:"id"`
+    Name     string         `json:"name"`
+    Number   string         `json:"number"`
+    Image    string         `json:"image"`
+    Group    string         `json:"group"`
+    Keywords []string       `json:"keywords"`
+    Meta     map[string]any `json:"meta"`
 }
 
-- Meta contains deck-specific fields:
-  Bazaarat: {"tier": "...", "ohtek": "...", "hell": {...}, "dunkel": {...}, "is_dragon": true}
-  Tarot:    {"suite": "major", "description": "...", "interpretation": "..."}
+Meta holds deck-specific fields. Bazaarat:
+{"tier": "...", "ohtek": "...", "hell": {"verb","spruch"}, "dunkel": {"verb","spruch"}, "is_dragon": bool}
 
-2.2 Deck (read-only template)
------------------------------
-type Deck struct {
-    ID      string `json:"id"`
-    Name    string `json:"name"`
-    Cards   []Card `json:"cards"`
-    Config  DeckConfig `json:"config"`
-}
+Group is filled from the group header rows of the Excel (for example
+"8: Horns - Phaerian Bloodline: Unicorn - blue") and stays empty for decks
+without group headers.
 
+2.2 DeckConfig and Deck
+-----------------------
 type DeckConfig struct {
-    ID              string            `json:"id"`
-    Name            string            `json:"name"`
-    HasOrientations bool              `json:"has_orientations"`
-    OrientationLabels map[string]string `json:"orientation_labels"` // {"upright": "Bright", "reversed": "Dark"}
-    Fields          []FieldConfig     `json:"fields"`
-    // New 2026-11: drawn cards stay in the pile, which is reshuffled after
-    // every draw. Used by the "partners" playing card deck.
-    DrawWithReplacement bool          `json:"draw_with_replacement"`
+    ID                  string            `json:"id"`
+    Name                string            `json:"name"`
+    Description         string            `json:"description"`
+    Labels              map[string]string `json:"labels"`              // {"upright": "Bright", "reversed": "Dark"}
+    Fields              []string          `json:"fields"`              // ["tier","ohtek","hell","dunkel","is_dragon"]
+    OrientationRules    string            `json:"orientation_rules"`   // e.g. "dragon_always_upright"
+    HasOrientations     bool              `json:"has_orientations"`
+    DrawWithReplacement bool              `json:"draw_with_replacement"`
 }
 
-type FieldConfig struct {
-    Key     string `json:"key"`
-    Label   string `json:"label"`
-    Section string `json:"section"` // e.g. "upright", "reversed", "meta"
+type Deck struct {
+    Cards  []Card
+    Config DeckConfig
 }
 
-2.3 Room (mutable instance)
----------------------------
+The deck registry keys decks by the name passed to RegisterDeck ("bazaarat",
+"partners"), which is also the first URL segment.
+
+2.3 Room
+--------
 type Room struct {
-    ID        string     `json:"id"`
-    DeckID    string     `json:"deck_id"`
-    Secret    string     `json:"-"` // never serialized to public
-    Spread    []DrawnCard `json:"spread"`
-    Available []Card     `json:"-"` // in-memory only
-    Clients   map[chan SSEEvent]bool `json:"-"` // in-memory only
-    mu        sync.Mutex `json:"-"`
-    clientsMu sync.Mutex `json:"-"`
+    spread         []DrawnCard
+    availableSlots []AvailableSlot
+    clients        map[chan DrawnCard]bool
+    deckName       string
+    Secret         string // empty = open room
+    mu             sync.Mutex
+    clientsMu      sync.Mutex
 }
+
+type AvailableSlot struct {
+    CardID      string `json:"card_id"`
+    Orientation string `json:"orientation"` // "upright" | "reversed"
+}
+
+The orientation of a slot is fixed when the room is created or shuffled, not
+when the card is drawn. Room fields are unexported except Secret, so a Room is
+not a JSON payload; the API serialises cards and spreads explicitly.
 
 2.4 DrawnCard
 -------------
@@ -88,178 +95,218 @@ type DrawnCard struct {
     SequenceIndex int    `json:"sequence_index"`
 }
 
-2.5 SSE Event Envelope
+2.5 SSE envelope
+----------------
 type SSEEvent struct {
-    Type    string      `json:"type"`
-    Payload interface{} `json:"payload"`
+    Type    string `json:"type"`
+    Payload any    `json:"payload"`
 }
-
 
 2.6 Draw semantics
 ------------------
-Default: the room's available pile is consumed. A drawn card leaves the pile and
-is only returned when the pile is empty and gets reshuffled.
+Default: the pile is consumed. A drawn card leaves the pile and only comes back
+when the pile is empty and gets reshuffled.
 
-If a deck sets `draw_with_replacement: true`, every draw puts the card back:
-after appending the drawn card to the spread, the pile is replaced by a fresh
-shuffle of all deck cards. Consequence: the pile never shrinks, and the same card
-can be drawn twice in a row. This is required by the "partners" deck (see
-docs/partners-deck.md).
-
-Note: the structs above describe the intended shape, not the exact current code
-(Labels vs OrientationLabels, Fields vs FieldConfig). See docs/handoff.md for the
-known drift.
+With `draw_with_replacement: true` every draw puts the card back: after
+appending to the spread, the pile is replaced by a fresh shuffle of all deck
+cards. Consequence: the pile never shrinks and the same card can come up twice
+in a row. Required by the `partners` deck, see `docs/partners-deck.md`.
 
 
 3. URL Routing
 ==============
-Base path: /ernest (or empty for local dev)
 
-Pattern: <base-path>/<deck-id>/<room-id>/<api|events|...>
+Base path: `/ernest` in the container, empty for local use. The base path is a
+flag (`--base-path`), not an environment variable.
 
-Examples:
-    /ernest/bazaarat/default/           -> main page
-    /ernest/bazaarat/default/api/draw   -> draw card
-    /ernest/bazaarat/default/events     -> SSE
-    /ernest/tarot/default/              -> tarot room
+Pattern: `<base>/<deck-id>/<room-id>/<api|events|...>`
 
-For backward compatibility during refactor:
-    /ernest/  -> redirects to /ernest/bazaarat/default/
-    /         -> redirects to /bazaarat/default/ (if no base-path)
+    /ernest/bazaarat/default/            main page
+    /ernest/bazaarat/default/api/draw    draw a card
+    /ernest/bazaarat/default/events      SSE stream
+    /ernest/                             -> redirect to /ernest/bazaarat/default/
+    /                                    -> redirect to /bazaarat/default/ (no base path)
+
+The dispatcher is a single wildcard route `<base>/{deck}/{rest...}`; static
+files under `/cards/` are served inside it. A room that does not exist answers
+with index.html and ROOM_EXISTS=false, so the UI can offer to create it.
+
+Legacy endpoints without a room segment (`<base>/api/cards`, `/api/draw`,
+`/api/drawn`, `/api/shuffle`, `<base>/events`) map to `bazaarat/default`.
+
+`/healthz` answers "ok" at the root and, when a base path is set, also beneath
+it. It is registered outside the room dispatcher on purpose: the container
+health check must not depend on a room.
 
 
-4. API Endpoints (per room)
-===========================
+4. API Endpoints
+================
 
-GET  /<base>/<deck>/<room>/           -> HTML page
-GET  /<base>/<deck>/<room>/api/cards  -> full deck JSON
-GET  /<base>/<deck>/<room>/api/drawn  -> current spread
-POST /<base>/<deck>/<room>/api/draw   -> draw a card
-POST /<base>/<deck>/<room>/api/shuffle -> reshuffle
-GET  /<base>/<deck>/<room>/api/words?count=N -> N random words (1..10, default 1)
-GET  /<base>/<deck>/<room>/events     -> SSE stream
+Per room (all under `<base>/<deck>/<room>/`):
+    GET  /                          HTML page
+    GET  /api/cards                 full deck as JSON
+    GET  /api/drawn                 current spread
+    POST /api/draw                  draw a card
+    POST /api/shuffle               reshuffle
+    GET  /api/words?count=N         N random words (1..10, default 1)
+    GET  /events                    SSE stream
+    POST /auth/enter                visitor enters the room secret
 
-Admin endpoints (require admin cookie when auth is configured):
-POST /<base>/api/admin/room/create    -> create room (body: deck_id, room_id, secret)
-POST /<base>/api/admin/room/delete    -> delete room
-GET  /<base>/api/admin/rooms          -> list rooms
-GET  /<base>/api/admin/rooms/detail   -> list rooms with details
-POST /<base>/api/admin/room/set-secret -> set or change room secret
-POST /<base>/api/admin/room/clear-drawn -> clear drawn cards for a room
+Room endpoints answer 403 when the room has a secret and the caller has neither
+a valid room cookie nor an admin session. `/api/words` is answered before the
+room lookup, so it works even when the room does not exist yet.
+
+Admin endpoints (require the admin cookie when auth is configured):
+    POST <base>/api/admin/room/create      body: {"deck_id","room_id","secret"?}
+    POST <base>/api/admin/room/delete      body: {"room_id"} -- full key "deck/room"
+    GET  <base>/api/admin/rooms            {"rooms": ["deck/room", ...]}
+    GET  <base>/api/admin/rooms/detail     room list with deck_id, room_id, secret_set, card_count, drawn_count
+    POST <base>/api/admin/room/set-secret  body: {"deck_id","room_id","secret"}
+    POST <base>/api/admin/room/clear-drawn body: {"deck_id","room_id"}
+
+`room/create` takes deck_id and room_id separately and answers
+{"status":"ok","room_id":"<room>"}. Every other room endpoint takes the combined
+key, because the manager stores rooms under "deck/room". A bare room id in
+`room/delete` answers 404.
 
 Auth endpoints:
-GET  /<base>/auth/status              -> check auth state
-POST /<base>/auth/login               -> admin login (body: password)
-POST /<base>/auth/logout              -> clear cookie
+    GET  <base>/auth/status     {"authenticated":bool,"user":...}
+    POST <base>/auth/login      body: {"password"}
+    POST <base>/auth/logout     clears the admin cookie
 
-POST /<base>/<deck>/<room>/auth/enter -> visitor enters room secret
+Without ERNEST_ADMIN_USER and ERNEST_ADMIN_PASSWORD_HASH the admin endpoints are
+open (backward compatible); /auth/status then reports enabled=false.
 
 
-5. Auth Flow
-============
+5. Auth
+=======
 
-5.1 Admin (KleinKai-style)
---------------------------
-- Credentials in .env: ERNEST_ADMIN_USER, ERNEST_ADMIN_PASSWORD_HASH
-- Password hash: bcrypt
-- Cookie: signed with HMAC-SHA256, HttpOnly, SameSite=Lax
-- Middleware checks cookie on admin endpoints when auth is configured
+5.1 Admin
+---------
+- Credentials: ERNEST_ADMIN_USER and ERNEST_ADMIN_PASSWORD_HASH, from the
+  environment or from `/app/.env` (only these two keys are read).
+- Password hash: bcrypt ($2a$, $2b$, $2y$) or KleinKai format
+  kk1$sha256$<iterations>$<salt>$<hexdigest>. Both are accepted natively.
+- Cookie `ernest_admin_session`, HttpOnly, SameSite=Lax, path = base path,
+  value = base64url(payload) + "." + hex(HMAC-SHA256) with the signing key
+  derived from the hash string.
+- Admin middleware checks the cookie only when auth is enabled.
 
-5.2 Visitor Room Access
+5.2 Visitor room access
 -----------------------
-- Visitor visits room URL
-- If no room-access cookie for this room: show secret input overlay
-- POST secret to /auth/enter
-- Server validates against room.Secret
-- On success: set room-access cookie (signed, HttpOnly, SameSite=Lax)
-- Subsequent requests carry cookie, no re-entry needed
+- Cookie per room: name from the room key, path scoped to the room.
+- POST /auth/enter validates the secret and sets a signed room cookie with a
+  TTL. There is no room logout endpoint; the cookie expires on its own.
 
-5.3 Room Creation (Admin only)
-------------------------------
-- Admin logs in via /auth/login
-- Admin POSTs to /api/admin/room/create with deck_id, room_id, secret
-- UI paths also use the same direct create call for secret-protected room creation
-- Room is created in-memory (v2: persisted to SQLite)
+5.3 Room creation
+-----------------
+Admin posts deck_id, room_id and an optional secret to room/create. The UI uses
+the same call, so no follow-up /auth/enter is needed during creation.
 
 
 6. Frontend Config Injection
 ============================
-The server injects a DECK_CONFIG object into the HTML:
 
-const DECK_CONFIG = {
-  id: "bazaarat",
-  name: "Bazaarat",
-  has_orientations: true,
-  orientation_labels: { upright: "Bright", reversed: "Dark" },
-  fields: [
-    { key: "tier", label: "Creature", section: "meta" },
-    { key: "ohtek", label: "Ohtek", section: "meta" },
-    { key: "hell.verb", label: "Verb", section: "upright" },
-    { key: "hell.spruch", label: "Saying", section: "upright" },
-    { key: "dunkel.verb", label: "Verb", section: "reversed" },
-    { key: "dunkel.spruch", label: "Saying", section: "reversed" }
-  ]
-};
+`cmd/index.html` is embedded and rendered with text/template (never
+html/template, which escapes inline script and breaks the page). PageData:
 
-The JS uses this config to build card text dynamically instead of
-hardcoded Bazaarat logic.
+    BasePath         "/ernest"            string literal in JS
+    RoomPath         "/bazaarat/default"  string literal in JS
+    RoomAuthRequired "true" | "false"     raw JS literal
+    AdminLoggedIn    "true" | "false"     raw JS literal
+    RoomExists       "true" | "false"     raw JS literal
+    DeckIDsJSON      ["bazaarat","partners"]
+    DeckConfigJSON   the deck's DeckConfig as a JSON object
+    DeckID           deck id, used for deck-specific controls
+
+Quotes belong in the template, not in the Go values. Tests in
+`cmd/template_test.go` compare exact strings, so a format change updates them.
 
 
-7. Loader Interface
-===================
+7. Loaders
+==========
+
 type DeckLoader interface {
     Load(source string) ([]Card, DeckConfig, error)
 }
 
-Implementations:
-- BazaaratXLSXLoader: loads cards.xlsx, returns Bazaarat cards + config
-- JSONDeckLoader: loads tarot.json, returns Tarot cards + config
+Used:
+- BazaaratXLSXLoader -- cards.xlsx via `--deck`. Column headers drive the
+  mapping (Nummer, Tier, Ohtek-Name, neg/pos Verb, negative/positive
+  Redewendung). Group header rows carry text only in column A and start a group
+  for the rows below. A row without a number and with a name is a dragon card:
+  it has no dark side.
+- GenericJSONDeckLoader -- self-contained deck JSON
+  ({"config":{...},"cards":[...]}), used by `partners`.
 
-Registry:
-var loaders = map[string]DeckLoader{
-    "xlsx": &BazaaratXLSXLoader{},
-    "json": &JSONDeckLoader{},
-}
+Present but not registered: JSONDeckLoader (tarot.json). It is legacy, see the
+cleanup ticket.
 
-
-8. Manager Pattern
-==================
-type RoomManager struct {
-    rooms map[string]*Room  // key: "deck_id/room_id"
-    decks map[string]*Deck  // key: deck_id
-    mu    sync.RWMutex
-}
-
-Methods:
-- LoadDeck(deckID string, loader DeckLoader, source string) error
-- CreateRoom(deckID, roomID, secret string) (*Room, error)
-- GetRoom(deckID, roomID string) (*Room, error)
-- DeleteRoom(deckID, roomID string) error
-
-For now, only one deck is loaded at startup (Bazaarat), one room exists
-("default"). The pattern supports multiple decks/rooms later.
+There is no loader registry map; `initManager` (cmd/rootCmd.go) calls the
+loaders directly and registers the decks. A missing partners deck file is not
+fatal; a missing Excel deck is.
 
 
-9. Asset Paths
+8. RoomManager
 ==============
-Images live at: static/cards/<deck-id>/<filename>
-Bazaarat: static/cards/bazaarat/00.jpg, 01.jpg, ...
-Tarot:    static/cards/tarot/RWS_Tarot_00_Fool.jpg, ...
 
-.gitignore:
-    static/cards/bazaarat/  # proprietary Bazaarat images
-    # tarot images are public domain, can be committed
+type RoomManager struct {
+    rooms       map[string]*Room // key "deck/room"
+    decks       map[string]*Deck
+    mu          sync.RWMutex
+    persistence *RoomPersistence
+}
+
+Methods: RegisterDeck, DeckExists, GetDeckCardIDs, GetDeckConfig, ListDecks,
+CreateRoom(name, deckName), GetRoom(key), GetRoomByDeck(deck, room),
+DeleteRoom(key), ListRooms, DrawCard, ShuffleRoom, ListDrawnCards, AllCards,
+SetRoomSecret, VerifyRoomSecret, GetRoomDetails, ClearDrawnCards, SetPersistence,
+LoadRooms.
+
+Persistence calls are fail-fast with an in-memory undo where the state changed;
+draw, shuffle and clear persist best-effort and log on failure.
 
 
-10. Deployment Notes
-====================
-- Admin credentials go into .env on the server, NEVER into git
-- SQLite DB path: /data/ernest.db (host-mounted Docker volume)
-- For v1 (no persistence): no DB needed, all state in memory
+9. Persistence
+==============
+
+SQLite via modernc.org/sqlite (pure Go, CGO_ENABLED=0 works). Path from
+ERNEST_DB_PATH, default `/app/.ernest/ernest.sqlite` (a Docker volume).
+
+    CREATE TABLE room_state (
+        room_key TEXT PRIMARY KEY NOT NULL,
+        deck_id TEXT NOT NULL,
+        room_id TEXT NOT NULL,
+        secret TEXT NOT NULL DEFAULT '',
+        available_json TEXT NOT NULL DEFAULT '[]',
+        spread_json TEXT NOT NULL DEFAULT '[]',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    );
+
+If initialisation fails the service logs and continues in memory only. Rooms are
+loaded at startup; an unknown card id in a persisted pile is dropped with a log
+line (self-healing).
 
 
-11. Acceptance Criteria
-=======================
+10. Assets and Deployment
+=========================
+
+Images: `static/cards/<deck>/<file>`, served under `<base>/cards/...`. They are
+gitignored, so a fresh clone has none; the service logs how many are missing per
+deck at startup. The printed PDF and other local artefacts stay in `docs/`.
+
+Container: multi-stage build (golang:1.27-alpine, then alpine:3.21), user 10001,
+volume /app/.ernest, ENV ERNEST_PORT=8080, CMD ./ernest serve -p 8080.
+`--base-path /ernest` is set by the deployment, not by the image.
+
+Admin credentials go into `/app/.env` mounted read-only and are parsed by the
+app itself; Docker Compose `env_file` corrupts hashes containing `$`.
+
+
+11. Acceptance Criteria (v1.0 refactor, historical)
+===================================================
+
 - [x] All existing tests pass with generic types
 - [x] Bazaarat deck works end-to-end (draw, shuffle, SSE)
 - [x] No global mutable state for deck/spread/clients

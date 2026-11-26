@@ -29,9 +29,9 @@ Ernest is a lightweight, generic web application for drawing cards from any deck
 
 - **Backend:** Go, Cobra CLI framework
 - **Frontend:** Single embedded HTML file (`cmd/index.html` via `go:embed`), no build step
-- **State:** In-memory deck and spread per room, with optional SQLite persistence (`ERNEST_DB_PATH`)
+- **State:** Deck and spread live in memory per room. SQLite persistence is always initialised (`ERNEST_DB_PATH`, default `/app/.ernest/ernest.sqlite`); if it cannot start, the service logs it and keeps running in memory only
 - **Real-time:** SSE channel broadcasts drawn cards to all connected clients per room
-- **Data source:** Pluggable `DeckLoader` interface. Ships with `BazaaratXLSXLoader` (Excel), `JSONDeckLoader` (tarot) and `GenericJSONDeckLoader` (self-contained deck JSON)
+- **Data source:** Pluggable `DeckLoader` interface. `BazaaratXLSXLoader` (Excel) and `GenericJSONDeckLoader` (self-contained deck JSON) are registered at startup; `JSONDeckLoader` (tarot) is legacy and unused
 - **Decks:** `bazaarat` (proprietary) and `partners` (CC0 playing cards, 52 cards, draw with replacement). See `docs/partners-deck.md`
 - **Multi-room:** Rooms are isolated by URL path (`/<deck>/<room>/`), each with independent spread and SSE
 - **Auth:** KleinKai-style HMAC-SHA256 signed cookies, bcrypt for admin password hashes, per-room secret validation for visitors
@@ -58,11 +58,11 @@ The code itself is generic enough that it could be adapted for any card-based sy
 # Build
 go build -o ernest
 
-# Run CLI
+# Run CLI (one command, then the interactive REPL; Ctrl-D exits)
 go run . draw-card "Will my ship return?"
 
-# Run web server
-go run . serve --port 8080
+# Run web server (needs a deck file, see Decks below)
+go run . serve --port 8080 --deck cards.xlsx
 
 # Run behind a reverse proxy with a base path
 go run . serve --port 8080 --base-path /ernest
@@ -92,6 +92,7 @@ When enabled, admin endpoints (`/auth/login`, `/api/admin/room/create`, etc.) re
 ### Docker
 
 ```bash
+# The compose file lives in the deployment checkout (testbild.tv), not in this repo
 docker compose build ernest
 docker compose up -d ernest
 ```
@@ -145,10 +146,11 @@ curl -X POST https://example.com/ernest/api/admin/room/create \
   -H 'Content-Type: application/json' \
   -d '{"deck_id":"bazaarat","room_id":"private-room","secret":"open-sesame"}'
 
-# Delete a room
+# Delete a room. Rooms are stored under the combined key "deck/room",
+# so a bare room id answers 404.
 curl -X POST https://example.com/ernest/api/admin/room/delete \
   -H 'Content-Type: application/json' \
-  -d '{"room_id":"myroom"}'
+  -d '{"room_id":"bazaarat/myroom"}'
 ```
 
 ## Accessibility
