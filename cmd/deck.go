@@ -543,11 +543,6 @@ func (m *RoomManager) VerifyRoomSecret(roomKey, secret string) bool {
 	return room.Secret == secret
 }
 
-// roomKey builds the persistence key from deck and room IDs.
-func roomKey(deckID, roomID string) string {
-	return deckID + "/" + roomID
-}
-
 // roomStateJSON produces the available_json and spread_json strings from a Room.
 // This is the single helper used by all persistence update/create calls (Task 7).
 func roomStateJSON(room *Room, deckID string) (availableJSON, spreadJSON string, err error) {

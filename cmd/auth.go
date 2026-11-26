@@ -358,19 +358,6 @@ func verifyRoomCookie(r *http.Request, roomKey, secret string) bool {
 	return true
 }
 
-func clearRoomCookie(w http.ResponseWriter, r *http.Request, roomKey string) {
-	http.SetCookie(w, &http.Cookie{
-		Name:     roomCookieName(roomKey),
-		Value:    "",
-		Path:     roomCookiePath(roomKey),
-		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
-		Secure:   requestIsHTTPS(r),
-		MaxAge:   -1,
-		Expires:  time.Unix(0, 0),
-	})
-}
-
 func adminCookiePath() string {
 	if basePath == "" {
 		return "/"

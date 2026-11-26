@@ -442,15 +442,6 @@ func (s *Server) handleDefaultSSE(w http.ResponseWriter, r *http.Request) {
 	s.serveRoomSSE(w, r, "bazaarat/default", room)
 }
 
-func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
-	// Root redirect
-	target := basePath + "/bazaarat/default/"
-	if target == "/" {
-		target = "/bazaarat/default/"
-	}
-	http.Redirect(w, r, target, http.StatusMovedPermanently)
-}
-
 var (
 	//go:embed index.html
 	templateFS embed.FS
