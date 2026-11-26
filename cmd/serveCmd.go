@@ -5,6 +5,7 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
+	"html"
 	"log"
 	"net/http"
 	"os"
@@ -275,9 +276,13 @@ func (s *Server) serveRoomIndex(w http.ResponseWriter, r *http.Request, deck, ro
 
 	// Build deck config JSON
 	deckConfigJSON := "{}"
+	deckName := "Ernest"
 	if config, ok := s.manager.GetDeckConfig(deck); ok {
 		if b, err := json.Marshal(config); err == nil {
 			deckConfigJSON = string(b)
+		}
+		if config.Name != "" {
+			deckName = config.Name
 		}
 	}
 
@@ -290,6 +295,9 @@ func (s *Server) serveRoomIndex(w http.ResponseWriter, r *http.Request, deck, ro
 		DeckIDsJSON:      deckIDsJSON,
 		DeckConfigJSON:   deckConfigJSON,
 		DeckID:           deck,
+		// The template is text/template, so the name is escaped here: it comes
+		// from a deck file, not from source.
+		DeckName: html.EscapeString(deckName),
 	}
 
 	if err := renderRoomIndex(w, data); err != nil {

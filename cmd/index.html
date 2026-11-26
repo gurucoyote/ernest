@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ernest - Bazaarat Cards</title>
+<title>Ernest - {{.DeckName}}</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
@@ -371,7 +371,7 @@ h1 {
 <!-- Admin login link for non-logged-in users -->
 <div id="adminLoginLink" onclick="showAdminLoginOverlay()">Admin Login</div>
 
-<h1>Bazaarat Cards</h1>
+<h1>{{.DeckName}}</h1>
 
 <div class="counter" id="counter"></div>
 

@@ -31,6 +31,7 @@ func TestRenderRoomIndex_AllFields(t *testing.T) {
 		RoomExists:       "true",
 		DeckIDsJSON:      `["bazaarat"]`,
 		DeckConfigJSON:   `{"has_orientations":true,"labels":{"upright":"Hell","reversed":"Dunkel"}}`,
+		DeckName:         "Bazaarat",
 	}
 
 	w := httptest.NewRecorder()
@@ -58,6 +59,8 @@ func TestRenderRoomIndex_AllFields(t *testing.T) {
 		{"const ROOM_EXISTS = true;", "RoomExists"},
 		{`const DECK_IDS = ["bazaarat"];`, "DeckIDs"},
 		{`let DECK_CONFIG = {"has_orientations":true,"labels":{"upright":"Hell","reversed":"Dunkel"}};`, "DeckConfig"},
+		{`<title>Ernest - Bazaarat</title>`, "DeckName in title"},
+		{`<h1>Bazaarat</h1>`, "DeckName in heading"},
 	}
 
 	for _, c := range checks {

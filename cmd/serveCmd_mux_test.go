@@ -3,6 +3,7 @@ package cmd
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -79,5 +80,36 @@ func TestNewMuxBasePath(t *testing.T) {
 				t.Errorf("path %q: Location = %q, want %q", tc.path, loc, tc.wantLoc)
 			}
 		}
+	}
+}
+
+// TestServeRoomIndexUsesDeckName makes the page follow the deck instead of the
+// hardcoded Bazaarat heading, and keeps a deck name from a deck file from being
+// injected as markup.
+func TestServeRoomIndexUsesDeckName(t *testing.T) {
+	if err := parseRoomTemplate(templateFS); err != nil {
+		t.Fatalf("parseRoomTemplate: %v", err)
+	}
+
+	manager := NewRoomManager()
+	manager.RegisterDeck("probe", []Card{{ID: "a", Name: "A", Image: ""}}, DeckConfig{
+		ID:   "probe",
+		Name: "Tom & Jerry",
+	})
+	srv := &Server{manager: manager}
+
+	req := httptest.NewRequest(http.MethodGet, "/probe/room/", nil)
+	rec := httptest.NewRecorder()
+	srv.serveRoomIndex(rec, req, "probe", "room", "probe/room")
+
+	body := rec.Body.String()
+	if strings.Contains(body, "Bazaarat Cards") {
+		t.Error("page still carries the hardcoded Bazaarat heading")
+	}
+	if !strings.Contains(body, "<h1>Tom &amp; Jerry</h1>") {
+		t.Error("heading does not carry the escaped deck name")
+	}
+	if strings.Contains(body, "<h1>Tom & Jerry</h1>") {
+		t.Error("deck name reached the page unescaped")
 	}
 }
