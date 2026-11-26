@@ -10,8 +10,9 @@ Go-Modul `ernest`. Tarot-Lesegerät im Bazaarat-Universum, läuft als Dienst.
 
 ## Aufgaben
 
-- `TASKS.md` und `TODO.md` sind die Aufgabenlisten, `SPEC.md` und `tech_spec.md` die
-  Beschreibung des Verhaltens.
+- Tickets liegen im Tracker (siehe unten, `bd`). `TASKS.md` und `TODO.md` bleiben als
+  kurze Notizliste, sind aber nicht mehr die fuehrende Aufgabenliste. `SPEC.md` und
+  `tech_spec.md` beschreiben das Verhalten.
 - `docs/handoff.md` ist der Übergabestand: was zuletzt geändert wurde, welche
   Mängel bekannt sind und in welcher Reihenfolge die Fertigstellung sinnvoll ist.
 - Aufgaben, die dort stehen, sind die Wahrheit; neue Arbeit wird dort eingetragen,
@@ -52,3 +53,25 @@ Dienst antwortet.
 - INHALTE bleiben in ihrer Sprache, in der Regel Deutsch: Storys, Kanon,
   Coaching-Material, Bazaarat-Texte, Notizen, Design- und Plandokumente.
 - Commit-Nachrichten dürfen deutsch bleiben.
+
+## Tickets
+
+Dieses Projekt nutzt `bd` im Verzeichnis `.beads/`.
+
+- Prefix `ernest`, Ticket-Kennungen wie `ernest-1a2`.
+- Immer mit `--no-daemon` aufrufen (in `.beads/config.yaml` fest eingetragen).
+  Der Sandbox-Modus schreibt nicht in die exportierte Datei, deshalb hier nicht verwenden.
+- Tracker-Stand ist die exportierte Datei `.beads/issues.jsonl`. Vor jedem Commit, der
+  Tickets beruehrt: `bd export -o .beads/issues.jsonl`, dann `.beads/issues.jsonl`
+  mit stagen. Ein Ticket, das nur in `.beads/beads.db` steht, ist nach dem naechsten
+  Clone weg.
+- Ticket schliessen erst, wenn Code, Tests und Build gruen sind, mit Commit-Hash im Grund.
+
+## Session-Ende
+
+1. Offene Arbeit als Ticket anlegen, nicht im Kopf behalten.
+2. Qualitaetsgates: `go build ./...` und `go test ./...`.
+3. `bd export -o .beads/issues.jsonl`, betroffene Dateien committen.
+4. Kein `git push` und kein Deploy ohne ausdrueckliche Anweisung. Ernest laeuft
+   produktiv unter testbild.tv; ein Deploy ist ein eigener Schritt mit
+   `docker compose build --no-cache` und Neustart des Containers.
