@@ -33,7 +33,7 @@ func TestNewMuxEmptyBasePath(t *testing.T) {
 		wantCode int
 		wantLoc  string
 	}{
-		{"/", http.StatusMovedPermanently, "/bazaarat/default/"},
+		{"/", http.StatusOK, ""},
 		{"/healthz", http.StatusOK, ""},
 	}
 	for _, tc := range cases {
@@ -52,8 +52,8 @@ func TestNewMuxEmptyBasePath(t *testing.T) {
 	}
 }
 
-// TestNewMuxBasePath keeps the reverse-proxy layout working: everything moves
-// under /ernest and the unprefixed root is not served.
+// TestNewMuxBasePath keeps the reverse-proxy layout working: everything lives
+// under /ernest, the base path lists the rooms and the bare path redirects.
 func TestNewMuxBasePath(t *testing.T) {
 	mux := newMux(newTestServer(t), "/ernest")
 
@@ -63,7 +63,7 @@ func TestNewMuxBasePath(t *testing.T) {
 		wantLoc  string
 	}{
 		{"/ernest", http.StatusMovedPermanently, "/ernest/"},
-		{"/ernest/", http.StatusMovedPermanently, "/ernest/bazaarat/default/"},
+		{"/ernest/", http.StatusOK, ""},
 		{"/ernest/healthz", http.StatusOK, ""},
 		{"/healthz", http.StatusOK, ""},
 	}

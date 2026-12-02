@@ -48,6 +48,9 @@ func startServer() {
 	if err := parseRoomTemplate(templateFS); err != nil {
 		log.Fatalf("Failed to parse room template: %v", err)
 	}
+	if err := parseRoomsTemplate(templateFS); err != nil {
+		log.Fatalf("Failed to parse rooms template: %v", err)
+	}
 
 	// Load .env file if present (before auth setup so env vars take effect)
 	loadEnvFile("/app/.env")
@@ -115,11 +118,10 @@ func newMux(srv *Server, prefix string) *http.ServeMux {
 	registerFS("/cards/")
 	registerFS("/bazaarat_cards.json")
 
-	// Root redirect to default room
+	// Root handler: the base path lists all rooms, a bare base path redirects.
 	rootHandler := func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == prefix+"/" || (prefix == "" && r.URL.Path == "/") {
-			target := prefix + "/bazaarat/default/"
-			http.Redirect(w, r, target, http.StatusMovedPermanently)
+			srv.handleRoomsIndex(w, r)
 			return
 		}
 		if prefix != "" && r.URL.Path == prefix {
@@ -244,6 +246,77 @@ func (s *Server) handleRoomRoot(w http.ResponseWriter, r *http.Request) {
 		s.serveRoomShuffle(w, r, roomKey)
 	default:
 		http.NotFound(w, r)
+	}
+}
+
+// handleRoomsIndex renders the entry page under the base path. It lists every
+// room that exists, including rooms that ask for a secret; the secret itself
+// never reaches the page.
+func (s *Server) handleRoomsIndex(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if roomsTmpl == nil {
+		if err := parseRoomsTemplate(templateFS); err != nil {
+			log.Printf("Failed to parse rooms template: %v", err)
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+	}
+
+	keys := s.manager.ListRooms()
+	base := strings.TrimSuffix(r.URL.Path, "/")
+	groups := make([]DeckGroup, 0, 4)
+	groupIndex := make(map[string]int, 4)
+	adminEntry := ""
+
+	for _, key := range keys {
+		deck, room, ok := strings.Cut(key, "/")
+		if !ok {
+			deck, room = key, key
+		}
+
+		idx, seen := groupIndex[deck]
+		if !seen {
+			name := deck
+			if cfg, ok := s.manager.GetDeckConfig(deck); ok && cfg.Name != "" {
+				name = cfg.Name
+			}
+			groups = append(groups, DeckGroup{Name: html.EscapeString(name)})
+			idx = len(groups) - 1
+			groupIndex[deck] = idx
+		}
+
+		secretSet := false
+		if details := s.manager.GetRoomDetails(key); details != nil {
+			if v, ok := details["secret_set"].(bool); ok {
+				secretSet = v
+			}
+		}
+
+		link := html.EscapeString(base + "/" + key + "/")
+		groups[idx].Rooms = append(groups[idx].Rooms, RoomRow{
+			ID:        html.EscapeString(room),
+			Link:      link,
+			SecretSet: secretSet,
+		})
+		if adminEntry == "" {
+			adminEntry = link
+		}
+	}
+
+	adminLoggedIn := s.auth != nil && s.auth.Enabled() && s.auth.Authenticated(r)
+
+	data := RoomsPageData{
+		BasePath:      base,
+		DeckGroups:    groups,
+		AdminLoggedIn: adminLoggedIn,
+		AdminEntry:    adminEntry,
+	}
+	if err := renderRoomsPage(w, data); err != nil {
+		log.Printf("Rooms template render error: %v", err)
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
 	}
 }
 
@@ -451,7 +524,7 @@ func (s *Server) handleDefaultSSE(w http.ResponseWriter, r *http.Request) {
 }
 
 var (
-	//go:embed index.html
+	//go:embed index.html rooms.html
 	templateFS embed.FS
 )
 

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ernest - Räume</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;line-height:1.5}
+h1{margin-bottom:1rem}
+h2{margin-top:1.5rem;font-size:1.1rem}
+ul{padding-left:1.2rem}
+li{margin:.3rem 0}
+.hint{color:#444;font-size:.9rem}
+</style>
+</head>
+<body>
+<h1>Ernest - Räume</h1>
+<p class="hint">Alle vorhandenen Räume. Ein Raum mit Secret fragt beim Aufruf nach dem Secret.</p>
+{{range .DeckGroups}}
+<h2>{{.Name}}</h2>
+<ul>
+{{range .Rooms}}<li><a href="{{.Link}}">{{.ID}}</a>{{if .SecretSet}} <span class="hint">(Secret nötig)</span>{{end}}</li>
+{{end}}</ul>
+{{end}}
+{{if not .DeckGroups}}<p>Es gibt noch keine Räume.</p>{{end}}
+{{if .AdminEntry}}<p>{{if .AdminLoggedIn}}<a href="{{.AdminEntry}}">Raumverwaltung</a>{{else}}<a href="{{.AdminEntry}}">Admin-Anmeldung</a>{{end}}</p>{{end}}
+</body>
+</html>

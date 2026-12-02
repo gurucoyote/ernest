@@ -39,6 +39,45 @@ func renderRoomIndex(w http.ResponseWriter, data PageData) error {
 	return roomTmpl.Execute(w, data)
 }
 
+// RoomsPageData holds the values for the entry page that lists every room.
+// Values inserted by text/template are plain strings without auto-escaping, so
+// everything that comes from user input (deck, room) is escaped in the handler.
+type RoomsPageData struct {
+	BasePath      string
+	DeckGroups    []DeckGroup
+	AdminLoggedIn bool
+	AdminEntry    string // link into the admin area, "" to hide it
+}
+
+// DeckGroup is one deck heading on the entry page with its rooms.
+type DeckGroup struct {
+	Name  string
+	Rooms []RoomRow
+}
+
+// RoomRow is a single room entry on the entry page.
+type RoomRow struct {
+	ID        string
+	Link      string
+	SecretSet bool
+}
+
+// roomsTmpl is the parsed template for the entry page.
+var roomsTmpl *template.Template
+
+// parseRoomsTemplate parses the embedded rooms.html as a Go template.
+func parseRoomsTemplate(fsys fs.FS) error {
+	var err error
+	roomsTmpl, err = template.New("rooms.html").ParseFS(fsys, "rooms.html")
+	return err
+}
+
+// renderRoomsPage executes the parsed entry-page template.
+func renderRoomsPage(w http.ResponseWriter, data RoomsPageData) error {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	return roomsTmpl.Execute(w, data)
+}
+
 // marshalJSON is a small helper that returns the JSON representation of v,
 // or fallback on error.
 func marshalJSON(v any) string {
