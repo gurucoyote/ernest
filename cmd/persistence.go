@@ -117,7 +117,7 @@ type DeckRegistry interface {
 
 // LoadAllRooms loads all room states from the database.
 //
-// Per spec (Section 5.2 / D. Restart und Load-Regeln):
+// Per spec (section 5.2 / D, restart and load rules):
 // - deck_id must exist in deckRegistry, otherwise row is logged and skipped.
 // - availableSlots with unknown card_id are removed (self-healing).
 // - spread_json is loaded as full snapshot (no reconstruction needed).

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ernest - Räume</title>
+<title>Ernest - Rooms</title>
 <style>
 body{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;line-height:1.5}
 h1{margin-bottom:1rem}
@@ -14,15 +14,15 @@ li{margin:.3rem 0}
 </style>
 </head>
 <body>
-<h1>Ernest - Räume</h1>
-<p class="hint">Alle vorhandenen Räume. Ein Raum mit Secret fragt beim Aufruf nach dem Secret.</p>
+<h1>Ernest - Rooms</h1>
+<p class="hint">All existing rooms. A room with a secret asks for it when you open it.</p>
 {{range .DeckGroups}}
 <h2>{{.Name}}</h2>
 <ul>
-{{range .Rooms}}<li><a href="{{.Link}}">{{.ID}}</a>{{if .SecretSet}} <span class="hint">(Secret nötig)</span>{{end}}</li>
+{{range .Rooms}}<li><a href="{{.Link}}">{{.ID}}</a>{{if .SecretSet}} <span class="hint">(secret required)</span>{{end}}</li>
 {{end}}</ul>
 {{end}}
-{{if not .DeckGroups}}<p>Es gibt noch keine Räume.</p>{{end}}
-{{if .AdminEntry}}<p>{{if .AdminLoggedIn}}<a href="{{.AdminEntry}}">Raumverwaltung</a>{{else}}<a href="{{.AdminEntry}}">Admin-Anmeldung</a>{{end}}</p>{{end}}
+{{if not .DeckGroups}}<p>There are no rooms yet.</p>{{end}}
+{{if .AdminEntry}}<p>{{if .AdminLoggedIn}}<a href="{{.AdminEntry}}">Manage rooms</a>{{else}}<a href="{{.AdminEntry}}">Admin login</a>{{end}}</p>{{end}}
 </body>
 </html>

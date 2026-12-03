@@ -41,7 +41,7 @@ func repl() {
 			if err == readline.ErrInterrupt {
 				continue
 			}
-			fmt.Println("Tschüss!")
+			fmt.Println("Bye!")
 			os.Exit(0)
 		}
 

@@ -57,7 +57,7 @@ func TestRoomsIndexListsAllRooms(t *testing.T) {
 		`href="/ernest/bazaarat/default/"`,
 		`href="/ernest/partners/ann/"`,
 		"Bazaarat Karten",
-		"Secret nötig",
+		"secret required",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("body missing %q", want)
@@ -89,7 +89,7 @@ func TestRoomsIndexEmptyState(t *testing.T) {
 		t.Fatalf("status = %d, want %d", rec.Code, http.StatusOK)
 	}
 	body := rec.Body.String()
-	if !strings.Contains(body, "noch keine Räume") {
+	if !strings.Contains(body, "no rooms yet") {
 		t.Error("empty state text missing")
 	}
 	if strings.Contains(body, "<li>") {
@@ -112,7 +112,7 @@ func TestRoomsIndexDoesNotShadowRoomRoutes(t *testing.T) {
 	if !strings.Contains(body, "const ROOM_EXISTS = true;") {
 		t.Error("room page did not render (route swallowed by base-path handler)")
 	}
-	if strings.Contains(body, "Secret nötig") {
+	if strings.Contains(body, "<h1>Ernest - Rooms</h1>") {
 		t.Error("base-path page rendered for a room URL")
 	}
 }
@@ -161,7 +161,7 @@ func TestRenderRoomsAdminLink(t *testing.T) {
 	if err := renderRoomsPage(rec, withAdmin); err != nil {
 		t.Fatalf("render: %v", err)
 	}
-	if !strings.Contains(rec.Body.String(), "Raumverwaltung") {
+	if !strings.Contains(rec.Body.String(), "Manage rooms") {
 		t.Error("admin link missing for a logged-in admin")
 	}
 
@@ -170,7 +170,7 @@ func TestRenderRoomsAdminLink(t *testing.T) {
 	if err := renderRoomsPage(rec, withoutAdmin); err != nil {
 		t.Fatalf("render: %v", err)
 	}
-	if strings.Contains(rec.Body.String(), "Raumverwaltung") {
+	if strings.Contains(rec.Body.String(), "Manage rooms") {
 		t.Error("admin link shown without admin login")
 	}
 }
