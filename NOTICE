@@ -1,0 +1,60 @@
+ernest
+Copyright 2026 Guru Coyote
+
+ernest is distributed under the BSD-3-Clause licence (see LICENSE).
+
+It includes third-party software. The entries below name the Go modules that
+are actually linked into the binary (checked with `go list -deps .`), so this
+list is the build, not the whole module graph: the tooling modules in go.sum
+that never end up in the binary are left out.
+
+The full licence texts are in the module cache after a build
+($GOPATH/pkg/mod/...) and in each project's repository. What follows is the
+notice, not a replacement for the text.
+
+Apache License, Version 2.0
+
+    github.com/spf13/cobra v1.10.2
+    github.com/richardlehane/mscfb v1.0.10
+    github.com/richardlehane/msoleps v1.0.6
+
+    These modules declare no copyright line of their own beyond the Apache-2.0
+    text that ships with them. Used unmodified: cobra is the command layer,
+    mscfb and msoleps are pulled in by excelize for legacy Office files.
+
+BSD 3-Clause
+
+    github.com/google/uuid v1.6.0            Copyright (c) 2009,2014 Google Inc.
+    github.com/remyoudompheng/bigfft         Copyright (c) 2012 The Go Authors.
+    github.com/spf13/pflag v1.1.0            Copyright (c) 2012 Alex Ogier; 2012 The Go Authors
+    github.com/xuri/excelize/v2 v2.11.1      Copyright (c) 2016-2026 The excelize Authors.
+    github.com/xuri/efp                      Copyright (c) 2017-2026 Ri Xu
+    github.com/xuri/nfp                      Copyright (c) 2022-2025 Ri Xu
+    golang.org/x/crypto v0.59.0              Copyright 2009 The Go Authors.
+    golang.org/x/net v0.63.0                 Copyright 2009 The Go Authors.
+    golang.org/x/sys v0.50.0                 Copyright 2009 The Go Authors.
+    golang.org/x/text v0.44.0                Copyright 2009 The Go Authors.
+    modernc.org/sqlite v1.63.0               Copyright (c) 2017 The Sqlite Authors.
+    modernc.org/libc v1.82.13                Copyright (c) 2017 The Libc Authors.
+    modernc.org/mathutil v1.7.1              Copyright (c) 2014 The mathutil Authors.
+    modernc.org/memory v1.13.1               Copyright (c) 2017 The Memory Authors.
+
+    modernc.org/sqlite is the pure-Go SQLite driver: no cgo, no system SQLite.
+    It bundles SQLite itself, which is in the public domain.
+
+MIT
+
+    github.com/chzyer/readline v1.5.1        Copyright (c) 2015 Chzyer
+    github.com/dustin/go-humanize v1.1.0     Copyright (c) 2005-2008 Dustin Sallings
+    github.com/tiendc/go-deepcopy v1.7.2     Copyright (c) 2023 tiendc
+
+    readline is the line editor of the interactive mode, go-humanize formats
+    byte sizes in error messages, go-deepcopy is used by excelize.
+
+Go standard library
+
+    Licence: BSD 3-Clause, Copyright 2009 The Go Authors.
+    Used as: everything underneath.
+
+Card images and card text are not Go modules; their provenance and licences
+are in THIRD_PARTY_NOTICES.md.

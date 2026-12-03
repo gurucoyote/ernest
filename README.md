@@ -222,3 +222,10 @@ Built with screen-reader users in mind from day one:
 Code: feel free to borrow patterns, but the Bazaarat card data and images are proprietary and must not be redistributed.
 
 The `partners` deck (52 playing cards in `static/cards/partners/`, plus `static/partners_cards.json`) is CC0 / public domain and free to redistribute; see `static/cards/partners/LICENSE.txt`.
+
+## Licence
+
+BSD-3-Clause, see LICENSE. The Go modules that end up in the binary are listed
+in NOTICE; the card images and card text, with their provenance, in
+THIRD_PARTY_NOTICES.md. The Bazaarat deck itself is not part of this
+repository.

@@ -28,3 +28,14 @@ generic-roadmap.txt
 
 ernest_test
 .exe$
+
+# Internal working notes: kept on disk, deliberately not published.
+# Handoff state, progress/learning logs, planning files and the agent skill
+# copies carry deployment paths and operational detail.
+/docs/handoff.md
+/progress.txt
+/learnings.txt
+/TASKS.md
+/TASKS_SQLITE_PERSISTENCE.md
+/TODO.md
+/.agents/
