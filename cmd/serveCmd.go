@@ -60,8 +60,22 @@ func startServer() {
 
 	addr := fmt.Sprintf(":%d", port)
 	fmt.Printf("Ernest starting on http://localhost%s (basePath=%q)\n", addr, basePath)
-	if err := http.ListenAndServe(addr, mux); err != nil {
+	if err := newHTTPServer(addr, mux).ListenAndServe(); err != nil {
 		log.Fatalf("Server error: %v", err)
+	}
+}
+
+// newHTTPServer is the one place the HTTP server is configured. The header
+// timeout bounds a client that sends a request line and then stalls; the idle
+// timeout closes kept-alive connections that stopped talking. Write and read
+// timeouts stay zero on purpose: the event stream is a long-lived response and
+// a deadline would cut it.
+func newHTTPServer(addr string, handler http.Handler) *http.Server {
+	return &http.Server{
+		Addr:              addr,
+		Handler:           handler,
+		ReadHeaderTimeout: 10 * time.Second,
+		IdleTimeout:       120 * time.Second,
 	}
 }
 

@@ -2,7 +2,7 @@ package cmd
 
 import (
 	"encoding/json"
-	"fmt"
+	"log"
 	"net/http"
 )
 
@@ -11,7 +11,7 @@ import (
 // Phase C will add real authentication here.
 func (s *Server) adminMW(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		fmt.Printf("Admin request: %s %s\n", r.Method, r.URL.Path)
+		log.Printf("admin request: %s %s", r.Method, r.URL.Path)
 		if s.auth != nil && s.auth.Enabled() {
 			if !s.auth.Authenticated(r) {
 				writeJSONError(w, http.StatusForbidden, "authentication required")

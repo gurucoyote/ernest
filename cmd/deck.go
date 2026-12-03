@@ -296,7 +296,7 @@ func (m *RoomManager) DrawCard(roomName, userName, question string) (DrawnCard, 
 			return DrawnCard{}, fmt.Errorf("no deck available")
 		}
 		room.availableSlots = shuffleCardsToSlots(deck.Cards)
-		fmt.Printf("Deck reshuffled: %d cards\n", len(room.availableSlots))
+		log.Printf("deck reshuffled: %d cards", len(room.availableSlots))
 	}
 
 	slot := room.availableSlots[0]
