@@ -92,6 +92,7 @@ func newMux(srv *Server, prefix string) *http.ServeMux {
 	// Admin endpoints
 	register("/api/admin/room/create", srv.adminMW(srv.handleCreateRoom))
 	register("/api/admin/room/delete", srv.adminMW(srv.handleDeleteRoom))
+	register("/api/admin/room/rename", srv.adminMW(srv.handleRenameRoom))
 	register("/api/admin/room/set-secret", srv.adminMW(srv.handleAdminSetSecret))
 	register("/api/admin/room/clear-drawn", srv.adminMW(srv.handleAdminClearDrawn))
 	register("/api/admin/rooms", srv.adminMW(srv.handleListRooms))

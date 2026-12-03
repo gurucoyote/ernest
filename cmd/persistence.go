@@ -256,6 +256,32 @@ func (rp *RoomPersistence) SetRoomSecretState(ctx context.Context, roomKey, secr
 	return nil
 }
 
+// RenameRoomState moves a room state to a new key in a single UPDATE.
+// Fail-fast: the caller rolls the in-memory map back on error.
+// A delete-and-insert pair would leave the room missing if the process died
+// between the two statements.
+func (rp *RoomPersistence) RenameRoomState(ctx context.Context, oldKey, newKey, deckID, roomID string) error {
+	if rp.db == nil {
+		return fmt.Errorf("persistence not initialized")
+	}
+
+	res, err := rp.db.ExecContext(ctx,
+		"UPDATE room_state SET room_key = ?, room_id = ?, updated_at = datetime('now') WHERE room_key = ?",
+		newKey, roomID, oldKey,
+	)
+	if err != nil {
+		return fmt.Errorf("rename room %q to %q: %w", oldKey, newKey, err)
+	}
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("rename room %q to %q: rows affected: %w", oldKey, newKey, err)
+	}
+	if affected == 0 {
+		return fmt.Errorf("rename room %q to %q: no row matched", oldKey, newKey)
+	}
+	return nil
+}
+
 // UpdateRoomState updates available_json, spread_json, and updated_at.
 // Used for Shuffle, Draw, and ClearDrawnCards operations (best-effort).
 // Returns error but caller is expected to treat it as best-effort (log only).

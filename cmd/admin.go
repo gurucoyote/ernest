@@ -139,6 +139,58 @@ type createRoomResponse struct {
 	RoomID string `json:"room_id"`
 }
 
+type renameRoomRequest struct {
+	DeckID    string `json:"deck_id"`
+	RoomID    string `json:"room_id"`
+	NewRoomID string `json:"new_room_id"`
+}
+
+// handleRenameRoom renames a room inside its deck. The room keeps its spread,
+// its available cards and its secret; only the URL changes.
+func (s *Server) handleRenameRoom(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSONError(w, http.StatusMethodNotAllowed, "Only POST allowed")
+		return
+	}
+
+	var req renameRoomRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSONError(w, http.StatusBadRequest, "Invalid JSON")
+		return
+	}
+	if req.DeckID == "" || req.RoomID == "" || req.NewRoomID == "" {
+		writeJSONError(w, http.StatusBadRequest, "deck_id, room_id and new_room_id are required")
+		return
+	}
+
+	oldKey := req.DeckID + "/" + req.RoomID
+	newKey := req.DeckID + "/" + req.NewRoomID
+
+	if s.manager.GetRoom(oldKey) == nil {
+		writeJSONError(w, http.StatusNotFound, "Room not found")
+		return
+	}
+	if s.manager.GetRoom(newKey) != nil {
+		writeJSONError(w, http.StatusConflict, "Room already exists")
+		return
+	}
+
+	if err := s.manager.RenameRoom(req.DeckID, req.RoomID, req.NewRoomID); err != nil {
+		if isPersistenceError(err) {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+		} else {
+			writeJSONError(w, http.StatusBadRequest, err.Error())
+		}
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]any{
+		"status":   "ok",
+		"room_key": newKey,
+	})
+}
+
 func (s *Server) handleCreateRoom(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		writeJSONError(w, http.StatusMethodNotAllowed, "Only POST allowed")

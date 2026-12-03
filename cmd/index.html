@@ -843,6 +843,7 @@ function loadRoomDetails() {
           '<td>' +
             `<button onclick="adminSetSecret('${escapeHtml(room.deck_id)}','${escapeHtml(room.room_id)}')">Secret</button> ` +
             `<button onclick="adminClearDrawn('${escapeHtml(room.deck_id)}','${escapeHtml(room.room_id)}')">Clear</button>` +
+            ` <button onclick="adminRenameRoom('${escapeHtml(room.deck_id)}','${escapeHtml(room.room_id)}')">Rename</button>` +
           '</td>';
         tbody.appendChild(tr);
       });
@@ -871,6 +872,26 @@ function adminSetSecret(deckId, roomId) {
     .then(function(r) {
       if (r.ok) {
         alert('Secret set.');
+        loadRoomDetails();
+      } else {
+        r.json().then(function(e) { alert('Error: ' + e.error); });
+      }
+    });
+}
+
+function adminRenameRoom(deckId, roomId) {
+  var newId = prompt('New room id for ' + deckId + '/' + roomId + ':');
+  if (newId === null) return;
+  newId = newId.trim();
+  if (newId === '') return;
+  fetch(BASE_PATH + '/api/admin/room/rename', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ deck_id: deckId, room_id: roomId, new_room_id: newId })
+  })
+    .then(function(r) {
+      if (r.ok) {
+        alert('Renamed. New address: ' + BASE_PATH + '/' + deckId + '/' + newId + '/');
         loadRoomDetails();
       } else {
         r.json().then(function(e) { alert('Error: ' + e.error); });

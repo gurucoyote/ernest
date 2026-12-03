@@ -490,6 +490,53 @@ func (m *RoomManager) GetRoomDetails(roomKey string) map[string]any {
 	}
 }
 
+// RenameRoom moves a room to a new room id within the same deck. The state
+// (spread, available cards, secret) travels with the room; only the key and
+// the stored room_id change. Fail-fast on the persistence write with undo, so
+// memory and database cannot drift apart.
+func (m *RoomManager) RenameRoom(deckID, roomID, newRoomID string) error {
+	newRoomID = strings.TrimSpace(newRoomID)
+	if newRoomID == "" {
+		return fmt.Errorf("new room id must not be empty")
+	}
+	if strings.Contains(newRoomID, "/") {
+		return fmt.Errorf("new room id %q must not contain a slash", newRoomID)
+	}
+
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	if _, ok := m.decks[deckID]; !ok {
+		return fmt.Errorf("deck %q not found", deckID)
+	}
+
+	oldKey := deckID + "/" + roomID
+	newKey := deckID + "/" + newRoomID
+	room, ok := m.rooms[oldKey]
+	if !ok {
+		return fmt.Errorf("room %q not found", oldKey)
+	}
+	if existing, taken := m.rooms[newKey]; taken && existing != room {
+		return fmt.Errorf("room %q already exists", newKey)
+	}
+
+	if newKey == oldKey {
+		return nil
+	}
+
+	delete(m.rooms, oldKey)
+	m.rooms[newKey] = room
+
+	if m.persistence != nil {
+		if err := m.persistence.RenameRoomState(context.Background(), oldKey, newKey, deckID, newRoomID); err != nil {
+			delete(m.rooms, newKey) // undo
+			m.rooms[oldKey] = room
+			return wrapPersistenceError(err)
+		}
+	}
+	return nil
+}
+
 // ClearDrawnCards clears drawn cards but preserves the available deck state.
 // If persistence is attached, writes to DB (best-effort).
 func (m *RoomManager) ClearDrawnCards(roomKey string) error {
