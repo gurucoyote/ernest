@@ -208,6 +208,16 @@ func orientationLabel(o string) string {
 	return "upright"
 }
 
+// drawLine is the one-line output of `ernest draw`: name, number, orientation
+// and the meaning when the deck carries one.
+func drawLine(card DrawnCard) string {
+	line := fmt.Sprintf("%s (%s) - %s", card.Name, card.Number, orientationLabel(card.Orientation))
+	if meaning := cardMeaning(card); meaning != "" {
+		line += ": " + meaning
+	}
+	return line
+}
+
 // --- commands ---------------------------------------------------------------
 
 func newCLIOptions() cliOptions {
@@ -298,11 +308,7 @@ var drawCmd = &cobra.Command{
 		if o.jsonOut {
 			return printJSON(card)
 		}
-		line := fmt.Sprintf("%s (%s) - %s", card.Name, card.Number, orientationLabel(card.Orientation))
-		if meaning := cardMeaning(card); meaning != "" {
-			line += ": " + meaning
-		}
-		fmt.Println(line)
+		fmt.Println(drawLine(card))
 		return nil
 	},
 }
