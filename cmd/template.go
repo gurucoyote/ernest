@@ -2,8 +2,10 @@ package cmd
 
 import (
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"net/http"
+	"sync"
 	"text/template"
 )
 
@@ -37,6 +39,9 @@ func parseRoomTemplate(fsys fs.FS) error {
 
 // renderRoomIndex executes the parsed template with the given PageData and writes to w.
 func renderRoomIndex(w http.ResponseWriter, data PageData) error {
+	if roomTmpl == nil {
+		return fmt.Errorf("room template not parsed")
+	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	return roomTmpl.Execute(w, data)
 }
@@ -64,8 +69,23 @@ type RoomRow struct {
 	SecretSet bool
 }
 
-// roomsTmpl is the parsed template for the entry page.
+// roomsTmpl is the parsed template for the entry page. It is written once,
+// through ensureRoomsTemplate, so two concurrent first requests cannot parse
+// into the same variable at the same time.
 var roomsTmpl *template.Template
+
+var (
+	roomsTmplOnce sync.Once
+	roomsTmplErr  error
+)
+
+// ensureRoomsTemplate parses the entry page exactly once, whoever asks first.
+func ensureRoomsTemplate() error {
+	roomsTmplOnce.Do(func() {
+		roomsTmplErr = parseRoomsTemplate(templateFS)
+	})
+	return roomsTmplErr
+}
 
 // parseRoomsTemplate parses the embedded rooms.html as a Go template.
 func parseRoomsTemplate(fsys fs.FS) error {

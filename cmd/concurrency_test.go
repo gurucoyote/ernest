@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -188,4 +190,58 @@ func TestNewHTTPServerSetsTimeouts(t *testing.T) {
 	if rec.Code == 0 {
 		t.Error("handler did not answer")
 	}
+}
+
+// TestHTTPReadsDuringDrawsStayRaceFree runs the read endpoints of one room
+// against a writer that keeps drawing, through the real mux. Readers and
+// writers must not share a slice or a map without a lock; the race detector is
+// the judge, this test only has to keep both sides busy.
+func TestHTTPReadsDuringDrawsStayRaceFree(t *testing.T) {
+	m := parallelRoomManager(t, 1)
+	if err := parseRoomTemplate(templateFS); err != nil {
+		t.Fatalf("parse room template: %v", err)
+	}
+	prevBase := basePath
+	basePath = ""
+	t.Cleanup(func() { basePath = prevBase })
+
+	srv := &Server{manager: m}
+	mux := newMux(srv, "")
+
+	stop := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Go(func() {
+		for range 200 {
+			rec := httptest.NewRecorder()
+			form := url.Values{"username": {"spieler"}}
+			req := httptest.NewRequest(http.MethodPost, "/bazaarat/r0/api/draw", strings.NewReader(form.Encode()))
+			req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+			mux.ServeHTTP(rec, req)
+			if rec.Code != http.StatusOK {
+				t.Errorf("draw status = %d", rec.Code)
+				break
+			}
+		}
+		close(stop)
+	})
+
+	for range 8 {
+		wg.Go(func() {
+			paths := []string{"/bazaarat/r0/", "/bazaarat/r0/api/drawn", "/bazaarat/r0/api/cards", "/"}
+			for i := 0; ; i++ {
+				select {
+				case <-stop:
+					return
+				default:
+				}
+				rec := httptest.NewRecorder()
+				mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, paths[i%len(paths)], nil))
+				if rec.Code != http.StatusOK {
+					t.Errorf("read %s status = %d", paths[i%len(paths)], rec.Code)
+					return
+				}
+			}
+		})
+	}
+	wg.Wait()
 }

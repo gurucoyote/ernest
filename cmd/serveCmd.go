@@ -48,7 +48,7 @@ func startServer() {
 	if err := parseRoomTemplate(templateFS); err != nil {
 		log.Fatalf("Failed to parse room template: %v", err)
 	}
-	if err := parseRoomsTemplate(templateFS); err != nil {
+	if err := ensureRoomsTemplate(); err != nil {
 		log.Fatalf("Failed to parse rooms template: %v", err)
 	}
 
@@ -272,12 +272,10 @@ func (s *Server) handleRoomsIndex(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
 		return
 	}
-	if roomsTmpl == nil {
-		if err := parseRoomsTemplate(templateFS); err != nil {
-			log.Printf("Failed to parse rooms template: %v", err)
-			http.Error(w, "Internal server error", http.StatusInternalServerError)
-			return
-		}
+	if err := ensureRoomsTemplate(); err != nil {
+		log.Printf("failed to parse rooms template: %v", err)
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
 	}
 
 	keys := s.manager.ListRooms()
