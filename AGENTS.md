@@ -41,8 +41,8 @@ Skill `test-driven-development`.
 
 ## Betrieb
 
-Ernest wird oft aus `/root/testbild.tv` heraus bearbeitet, weil dort Deployment und
-Betrieb liegen. Dort gilt zusätzlich: die Arbeit ist erst fertig, wenn der laufende
+Ernest läuft produktiv unter testbild.tv; dort liegen Deployment und Betrieb. Wer
+dort arbeitet, gilt zusätzlich: die Arbeit ist erst fertig, wenn der laufende
 Dienst antwortet.
 
 ## Sprache
