@@ -173,6 +173,14 @@ func TestRenameRoomSurvivesRestart(t *testing.T) {
 	if len(keys) != 1 || keys[0] != "bazaarat/haupt" {
 		t.Fatalf("persisted room keys = %v, want [bazaarat/haupt]", keys)
 	}
+	// The room_id column has to follow as well: the loader reads both columns,
+	// and a stale room_id is invisible in the key alone.
+	if got := states[0].RoomID; got != "haupt" {
+		t.Errorf("persisted room_id = %q, want %q", got, "haupt")
+	}
+	if got := states[0].DeckID; got != "bazaarat" {
+		t.Errorf("persisted deck_id = %q, want %q", got, "bazaarat")
+	}
 
 	m2 := renameTestManager()
 	m2.LoadRooms(context.Background(), states)

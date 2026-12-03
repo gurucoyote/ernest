@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -82,5 +83,32 @@ func TestServeWordsRejectsBadCountAndMethod(t *testing.T) {
 	srv.serveRoomWords(w, post, defaultRoomKey)
 	if w.Code != http.StatusMethodNotAllowed {
 		t.Errorf("POST status = %d, want 405", w.Code)
+	}
+}
+
+// TestPickWordsHonoursItsBounds pins the shared entry point of CLI and HTTP:
+// the count is clamped and the caller really gets that many words. The old
+// test only checked clampWordCount, so a pickWords that ignored it stayed
+// green.
+func TestPickWordsHonoursItsBounds(t *testing.T) {
+	cases := []struct {
+		in   int
+		want int
+	}{
+		{0, defaultWordCount},
+		{-5, defaultWordCount},
+		{3, 3},
+		{99, maxWordCount},
+	}
+	for _, c := range cases {
+		got := pickWords(c.in)
+		if len(got) != c.want {
+			t.Errorf("pickWords(%d) returned %d words, want %d", c.in, len(got), c.want)
+		}
+		for _, w := range got {
+			if strings.TrimSpace(w) == "" {
+				t.Errorf("pickWords(%d) returned an empty word: %q", c.in, got)
+			}
+		}
 	}
 }
