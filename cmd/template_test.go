@@ -32,6 +32,8 @@ func TestRenderRoomIndex_AllFields(t *testing.T) {
 		DeckIDsJSON:      `["bazaarat"]`,
 		DeckConfigJSON:   `{"has_orientations":true,"labels":{"upright":"Hell","reversed":"Dunkel"}}`,
 		DeckName:         "Bazaarat",
+		PageTitle:        "Ernest - Bazaarat - default",
+		Heading:          "Bazaarat - default",
 	}
 
 	w := httptest.NewRecorder()
@@ -47,7 +49,7 @@ func TestRenderRoomIndex_AllFields(t *testing.T) {
 		t.Errorf("Content-Type = %q, want text/html", ct)
 	}
 
-	// Check all 7 template substitutions
+	// Check every template substitution
 	checks := []struct {
 		want string
 		desc string
@@ -59,8 +61,8 @@ func TestRenderRoomIndex_AllFields(t *testing.T) {
 		{"const ROOM_EXISTS = true;", "RoomExists"},
 		{`const DECK_IDS = ["bazaarat"];`, "DeckIDs"},
 		{`let DECK_CONFIG = {"has_orientations":true,"labels":{"upright":"Hell","reversed":"Dunkel"}};`, "DeckConfig"},
-		{`<title>Ernest - Bazaarat</title>`, "DeckName in title"},
-		{`<h1>Bazaarat</h1>`, "DeckName in heading"},
+		{`<title>Ernest - Bazaarat - default</title>`, "PageTitle"},
+		{`<h1>Bazaarat - default</h1>`, "Heading"},
 	}
 
 	for _, c := range checks {

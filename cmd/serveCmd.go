@@ -371,6 +371,11 @@ func (s *Server) serveRoomIndex(w http.ResponseWriter, r *http.Request, deck, ro
 		// The template is text/template, so the name is escaped here: it comes
 		// from a deck file, not from source.
 		DeckName: html.EscapeString(deckName),
+		// Title and heading name the deck and the room, so a reader knows
+		// which spread is on screen. Both parts come from a deck file and from
+		// the URL, so both are escaped before they reach the template.
+		PageTitle: "Ernest - " + html.EscapeString(deckName) + " - " + html.EscapeString(room),
+		Heading:   html.EscapeString(deckName) + " - " + html.EscapeString(room),
 	}
 
 	if err := renderRoomIndex(w, data); err != nil {

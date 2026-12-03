@@ -106,10 +106,61 @@ func TestServeRoomIndexUsesDeckName(t *testing.T) {
 	if strings.Contains(body, "Bazaarat Cards") {
 		t.Error("page still carries the hardcoded Bazaarat heading")
 	}
-	if !strings.Contains(body, "<h1>Tom &amp; Jerry</h1>") {
-		t.Error("heading does not carry the escaped deck name")
+	if !strings.Contains(body, "<h1>Tom &amp; Jerry - room</h1>") {
+		t.Error("heading does not carry the escaped deck name and the room id")
+	}
+	if !strings.Contains(body, "<title>Ernest - Tom &amp; Jerry - room</title>") {
+		t.Error("title does not carry deck name and room id")
 	}
 	if strings.Contains(body, "<h1>Tom & Jerry</h1>") {
 		t.Error("deck name reached the page unescaped")
+	}
+}
+
+// TestServeRoomIndexEscapesRoomID keeps a room id from the URL out of the
+// markup: room ids are user input.
+func TestServeRoomIndexEscapesRoomID(t *testing.T) {
+	if err := parseRoomTemplate(templateFS); err != nil {
+		t.Fatalf("parseRoomTemplate: %v", err)
+	}
+
+	manager := NewRoomManager()
+	manager.RegisterDeck("probe", []Card{{ID: "a", Name: "A", Image: ""}}, DeckConfig{Name: "Probe"})
+	srv := &Server{manager: manager}
+
+	req := httptest.NewRequest(http.MethodGet, "/probe/a%3Cb%3E/", nil)
+	rec := httptest.NewRecorder()
+	srv.serveRoomIndex(rec, req, "probe", "a<b>", "probe/a<b>")
+
+	body := rec.Body.String()
+	if strings.Contains(body, "<h1>Probe - a<b></h1>") {
+		t.Error("room id reached the page unescaped")
+	}
+	if !strings.Contains(body, "Probe - a&lt;b&gt;") {
+		t.Error("heading does not carry the escaped room id")
+	}
+}
+
+// TestServeRoomIndexUnknownRoomTitle pins the title for a room that does not
+// exist yet: it still names the deck and the requested room.
+func TestServeRoomIndexUnknownRoomTitle(t *testing.T) {
+	if err := parseRoomTemplate(templateFS); err != nil {
+		t.Fatalf("parseRoomTemplate: %v", err)
+	}
+
+	manager := NewRoomManager()
+	manager.RegisterDeck("probe", []Card{{ID: "a", Name: "A", Image: ""}}, DeckConfig{Name: "Probe"})
+	srv := &Server{manager: manager}
+
+	req := httptest.NewRequest(http.MethodGet, "/probe/gibtsnicht/", nil)
+	rec := httptest.NewRecorder()
+	srv.serveRoomIndex(rec, req, "probe", "gibtsnicht", "probe/gibtsnicht")
+
+	body := rec.Body.String()
+	if !strings.Contains(body, "<title>Ernest - Probe - gibtsnicht</title>") {
+		t.Error("unknown room title does not name deck and room")
+	}
+	if !strings.Contains(body, "const ROOM_EXISTS = false;") {
+		t.Error("unknown room no longer reports ROOM_EXISTS=false")
 	}
 }

@@ -20,6 +20,8 @@ type PageData struct {
 	DeckConfigJSON   string // pre-marshalled JSON object
 	DeckID           string // deck id, used for deck-specific controls
 	DeckName         string // HTML-escaped deck name for title and heading
+	PageTitle        string // HTML-escaped page title: deck and room
+	Heading          string // HTML-escaped h1: deck and room
 }
 
 // roomTmpl is the parsed template, initialised once at server start.
